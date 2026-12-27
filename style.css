@@ -94,9 +94,8 @@ button.back,button.plain{background:#fff;color:#0f5c63}
 #yearChips button[aria-pressed=true]{background:#0f5c63;color:#fff}
 #loadError{margin:8px 0 0;padding:8px 14px;background:#fff;color:#a32020;border-radius:14px;box-shadow:0 2px 10px #0003}
 @media(max-width:350px){.round{width:42px;height:42px}#yearNow.picked{padding:0 10px;gap:4px}}
-/* While they fly, the row's clipping reaches down to the calendar button */
-#yearChips div{position:relative}
-#yearChips.moving div{padding-bottom:90px;margin-bottom:-82px}
-#yearChips i{position:absolute;top:0;width:1px;height:1px}
-/* The chips take the zoom buttons' place while they are open */
-body:has(#yearChips:not([hidden])) .leaflet-control-zoom{visibility:hidden}
+/* Only the chips themselves catch touches, so the map can be dragged around them */
+#yearChips{pointer-events:none}
+#yearChips>*{pointer-events:auto}
+/* The zoom buttons move up out of the chips' way */
+body:has(#yearChips:not([hidden])) .leaflet-bottom .leaflet-control-zoom{margin-bottom:124px}

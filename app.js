@@ -166,45 +166,13 @@ function drawYears() {
 }
 function pickYear(y) { year = y; render(); }
 
-// The chips rise out of the calendar button one after another, and go back into it
-let chipsOpen = false, chipsTurn = 0;
+// The chips stay open while the map is moved: only a choice or the calendar button closes them
 function showChips(open) {
-  if (open === chipsOpen) return;
-  chipsOpen = open;
-  const turn = ++chipsTurn, box = $('yearChips'), button = $('yearNow');
-  button.ariaExpanded = String(open);
-  const moving = () => [...box.querySelectorAll('button')];
-  moving().forEach(b => b.getAnimations().forEach(a => a.cancel()));
-  box.querySelector('i')?.remove();
-  if (open) {
-    box.hidden = false;
-    box.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }
-  const done = () => {
-    if (turn !== chipsTurn) return;
-    box.classList.remove('moving');
-    box.querySelector('i')?.remove();
-    if (!open) { box.hidden = true; moving().forEach(b => b.getAnimations().forEach(a => a.cancel())); }
-  };
-  if (button.hidden || box.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
-  // Holds the scrollable width while chips are away from their places, or the row would slide
-  const scroller = box.querySelector('div'), spacer = el('i');
-  spacer.style.left = `${scroller.scrollWidth - 1}px`;
-  const from = button.getBoundingClientRect();
-  const shown = moving().map(b => [b, b.getBoundingClientRect()]).filter(([, r]) => r.right > 0 && r.left < innerWidth);
-  scroller.append(spacer);
-  box.classList.add('moving');
-  const runs = shown.map(([b, r], n) => {
-    const x = from.left + from.width / 2 - r.left - r.width / 2, y = from.top + from.height / 2 - r.top - r.height / 2;
-    const frames = [{ transform: `translate(${x}px, ${y}px) scale(.3)`, opacity: 0 }, { transform: 'none', opacity: 1 }];
-    return b.animate(open ? frames : frames.reverse(), { duration: open ? 220 : 160, delay: (open ? n : shown.length - 1 - n) * 25,
-      easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });
-  });
-  Promise.all(runs.map(a => a.finished)).then(() => { if (open) runs.forEach(a => a.cancel()); done(); }, () => {});
+  $('yearChips').hidden = !open;
+  $('yearNow').ariaExpanded = String(open);
+  if (open) $('yearChips').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
-$('yearNow').onclick = () => showChips(!chipsOpen);
-// A touch anywhere else puts the chips away
-document.addEventListener('pointerdown', e => { if (!e.target.closest('#yearChips, #yearNow')) showChips(false); }, true);
+$('yearNow').onclick = () => showChips($('yearChips').hidden);
 
 function render() {
   drawYears();
