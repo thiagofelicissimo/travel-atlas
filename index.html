@@ -25,7 +25,7 @@
 </footer>
 
 <dialog id="edit">
-  <button id="back" class="back" hidden>‹ Back</button>
+  <div class="top"><button id="back" class="back">‹ Back</button><button id="remove" class="danger">Delete place</button></div>
   <h2 id="editName"></h2>
   <ul id="visits"></ul>
   <p><small>Dates are optional: year only, month and year, a full date, or nothing.</small></p>
@@ -36,7 +36,6 @@
   </div>
   <button id="addVisit">Add another date</button>
   <p id="err" role="alert"></p>
-  <div class="row"><button id="remove" class="danger">Delete place</button><button id="close">Save</button></div>
 </dialog>
 
 <dialog id="list">

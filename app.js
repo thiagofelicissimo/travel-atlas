@@ -20,7 +20,7 @@ const tx = async (mode, fn) => {
 // Resolved once saved places are in memory: syncing earlier would look like deleting them
 let placesLoaded;
 const loaded = new Promise(ok => { placesLoaded = ok; });
-let places = [], cities = [], countries = [], current = null;
+let places = [], cities = [], countries = [], current = null, cameFromList = false;
 // One copy of the world only: no panning past its edges
 const WORLD = L.latLngBounds([-85.0511, -180], [85.0511, 180]);
 const map = L.map('map', { preferCanvas: true, zoomControl: false, zoomSnap: L.Browser.mobile ? .25 : .5, wheelPxPerZoomLevel: 100, maxBounds: WORLD, maxBoundsViscosity: 1 }).setView([30, 5], 2);
@@ -115,7 +115,7 @@ async function add(p) {
 }
 
 function open(p, fromList = false) {
-  $('back').hidden = !fromList;
+  cameFromList = fromList;
   // A list or search row may be older than the last sync
   current = p = match(places, p) || p;
   $('editName').textContent = p.type === 'country' || !p.cc ? p.name : `${p.name}, ${countryName(p.cc)}`;
@@ -157,12 +157,12 @@ $('addVisit').onclick = addTypedDate;
 $('remove').onclick = async () => {
   if (!confirm(`Delete ${current.name} and its dates?`)) return;
   places = places.filter(p => p !== current); await save(); render(); $('edit').close();
-  if (!$('back').hidden) showList();
+  if (cameFromList) showList();
 };
-$('back').onclick = async () => { if (await addTypedDate()) { $('edit').close(); showList(); } };
-$('close').onclick = async () => { if (await addTypedDate()) $('edit').close(); };
-// Android's back button and Esc keep a typed date too
-$('edit').oncancel = e => { e.preventDefault(); $('close').click(); };
+// Back saves a typed date, then returns to the list or the map
+$('back').onclick = async () => { if (await addTypedDate()) { $('edit').close(); if (cameFromList) showList(); } };
+// Android's back button and Esc do the same
+$('edit').oncancel = e => { e.preventDefault(); $('back').click(); };
 
 // Search
 $('q').oninput = () => {

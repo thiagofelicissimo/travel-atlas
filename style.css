@@ -30,7 +30,8 @@ h2{margin:0 0 10px;font-size:1.2rem}
 #places li button::after{content:'›';font-size:1.5rem;line-height:1;color:#0f5c63}
 #places li button:hover,#places li button:active{background:#dcecee;border-color:#0f5c63}
 #places small{display:block}
-button.back{background:#fff;color:#0f5c63;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
+button.back{background:#fff;color:#0f5c63}
 #visits li{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 #addVisit{width:100%}
 #err{color:#a32020;margin:4px 0}
