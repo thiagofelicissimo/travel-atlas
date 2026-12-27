@@ -79,6 +79,8 @@ async function syncOnce() {
     const next = merge(start, places, merged);
     const changed = !sameData(next, places);
     places = next;
+    // The list holds new objects now: an open place must follow, or its next date is lost
+    if (current) current = match(places, current) || current;
     await tx('readwrite', s => { s.put(merged, 'base'); return s.put(places, 'places'); });
     if (changed) { channel?.postMessage(0); refresh(); }
     if (!sameData(places, merged)) syncSoon();

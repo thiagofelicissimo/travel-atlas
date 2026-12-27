@@ -161,6 +161,8 @@ $('remove').onclick = async () => {
 };
 $('back').onclick = async () => { if (await addTypedDate()) { $('edit').close(); showList(); } };
 $('close').onclick = async () => { if (await addTypedDate()) $('edit').close(); };
+// Android's back button and Esc keep a typed date too
+$('edit').oncancel = e => { e.preventDefault(); $('close').click(); };
 
 // Search
 $('q').oninput = () => {
