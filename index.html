@@ -13,9 +13,9 @@
 </head>
 <body>
 <header>
-  <p id="loadError" role="alert" hidden>Could not load. Check your connection and reload.</p>
-  <button id="update" hidden>New version ready. Tap to update.</button>
-  <button id="syncWarning" class="danger" hidden>Sync is not working. Tap for details.</button>
+  <p id="loadError" class="glass" role="alert" hidden>Could not load. Check your connection and reload.</p>
+  <button id="update" class="glass" hidden>New version ready. Tap to update.</button>
+  <button id="syncWarning" class="glass danger" hidden>Sync is not working. Tap for details.</button>
 </header>
 <main id="map"></main>
 <div id="yearChips" class="glass" role="group" aria-label="Year shown" hidden></div>
@@ -38,34 +38,34 @@
   <h2>Add a place</h2>
   <input id="q" type="search" placeholder="City or country" autocomplete="off" aria-label="City or country">
   <div class="scroll"><ul id="results" hidden></ul></div>
-  <button id="closeAdd">Close</button>
+  <button id="closeAdd" class="close" aria-label="Close">×</button>
 </dialog>
 
 <dialog id="edit">
-  <div class="top"><button id="back" class="back">‹ Back</button><button id="remove" class="danger">Delete place</button></div>
-  <h2 id="editName"></h2>
+  <div class="top"><button id="back">‹ Back</button><button id="remove" class="danger">Delete place</button></div>
+  <h2 id="editName" tabindex="-1" autofocus></h2>
   <p><small id="editCountry"></small></p>
   <ul id="visits"></ul>
   <p><small>The year is optional.</small></p>
   <div class="row"><input id="year" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Year"></div>
-  <button id="addVisit">Add date</button>
+  <button id="addVisit" class="primary">Add date</button>
   <p id="err" role="alert"></p>
-  <div class="row"><button id="showOnMap" class="plain">Show on map</button></div>
+  <div class="row"><button id="showOnMap">Show on map</button></div>
 </dialog>
 
 <dialog id="list">
-  <h2>Visited places</h2>
+  <h2 tabindex="-1" autofocus>Visited places</h2>
   <p><small id="listCount"></small></p>
   <div class="row">
     <input id="filter" type="search" placeholder="Filter" autocomplete="off" aria-label="Filter visited places">
     <select id="order" aria-label="Order"><option value="name">By name</option><option value="recent">Most recent</option></select>
   </div>
   <ul id="places"></ul>
-  <button id="closeList" autofocus>Close</button>
+  <button id="closeList" class="close" aria-label="Close">×</button>
 </dialog>
 
 <dialog id="statsScreen">
-  <h2>Stats</h2>
+  <h2 tabindex="-1" autofocus>Stats</h2>
   <div id="statsBody" class="scroll">
     <div id="totals"></div>
     <h3>Continents</h3>
@@ -75,11 +75,11 @@
     <ul id="years"></ul>
     <p><small id="statsNotes"></small></p>
   </div>
-  <button id="closeStats" autofocus>Close</button>
+  <button id="closeStats" class="close" aria-label="Close">×</button>
 </dialog>
 
 <dialog id="settings">
-  <h2>Settings</h2>
+  <h2 tabindex="-1" autofocus>Settings</h2>
   <div id="settingsBody" class="scroll">
   <h3>Map colours</h3>
   <div id="palettes" role="radiogroup" aria-label="Map colours"></div>
@@ -93,7 +93,7 @@
   <p><small id="syncStatus" role="status"></small></p>
   <p class="credit">City data © GeoNames (CC BY 4.0). Countries: Natural Earth. Map © OpenStreetMap contributors.</p>
   </div>
-  <button id="closeSettings" autofocus>Close</button>
+  <button id="closeSettings" class="close" aria-label="Close">×</button>
 </dialog>
 
 <script src="leaflet.js"></script>
