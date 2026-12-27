@@ -567,7 +567,16 @@ $('palettes').append(...PALETTES.map(p => {
   label.append(radio, el('span', p.name), swatches);
   return label;
 }));
-$('openSettings').onclick = () => $('settings').showModal();
+function showSyncHelp(open) {
+  $('syncHelp').hidden = !open;
+  $('syncHelpButton').ariaExpanded = String(open);
+}
+$('syncHelpButton').onclick = () => {
+  showSyncHelp($('syncHelp').hidden);
+  if (!$('syncHelp').hidden) $('syncHelpButton').scrollIntoView({ block: 'start' });
+};
+// Settings opens short again, with the help put away
+$('openSettings').onclick = () => { showSyncHelp(false); $('settings').showModal(); };
 $('closeSettings').onclick = () => $('settings').close();
 $('export').onclick = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify({ places }, null, 1)], { type: 'application/json' }));

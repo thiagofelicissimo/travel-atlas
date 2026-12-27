@@ -86,7 +86,23 @@
   <h3>Backup</h3>
   <div class="row"><button id="export">Export backup</button><button id="import">Import backup</button></div>
   <input id="file" type="file" accept=".json,application/json" hidden>
-  <h3>Sync between devices</h3>
+  <div class="heading"><h3>Sync between devices</h3><button id="syncHelpButton" aria-label="How sync works" aria-expanded="false" aria-controls="syncHelp">?</button></div>
+  <div id="syncHelp" hidden>
+    <p>Your places are saved to a private GitHub repository that only you can see, so your devices stay in step.</p>
+    <b>Set up</b>
+    <ol>
+      <li>Create a <a href="https://github.com/new" target="_blank" rel="noopener">private repository ↗</a>, such as <code>travel-map-data</code>.</li>
+      <li>Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token ↗</a> for that repository only, with <b>Contents: Read and write</b>.</li>
+      <li>Enter <code>owner/travel-map-data</code> and the token below, then tap <b>Connect</b>. Do this on each device.</li>
+    </ol>
+    <b>Good to know</b>
+    <ul>
+      <li>The token is stored only on this device.</li>
+      <li>Tokens can expire. If sync stops, make a new one and connect again.</li>
+      <li>Lost a device? Delete its token on GitHub.</li>
+      <li>Keep exporting a backup now and then.</li>
+    </ul>
+  </div>
   <input id="repo" placeholder="owner/travel-map-data" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Private repository">
   <input id="token" type="password" autocomplete="off" aria-label="Access token">
   <div class="row"><button id="connect">Connect</button><button id="disconnect" class="danger">Disconnect</button></div>

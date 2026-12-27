@@ -18,6 +18,8 @@ When a new version is published, the app offers an Update button.
 - Settings > Export backup after each trip, and keep the file off your phone.
 
 ## Sync between devices (optional)
+These steps are also in the app: Settings, then **?** next to Sync between devices.
+
 1. On GitHub, create a **private** repository called `travel-map-data`.
 2. Settings > Developer settings > Personal access tokens > Fine-grained tokens. Give access to that repository only, with Contents: Read and write.
 3. In the app, open Settings, enter `owner/travel-map-data` and the token, then Connect. Do this on each device.
