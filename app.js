@@ -95,15 +95,15 @@ async function save() {
 function render() {
   const visited = new Set(places.map(p => p.cc).filter(Boolean));
   shapes?.setStyle(f => ({
-    color: '#4a3b66', weight: 1.4, opacity: 1,
+    color: '#8d86a3', weight: .7, opacity: .8,
     fill: visited.has(f.properties.cc), fillColor: colourOf(f.properties.cc), fillOpacity: .7
   }));
   pins.clearLayers();
   // Most visited first: it keeps its label when two would collide
   for (const p of places.filter(p => p.type !== 'country').sort((a, b) => b.visits.length - a.visits.length))
-    L.circleMarker([p.lat, p.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#0f5c63', fillOpacity: 1 })
+    L.circleMarker([p.lat, p.lon], { radius: 5, color: '#fff', weight: 1.5, fillColor: '#0f5c63', fillOpacity: 1 })
       // An element, not a string: Leaflet would read a string as HTML
-      .bindTooltip(el('span', p.name), { permanent: true, interactive: true, direction: 'right', offset: [8, 0], className: 'label' })
+      .bindTooltip(el('span', p.name), { permanent: true, interactive: true, direction: 'right', offset: [3, 0], className: 'label' })
       .on('click', () => open(p)).addTo(pins);
   declutter();
   const n = places.filter(p => p.type !== 'country').length;

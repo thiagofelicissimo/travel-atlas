@@ -23,7 +23,8 @@ h2{margin:0 0 10px;font-size:1.2rem}
 .row>*{flex:1}
 .menu{display:flex;gap:8px}
 .menu button{white-space:nowrap}
-.label{padding:2px 6px;font-size:.8rem;font-weight:600;color:#17282a;cursor:pointer}
+.label{padding:0 5px;font-size:.7rem;font-weight:600;line-height:1.5;color:#17282a;background:#fffd;border:0;border-radius:4px;box-shadow:0 1px 2px #0003;cursor:pointer}
+.label::before{display:none}
 #stats{font-size:.875rem}
 #places:empty::after{content:'Nothing yet. Search for a city or country to add it.';display:block;margin-bottom:12px;color:#5a6e70}
 #places{margin-bottom:8px}
