@@ -1,7 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-MONTHS.forEach((m, i) => $('month').add(new Option(m, String(i + 1).padStart(2, '0'))));
 
 // Storage: one IndexedDB record holding every place
 const db = new Promise((ok, no) => {
@@ -137,19 +136,32 @@ function open(p, fromList = false) {
   cameFromList = fromList;
   // A list or search row may be older than the last sync
   current = p = match(places, p) || p;
-  $('editName').textContent = p.type === 'country' || !p.cc ? p.name : `${p.name}, ${countryName(p.cc)}`;
+  $('editName').textContent = p.name;
+  $('editCountry').textContent = p.type === 'country' || !p.cc ? '' : countryName(p.cc);
+  $('showOnMap').hidden = p.type === 'country';
   $('err').textContent = '';
-  $('year').value = $('month').value = $('day').value = '';
+  editDate();
   drawVisits();
   if (!$('edit').open) $('edit').showModal();
 }
 
+// The saved date being changed, or null when the field adds a new one
+let editing = null;
+function editDate(v = null) {
+  editing = v;
+  $('year').value = v ? v.slice(0, 4) : '';
+  $('addVisit').textContent = v ? 'Change date' : 'Add date';
+}
+
 function drawVisits() {
-  $('visits').replaceChildren(...current.visits.map(v => {
-    const li = el('li', fmt(v)), b = el('button', 'Remove', { className: 'danger' });
-    b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); await save(); drawVisits(); };
-    li.append(b); return li;
-  }));
+  const rows = current.visits.map(v => {
+    const li = el('li'), date = el('button', fmt(v), { className: 'date' }), b = el('button', 'Remove', { className: 'danger' });
+    date.onclick = () => { editDate(v); $('year').focus(); };
+    b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); await save(); drawVisits(); };
+    li.append(date, b); return li;
+  });
+  if (!rows.length) rows.push(el('li', 'No dates yet'));
+  $('visits').replaceChildren(...rows);
 }
 
 function validDate(v) {
@@ -160,15 +172,17 @@ function validDate(v) {
   return !m[3] || (+m[3] >= 1 && +m[3] <= new Date(+m[1], +m[2], 0).getDate());
 }
 
-// Saves whatever is typed. Empty fields mean "no date", which is fine.
+// Saves whatever is typed. An empty field means "no date", which is fine.
 async function addTypedDate() {
-  const y = $('year').value, m = $('month').value, d = $('day').value;
-  if (!y && !m && !d && !$('year').validity.badInput && !$('day').validity.badInput) return true;
-  const v = [y, m, d && d.padStart(2, '0')].filter(Boolean).join('-');
-  if ((d && !m) || !validDate(v)) { $('err').textContent = 'A date needs a year. A day also needs a month.'; return false; }
-  if (!current.visits.includes(v)) current.visits = [...current.visits, v].sort();
-  await save();
-  $('err').textContent = ''; $('year').value = $('month').value = $('day').value = '';
+  const y = $('year').value;
+  if (!y && !$('year').validity.badInput) { editDate(); return true; }
+  if (!validDate(y) || y.length !== 4) { $('err').textContent = 'Enter a year from 1900 to 2100.'; return false; }
+  // Same year as before: keep the date as it is, with any month and day it has
+  if (!editing || editing.slice(0, 4) !== y) {
+    current.visits = [...new Set([...current.visits.filter(v => v !== editing), y])].sort();
+    await save();
+  }
+  $('err').textContent = ''; editDate();
   drawVisits();
   return true;
 }
@@ -180,6 +194,11 @@ $('remove').onclick = async () => {
 };
 // Back saves a typed date, then returns to the list or the map
 $('back').onclick = async () => { if (await addTypedDate()) { $('edit').close(); if (cameFromList) showList(true); } };
+$('showOnMap').onclick = async () => {
+  if (!await addTypedDate()) return;
+  $('edit').close();
+  map.setView([current.lat, current.lon], Math.max(map.getZoom(), 6));
+};
 // Android's back button and Esc do the same
 $('edit').oncancel = e => { e.preventDefault(); $('back').click(); };
 

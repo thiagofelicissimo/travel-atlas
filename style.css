@@ -44,8 +44,12 @@ h2{margin:0 0 10px;font-size:1.2rem}
 #places li button:hover,#places li button:active{background:#dcecee;border-color:#0f5c63}
 #places small{display:block}
 .top{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
-button.back{background:#fff;color:#0f5c63}
+button.back,button.plain{background:#fff;color:#0f5c63}
 #visits li{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#visits .date{background:none;border:0;padding:10px 0;color:inherit}
+#visits .date::after{content:' ✎';color:#0f5c63}
+#editName{margin-bottom:0}
+#editName+p{margin:0 0 12px}
 #addVisit{width:100%}
 #err{color:#a32020;margin:4px 0}
 @media(max-width:360px){.menu button{padding:10px 12px;font-size:.875rem}}

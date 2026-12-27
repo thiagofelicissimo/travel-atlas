@@ -27,15 +27,13 @@
 <dialog id="edit">
   <div class="top"><button id="back" class="back">‹ Back</button><button id="remove" class="danger">Delete place</button></div>
   <h2 id="editName"></h2>
+  <p><small id="editCountry"></small></p>
   <ul id="visits"></ul>
-  <p><small>Dates are optional: year only, month and year, a full date, or nothing.</small></p>
-  <div class="row">
-    <input id="year" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year">
-    <select id="month"><option value="">No month</option></select>
-    <input id="day" type="number" inputmode="numeric" min="1" max="31" placeholder="Day (opt.)">
-  </div>
+  <p><small>The year is optional.</small></p>
+  <div class="row"><input id="year" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Year"></div>
   <button id="addVisit">Add date</button>
   <p id="err" role="alert"></p>
+  <div class="row"><button id="showOnMap" class="plain">Show on map</button></div>
 </dialog>
 
 <dialog id="list">

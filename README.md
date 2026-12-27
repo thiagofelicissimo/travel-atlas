@@ -8,7 +8,7 @@ Cities and countries you have visited, with dates. No ads, no account. Data stay
 3. Open the address shown there in Chrome on Android, then menu > Add to Home screen > Install.
 
 ## Use
-- Search to add a city or country, then add visit dates (year, optionally month and day).
+- Search to add a city or country, then add the years you visited.
 - Town missing? Press and hold the map.
 - Settings > Export backup after each trip, and keep the file off your phone.
 
