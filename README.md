@@ -56,9 +56,9 @@ Sync involves two separate repositories:
 
 Forking this repository copies only the app. You create the data repository yourself, and your token gives the app access to it and nothing else.
 
-Your token is saved only in your browser, never in either repository, but the app's code needs to read it in order to sync. Whoever publishes the app repository could change what that code does with the token. Enter it only in an app published by you, ideally [your own copy](#run-your-own-copy), or by someone you trust.
+Your own copy of the app is **recommended for sync, not required**. You can use [the published app](https://thiagofelicissimo.github.io/travel-map/) with your own data repository.
 
-Also note that all sites under the same `username.github.io` address share browser storage. Avoid publishing anything there that you don't trust.
+The reason for the recommendation: your token is saved only in your browser, but the app's code needs to read it, so whoever publishes the app could change what that code does with it. A token set up as below can only reach your data repository, so the most that is at risk is your travel data.
 
 <details>
 <summary>Setup steps (also in the app: Settings, then <b>?</b>)</summary>
