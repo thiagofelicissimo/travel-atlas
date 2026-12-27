@@ -22,15 +22,44 @@ const loaded = new Promise(ok => { placesLoaded = ok; });
 let places = [], cities = [], countries = [], current = null, cameFromList = false;
 // One copy of the world only: no panning past its edges
 const WORLD = L.latLngBounds([-85.0511, -180], [85.0511, 180]);
-// Shapes are drawn half a screen beyond each edge, so they are there while dragging
-const map = L.map('map', { renderer: L.canvas({ padding: .5 }), zoomControl: false, zoomSnap: L.Browser.mobile ? .25 : .5, wheelPxPerZoomLevel: 100, maxBounds: WORLD, maxBoundsViscosity: 1 }).setView([30, 5], 2);
+const map = L.map('map', { preferCanvas: true, zoomControl: false, zoomSnap: L.Browser.mobile ? .25 : .5, wheelPxPerZoomLevel: 100, maxBounds: WORLD, maxBoundsViscosity: 1 }).setView([30, 5], 2);
 // Never zoom out further than the world filling the screen's width
 const limitZoom = () => map.setMinZoom(Math.log2(map.getSize().x / 256));
 map.on('resize', limitZoom);
 limitZoom();
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, noWrap: true, bounds: WORLD, attribution: '© OpenStreetMap' }).addTo(map);
+// The country shapes are drawn twice: sharp for what is on screen, and at low resolution
+// one screen beyond each edge, so dragging never shows blank areas and memory stays low
+const SoftCanvas = L.Canvas.extend({
+  // Leaflet's own _update, at one pixel per point even on high-density screens
+  _update() {
+    if (this._map._animatingZoom && this._bounds) return;
+    L.Renderer.prototype._update.call(this);
+    const b = this._bounds, size = b.getSize(), canvas = this._container;
+    L.DomUtil.setPosition(canvas, b.min);
+    canvas.width = size.x; canvas.height = size.y;
+    canvas.style.width = `${size.x}px`; canvas.style.height = `${size.y}px`;
+    this._ctx.translate(-b.min.x, -b.min.y);
+    this.fire('update');
+  }
+});
+map.createPane('soft').style.zIndex = 390;
+map.createPane('pins').style.zIndex = 450;
+const soft = new SoftCanvas({ pane: 'soft', padding: 1 }), sharp = L.canvas();
+// Cut the sharp area out of the soft drawing, or the see-through colours would add up
+function cutOut() {
+  if (!soft._bounds || !sharp._bounds) return;
+  const { x, y } = L.DomUtil.getPosition(sharp._container).subtract(L.DomUtil.getPosition(soft._container));
+  const size = sharp._bounds.getSize(), r = x + size.x, b = y + size.y;
+  soft._container.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ` +
+    `${x}px ${y}px, ${x}px ${b}px, ${r}px ${b}px, ${r}px ${y}px, ${x}px ${y}px)`;
+}
+soft.on('update', cutOut);
+sharp.on('update', cutOut);
 let shapes;
+// Dots are vectors: sharp at any size, and cheap to draw far beyond the screen
+const dots = L.svg({ pane: 'pins', padding: 1 });
 const pins = L.layerGroup().addTo(map);
 
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -94,14 +123,15 @@ async function save() {
 
 function render() {
   const visited = new Set(places.map(p => p.cc).filter(Boolean));
-  shapes?.setStyle(f => ({
+  const style = f => ({
     color: '#8d86a3', weight: .7, opacity: .8,
     fill: visited.has(f.properties.cc), fillColor: colourOf(f.properties.cc), fillOpacity: .7
-  }));
+  });
+  shapes?.forEach(layer => layer.setStyle(style));
   pins.clearLayers();
   // Most visited first: it keeps its label when two would collide
   for (const p of places.filter(p => p.type !== 'country').sort((a, b) => b.visits.length - a.visits.length))
-    L.circleMarker([p.lat, p.lon], { radius: 5, color: '#fff', weight: 1.5, fillColor: '#0f5c63', fillOpacity: 1 })
+    L.circleMarker([p.lat, p.lon], { renderer: dots, radius: 5, color: '#fff', weight: 1.5, fillColor: '#0f5c63', fillOpacity: 1 })
       // An element, not a string: Leaflet would read a string as HTML
       .bindTooltip(el('span', p.name), { permanent: true, interactive: true, direction: 'right', offset: [3, 0], className: 'label' })
       .on('click', () => open(p)).addTo(pins);
@@ -336,8 +366,7 @@ $('file').onchange = async () => {
   // Colours only need the shapes, so they don't wait for the much bigger city list
   const geo = await load('countries.json');
   pickColours(geo.features);
-  shapes = L.geoJSON(geo, { interactive: false, smoothFactor: .5 }).addTo(map);
-  shapes.bringToBack();
+  shapes = [soft, sharp].map(renderer => L.geoJSON(geo, { renderer, interactive: false, smoothFactor: .5 }).addTo(map));
   countries = geo.features.filter(f => /^[A-Z]{2}$/.test(f.properties.cc)).map(f =>
     ({ type: 'country', cc: f.properties.cc, name: f.properties.name, key: norm(f.properties.name), geometry: f.geometry }))
     .filter((c, i, all) => all.findIndex(o => o.cc === c.cc) === i);
