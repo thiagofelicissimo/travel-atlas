@@ -21,6 +21,11 @@ dialog::backdrop{background:#0007}
 h2{margin:0 0 10px;font-size:1.2rem}
 .row{display:flex;gap:8px;margin:8px 0}
 .row>*{flex:1}
+.menu{display:flex;gap:8px}
+.menu button{white-space:nowrap}
+#stats{font-size:.875rem}
+#places:empty::after{content:'Nothing yet. Search for a city or country to add it.';display:block;margin-bottom:12px;color:#5a6e70}
+#places{margin-bottom:8px}
 #visits li{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 #addVisit{width:100%}
 #err{color:#a32020;margin:4px 0}

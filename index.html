@@ -18,7 +18,10 @@
 <main id="map"></main>
 <footer>
   <span id="stats">Loading…</span>
-  <button id="openList">My places</button>
+  <div class="menu">
+    <button id="openList">Visited places</button>
+    <button id="openSettings">Settings</button>
+  </div>
 </footer>
 
 <dialog id="edit">
@@ -36,8 +39,14 @@
 </dialog>
 
 <dialog id="list">
-  <h2>My places</h2>
+  <h2>Visited places</h2>
   <ul id="places"></ul>
+  <button id="closeList">Close</button>
+</dialog>
+
+<dialog id="settings">
+  <h2>Settings</h2>
+  <h3>Backup</h3>
   <div class="row"><button id="export">Export backup</button><button id="import">Import backup</button></div>
   <input id="file" type="file" accept=".json,application/json" hidden>
   <h3>Sync between devices</h3>
@@ -46,7 +55,7 @@
   <div class="row"><button id="connect">Connect</button><button id="disconnect" class="danger">Disconnect</button></div>
   <p><small id="syncStatus" role="status"></small></p>
   <p class="credit">City data © GeoNames (CC BY 4.0). Countries: Natural Earth. Map © OpenStreetMap contributors.</p>
-  <button id="closeList">Close</button>
+  <button id="closeSettings">Close</button>
 </dialog>
 
 <script src="leaflet.js"></script>

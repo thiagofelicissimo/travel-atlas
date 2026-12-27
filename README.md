@@ -10,12 +10,12 @@ Cities and countries you have visited, with dates. No ads, no account. Data stay
 ## Use
 - Search to add a city or country, then add visit dates (year, optionally month and day).
 - Town missing? Press and hold the map.
-- My places > Export backup after each trip, and keep the file off your phone.
+- Settings > Export backup after each trip, and keep the file off your phone.
 
 ## Sync between devices (optional)
 1. On GitHub, create a **private** repository called `travel-map-data`.
 2. Settings > Developer settings > Personal access tokens > Fine-grained tokens. Give access to that repository only, with Contents: Read and write.
-3. In the app, open My places, enter `owner/travel-map-data` and the token, then Connect. Do this on each device.
+3. In the app, open Settings, enter `owner/travel-map-data` and the token, then Connect. Do this on each device.
 
 The app syncs when opened and after each change. The token is stored only in that browser. If a device is lost, delete the token on GitHub.
 

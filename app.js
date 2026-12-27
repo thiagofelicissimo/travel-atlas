@@ -162,7 +162,7 @@ function contains(g, x, y) {
   }, false));
 }
 
-// List and backup
+// Visited places
 $('openList').onclick = () => {
   const sorted = [...places].sort((a, b) => a.name.localeCompare(b.name));
   $('places').replaceChildren(...sorted.map(p => {
@@ -174,6 +174,10 @@ $('openList').onclick = () => {
   $('list').showModal();
 };
 $('closeList').onclick = () => $('list').close();
+
+// Settings: backup and sync
+$('openSettings').onclick = () => $('settings').showModal();
+$('closeSettings').onclick = () => $('settings').close();
 $('export').onclick = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify({ places }, null, 1)], { type: 'application/json' }));
   el('a', '', { href: url, download: `travel-map-${new Date().toISOString().slice(0, 10)}.json` }).click();
@@ -194,7 +198,7 @@ $('file').onchange = async () => {
       if (old) old.visits = [...new Set([...old.visits, ...p.visits])].sort();
       else places.push(p);
     }
-    await save(); render(); $('list').close(); alert('Backup imported.');
+    await save(); render(); $('settings').close(); alert('Backup imported.');
   } catch { alert('This file is not a valid backup.'); }
   $('file').value = '';
 };
