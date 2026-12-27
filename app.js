@@ -431,4 +431,21 @@ $('file').onchange = async () => {
   searchAgain();
 })().catch(() => { $('stats').textContent = 'Could not load. Check your connection and reload.'; });
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker, updating = !!sw.controller; // false on the very first visit
+  sw.addEventListener('controllerchange', () => { if (updating) location.reload(); });
+  sw.register('sw.js').then(registration => {
+    // A new version waits until asked, so files of two versions never mix
+    const offer = worker => {
+      if (!sw.controller) return;
+      $('update').hidden = false;
+      $('update').onclick = () => worker.postMessage('update');
+    };
+    const watch = worker => worker?.addEventListener('statechange', () => { if (worker.state === 'installed') offer(worker); });
+    if (registration.waiting) offer(registration.waiting);
+    watch(registration.installing);
+    registration.addEventListener('updatefound', () => watch(registration.installing));
+    // An installed app can stay open for days: look again each time it comes back
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') registration.update().catch(() => {}); });
+  });
+}

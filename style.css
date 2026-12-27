@@ -58,7 +58,7 @@ button.back,button.plain{background:#fff;color:#0f5c63}
 #addVisit{width:100%}
 #err{color:#a32020;margin:4px 0}
 @media(max-width:360px){.menu button{padding:10px 12px;font-size:.875rem}}
-#syncWarning{display:block;margin:8px auto 0;padding:6px 14px;font-size:.875rem;border-radius:999px;box-shadow:0 2px 10px #0003}
+#syncWarning,#update{display:block;margin:8px auto 0;padding:6px 14px;font-size:.875rem;border-radius:999px;box-shadow:0 2px 10px #0003}
 .palette{display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer}
 .palette input{margin:0}
 .swatches{display:flex;margin-left:auto;background:#cfe3e8;border-radius:4px;overflow:hidden}

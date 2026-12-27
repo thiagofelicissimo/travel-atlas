@@ -7,6 +7,8 @@ Cities and countries you have visited, with dates. No ads, no account. Data stay
 2. Settings > Pages > Deploy from a branch > `main`, `/ (root)`.
 3. Open the address shown there in Chrome on Android, then menu > Add to Home screen > Install.
 
+When a new version is published, the app offers an Update button.
+
 ## Use
 - Search to add a city or country, then add the years you visited.
 - Village or landmark missing? Press **Search online** under the results (what you typed is sent to OpenStreetMap), or press and hold the map.
