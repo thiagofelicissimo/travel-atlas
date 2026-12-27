@@ -108,6 +108,7 @@ function render() {
   declutter();
   const n = places.filter(p => p.type !== 'country').length;
   $('stats').textContent = `${n} ${n === 1 ? 'city' : 'cities'} · ${visited.size} ${visited.size === 1 ? 'country' : 'countries'}`;
+  if ($('list').open) drawList();
 }
 
 // Hide a label that would cover one already shown; zooming in brings it back
@@ -175,10 +176,10 @@ $('addVisit').onclick = addTypedDate;
 $('remove').onclick = async () => {
   if (!confirm(`Delete ${current.name} and its dates?`)) return;
   places = places.filter(p => p !== current); await save(); render(); $('edit').close();
-  if (cameFromList) showList();
+  if (cameFromList) showList(true);
 };
 // Back saves a typed date, then returns to the list or the map
-$('back').onclick = async () => { if (await addTypedDate()) { $('edit').close(); if (cameFromList) showList(); } };
+$('back').onclick = async () => { if (await addTypedDate()) { $('edit').close(); if (cameFromList) showList(true); } };
 // Android's back button and Esc do the same
 $('edit').oncancel = e => { e.preventDefault(); $('back').click(); };
 
@@ -222,19 +223,49 @@ function contains(g, x, y) {
   }, false));
 }
 
-// Visited places
-function showList() {
-  const sorted = [...places].sort((a, b) => a.name.localeCompare(b.name));
-  $('places').replaceChildren(...sorted.map(p => {
-    const li = el('li'), b = el('button'), text = el('span', p.name);
-    b.append(text);
-    text.append(el('small', [p.type === 'country' ? 'country' : p.cc && countryName(p.cc), p.visits.map(fmt).join(', ')].filter(Boolean).join(' · ')));
-    b.onclick = () => { $('list').close(); open(p, true); };
-    li.append(b); return li;
-  }));
-  $('list').showModal();
+// Visited places, grouped by country
+let listScroll = 0;
+const latest = p => p.visits.reduce((a, v) => v > a ? v : a, '');
+function drawList() {
+  const q = norm($('filter').value.trim()), recent = $('order').value === 'recent';
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const groups = new Map();
+  for (const p of places) {
+    const country = p.cc ? countryName(p.cc) : 'Other';
+    if (q && !norm(p.name).includes(q) && !norm(country).includes(q)) continue;
+    if (!groups.has(p.cc)) groups.set(p.cc, { name: country, items: [], last: '' });
+    const g = groups.get(p.cc);
+    g.items.push(p);
+    if (latest(p) > g.last) g.last = latest(p);
+  }
+  // Newest first; undated places go last, by name
+  const sorted = [...groups.values()].sort((a, b) => (recent && b.last.localeCompare(a.last)) || byName(a, b));
+  const rows = sorted.map(g => {
+    const group = el('li'), inner = el('ul');
+    // The country's own entry stays on top of its cities
+    g.items.sort((a, b) => (recent && latest(b).localeCompare(latest(a))) || (b.type === 'country') - (a.type === 'country') || byName(a, b));
+    inner.append(...g.items.map(p => {
+      const li = el('li'), b = el('button'), text = el('span', p.name);
+      b.append(text);
+      text.append(el('small', [p.type === 'country' && 'country', p.visits.map(fmt).join(', ')].filter(Boolean).join(' · ')));
+      b.onclick = () => { listScroll = $('places').scrollTop; $('list').close(); open(p, true); };
+      li.append(b); return li;
+    }));
+    group.append(el('h3', g.name), inner); return group;
+  });
+  if (!rows.length) rows.push(el('li', places.length ? 'Nothing matches.' : 'Nothing yet. Search for a city or country to add it.', { className: 'empty' }));
+  $('places').replaceChildren(...rows);
+  $('listCount').textContent = $('stats').textContent;
 }
-$('openList').onclick = showList;
+// Coming back from an entry keeps the filter and the place in the list
+function showList(back = false) {
+  if (!back) { $('filter').value = ''; listScroll = 0; }
+  drawList();
+  $('list').showModal();
+  $('places').scrollTop = listScroll;
+}
+$('filter').oninput = $('order').onchange = () => { drawList(); $('places').scrollTop = 0; };
+$('openList').onclick = () => showList();
 $('closeList').onclick = () => $('list').close();
 
 // Settings: backup and sync

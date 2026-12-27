@@ -40,8 +40,13 @@
 
 <dialog id="list">
   <h2>Visited places</h2>
+  <p><small id="listCount"></small></p>
+  <div class="row">
+    <input id="filter" type="search" placeholder="Filter" autocomplete="off" aria-label="Filter visited places">
+    <select id="order" aria-label="Order"><option value="name">By name</option><option value="recent">Most recent</option></select>
+  </div>
   <ul id="places"></ul>
-  <button id="closeList">Close</button>
+  <button id="closeList" autofocus>Close</button>
 </dialog>
 
 <dialog id="settings">
