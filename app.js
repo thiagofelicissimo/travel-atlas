@@ -21,8 +21,14 @@ const tx = async (mode, fn) => {
 let placesLoaded;
 const loaded = new Promise(ok => { placesLoaded = ok; });
 let places = [], cities = [], countries = [], current = null;
-const map = L.map('map', { preferCanvas: true, worldCopyJump: true, zoomControl: false }).setView([30, 5], 2);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+// One copy of the world only: no panning past its edges
+const WORLD = L.latLngBounds([-85.0511, -180], [85.0511, 180]);
+const map = L.map('map', { preferCanvas: true, zoomControl: false, zoomSnap: .25, maxBounds: WORLD, maxBoundsViscosity: 1 }).setView([30, 5], 2);
+// Never zoom out further than the world filling the screen's width
+const limitZoom = () => map.setMinZoom(Math.log2(map.getSize().x / 256));
+map.on('resize', limitZoom);
+limitZoom();
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, noWrap: true, bounds: WORLD, attribution: '© OpenStreetMap' }).addTo(map);
 let shapes;
 const pins = L.layerGroup().addTo(map);
 
