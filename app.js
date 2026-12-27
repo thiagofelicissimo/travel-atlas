@@ -28,7 +28,16 @@ const limitZoom = () => map.setMinZoom(Math.log2(map.getSize().x / 256));
 map.on('resize', limitZoom);
 limitZoom();
 L.control.zoom({ position: 'bottomright' }).addTo(map);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, noWrap: true, bounds: WORLD, attribution: '© OpenStreetMap' }).addTo(map);
+const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, noWrap: true, bounds: WORLD, attribution: '© OpenStreetMap' }).addTo(map);
+// The background map shows the coasts. When its tiles fail to load, we draw them ourselves
+let coasts = [], noTiles = false, tileFailed = false;
+function showCoasts(show = noTiles) {
+  noTiles = show;
+  for (const layer of coasts) show ? layer.addTo(map) : layer.remove();
+}
+tiles.on('loading', () => { tileFailed = false; })
+  .on('tileerror', () => { tileFailed = true; showCoasts(true); })
+  .on('load', () => showCoasts(tileFailed));
 // The country shapes are drawn twice: sharp for what is on screen, and at low resolution
 // one screen beyond each edge, so dragging never shows blank areas and memory stays low
 const SoftCanvas = L.Canvas.extend({
@@ -114,9 +123,9 @@ function pickColours(features) {
   }
 }
 
-// Only borders between countries: the background map already shows the coasts.
+// Splits the outlines into borders between countries and coasts.
 // Neighbours share the same points, so a border is a segment that two of them have
-function landBorders(features) {
+function outlines(features) {
   const rings = features.flatMap(({ properties, geometry: g }) =>
     (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).flat().map(ring => ({ name: properties.name, ring })));
   const key = (a, b) => (a < b ? `${a};${b}` : `${b};${a}`);
@@ -126,17 +135,22 @@ function landBorders(features) {
       const k = key(`${ring[i - 1]}`, `${ring[i]}`);
       if (!owner.has(k)) owner.set(k, name); else if (owner.get(k) !== name) shared.add(k);
     }
-  const lines = [];
-  for (const { ring } of rings) {
-    let line = null;
-    for (let i = 1; i < ring.length; i++) {
-      // delete() is true once, so the neighbour does not draw the same border again
-      if (!shared.delete(key(`${ring[i - 1]}`, `${ring[i]}`))) { line = null; continue; }
-      if (!line) lines.push(line = [[ring[i - 1][1], ring[i - 1][0]]]);
-      line.push([ring[i][1], ring[i][0]]);
+  // Joins the wanted segments of each ring into lines
+  const join = wanted => {
+    const lines = [];
+    for (const { ring } of rings) {
+      let line = null;
+      for (let i = 1; i < ring.length; i++) {
+        if (!wanted(key(`${ring[i - 1]}`, `${ring[i]}`))) { line = null; continue; }
+        if (!line) lines.push(line = [[ring[i - 1][1], ring[i - 1][0]]]);
+        line.push([ring[i][1], ring[i][0]]);
+      }
     }
-  }
-  return lines;
+    return lines;
+  };
+  // delete() is true once, so the neighbour does not draw the same border again
+  const undrawn = new Set(shared);
+  return { borders: join(k => undrawn.delete(k)), coasts: join(k => !shared.has(k)) };
 }
 
 function el(tag, text, attrs = {}) {
@@ -443,9 +457,12 @@ $('file').onchange = async () => {
   const geo = await load('countries.json');
   pickColours(geo.features);
   shapes = [soft, sharp].map(renderer => L.geoJSON(geo, { renderer, stroke: false, fill: false, interactive: false, smoothFactor: .5 }).addTo(map));
-  const borders = landBorders(geo.features);
-  for (const renderer of [soft, sharp])
-    L.polyline(borders, { renderer, color: '#8d86a3', weight: .7, opacity: .8, interactive: false, smoothFactor: .5 }).addTo(map);
+  const lines = outlines(geo.features);
+  const line = (points, renderer) =>
+    L.polyline(points, { renderer, color: '#8d86a3', weight: .7, opacity: .8, interactive: false, smoothFactor: .5 });
+  for (const renderer of [soft, sharp]) line(lines.borders, renderer).addTo(map);
+  coasts = [soft, sharp].map(renderer => line(lines.coasts, renderer));
+  showCoasts();
   countries = geo.features.filter(f => /^[A-Z]{2}$/.test(f.properties.cc)).map(f =>
     ({ type: 'country', cc: f.properties.cc, name: f.properties.name, key: norm(f.properties.name), geometry: f.geometry }))
     .filter((c, i, all) => all.findIndex(o => o.cc === c.cc) === i);
