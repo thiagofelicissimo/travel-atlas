@@ -57,12 +57,13 @@ function cutOut() {
 }
 soft.on('update', cutOut);
 sharp.on('update', cutOut);
-let shapes;
+let shapes, outlines = [];
 // Dots are vectors: sharp at any size, and cheap to draw far beyond the screen
 const dots = L.svg({ pane: 'pins', padding: 1 });
 const pins = L.layerGroup().addTo(map);
 
-const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// Accents, hyphens, apostrophes and dots don't count in a search
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s\-'’.]+/g, ' ').trim();
 const region = new Intl.DisplayNames(['en'], { type: 'region' });
 const countryName = cc => { try { return region.of(cc) || cc; } catch { return cc; } };
 const fmt = v => { const [y, m, d] = v.split('-'); return [d && +d, m && MONTHS[m - 1], y].filter(Boolean).join(' '); };
@@ -215,7 +216,7 @@ function render() {
   pins.clearLayers();
   // Most visited first: it keeps its label when two would collide
   for (const p of shown.filter(p => p.type !== 'country').sort((a, b) => b.visits.length - a.visits.length))
-    L.circleMarker([p.lat, p.lon], { renderer: dots, radius: 5, color: '#fff', weight: 1.5, fillColor: '#0f5c63', fillOpacity: 1 })
+    L.circleMarker([p.lat, p.lon], { renderer: dots, bubblingMouseEvents: false, radius: 5, color: '#fff', weight: 1.5, fillColor: '#0f5c63', fillOpacity: 1 })
       // An element, not a string: Leaflet would read a string as HTML
       .bindTooltip(el('span', p.name), { permanent: true, interactive: true, direction: 'right', offset: [3, 0], className: 'label' })
       .on('click', () => open(p)).addTo(pins);
@@ -248,11 +249,14 @@ function declutter() {
 }
 map.on('zoomend', fitZoom);
 
+// The entry on the map for a place picked in the search, if there is one
+const saved = p => places.find(x => x.type === p.type && x.name === p.name && x.cc === p.cc &&
+  (p.type === 'country' || (Math.abs(x.lat - p.lat) < .01 && Math.abs(x.lon - p.lon) < .01)));
+
 async function add(p) {
   // Show everything again, or a new place without a date would seem to vanish
   if (year) { year = ''; render(); }
-  let found = places.find(x => x.type === p.type && x.name === p.name && x.cc === p.cc &&
-    (p.type === 'country' || (Math.abs(x.lat - p.lat) < .01 && Math.abs(x.lon - p.lon) < .01)));
+  let found = saved(p);
   const isNew = !found;
   if (isNew) { places.push(found = { id: crypto.randomUUID(), visits: [], ...p }); await save(); render(); }
   if (found.type === 'city') map.setView([found.lat, found.lon], 6);
@@ -364,13 +368,16 @@ const searchAgain = () => { if (!$('results').hidden) $('q').oninput(); };
 $('q').oninput = () => {
   const q = norm($('q').value.trim()), box = $('results');
   if (q.length < 2) { box.hidden = true; return; }
-  const hits = countries.filter(c => c.key.startsWith(q)).slice(0, 3);
-  const exact = [], starts = [];
+  // A later word of the name matches too: "york" finds New York
+  const later = c => c.key.includes(` ${q}`);
+  const hits = countries.filter(c => c.key.startsWith(q)).concat(countries.filter(c => !c.key.startsWith(q) && later(c))).slice(0, 3);
+  // Exact names first, then the biggest of the others: the list is sorted by population
+  const exact = [], others = [];
   for (const c of cities) {
     if (c.key === q) exact.push(c);
-    else if (starts.length < 20 && c.key.startsWith(q)) starts.push(c);
+    else if (others.length < 20 && (c.key.startsWith(q) || later(c))) others.push(c);
   }
-  hits.push(...exact.concat(starts).slice(0, 20));
+  hits.push(...exact.concat(others).slice(0, 20));
   const rows = hits.map(h => {
     const { key, pop, ...p } = h;
     return resultRow(p, h.type === 'country' ? 'country' : `${countryName(h.cc)} · ${pop.toLocaleString('en')} inhabitants`);
@@ -384,6 +391,11 @@ $('q').oninput = () => {
 function resultRow(place, detail) {
   const li = el('li'), b = el('button', place.name + ' ');
   b.append(el('small', detail));
+  if (saved(place)) {
+    const mark = el('span', '✓', { className: 'been', title: 'Already on your map' });
+    mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', 'Already on your map');
+    b.prepend(mark);
+  }
   b.onclick = () => { $('addBox').close(); add(place); };
   li.append(b); return li;
 }
@@ -425,12 +437,17 @@ $('closeAdd').onclick = () => $('addBox').close();
 // The flag emoji of a country code: its two letters as "regional indicator" symbols
 const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => c.charCodeAt(0) + 0x1F1A5)) : '';
 let listScroll = 0;
+// The country tapped on the map, to list only its places; '' for all of them
+let listCountry = '';
 const latest = p => p.visits.reduce((a, v) => v > a ? v : a, '');
 function drawList() {
   const q = norm($('filter').value.trim()), recent = $('order').value === 'recent';
   const byName = (a, b) => a.name.localeCompare(b.name);
   const groups = new Map();
-  for (const p of shownPlaces()) {
+  const listed = shownPlaces().filter(p => !listCountry || p.cc === listCountry);
+  $('list').classList.toggle('one', !!listCountry);
+  $('listName').textContent = listCountry ? [flag(listCountry), countryName(listCountry)].filter(Boolean).join(' ') : 'Visited places';
+  for (const p of listed) {
     const country = p.cc ? countryName(p.cc) : 'Other';
     if (q && !norm(p.name).includes(q) && !norm(country).includes(q)) continue;
     if (!groups.has(p.cc)) groups.set(p.cc, { cc: p.cc, name: country, items: [], last: '' });
@@ -455,11 +472,14 @@ function drawList() {
   });
   if (!rows.length) rows.push(el('li', places.length ? 'Nothing matches.' : 'Nothing yet. Tap + to add a city or country.', { className: 'empty' }));
   $('places').replaceChildren(...rows);
-  $('listCount').textContent = (year ? `${year}: ` : '') + summary;
+  $('listCount').textContent = (year ? `${year}: ` : '') + (listCountry ? count(listed.length, 'place', 'places') : summary);
 }
 // Coming back from an entry keeps the filter and the place in the list
 function showList(back = false) {
-  if (!back) { $('filter').value = ''; listScroll = 0; }
+  if (!back) { $('filter').value = ''; listScroll = 0; listCountry = ''; }
+  // The last place of the tapped country is gone: nothing left to go back to
+  else if (listCountry && !shownPlaces().some(p => p.cc === listCountry)) return;
+  if (listCountry) $('filter').value = '';
   drawList();
   $('list').showModal();
   $('places').scrollTop = listScroll;
@@ -467,6 +487,29 @@ function showList(back = false) {
 $('filter').oninput = $('order').onchange = () => { drawList(); $('places').scrollTop = 0; };
 $('openList').onclick = () => showList();
 $('closeList').onclick = () => $('list').close();
+function openCountry({ lat, lng }) {
+  if (document.querySelector('dialog[open]')) return;
+  const hit = outlines.find(f => contains(f.geometry, lng, lat));
+  const cc = hit?.properties.cc;
+  if (!cc || !shownPlaces().some(p => p.cc === cc)) return;
+  listCountry = cc; listScroll = 0; $('filter').value = '';
+  drawList();
+  $('list').showModal();
+}
+// Wait a moment: the first tap of a double tap zooms, and should not open anything
+let tapped;
+map.on('click', e => { clearTimeout(tapped); tapped = setTimeout(() => openCountry(e.latlng), 300); });
+map.on('dblclick movestart zoomstart', () => clearTimeout(tapped));
+function contains(g, x, y) {
+  const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+  return polys.some(rings => rings.reduce((inside, ring) => {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i], [xj, yj] = ring[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }, false));
+}
 
 // Liquid glass also bends what is behind it near the rim, like a lens. Only Chromium can
 // run a filter on the backdrop; elsewhere the plain frosted glass of the style sheet stays
@@ -634,6 +677,7 @@ $('file').onchange = async () => {
   // Colours only need the shapes, so they don't wait for the much bigger city list
   const geo = await load('countries.json');
   pickColours(geo.features);
+  outlines = geo.features.filter(f => f.geometry);
   shapes = [soft, sharp].map(renderer => L.geoJSON(geo, { renderer, interactive: false, smoothFactor: .5 }).addTo(map));
   countries = geo.features.filter(f => /^[A-Z]{2}$/.test(f.properties.cc)).map(f =>
     ({ type: 'country', cc: f.properties.cc, name: f.properties.name, key: norm(f.properties.name), geometry: f.geometry }))
