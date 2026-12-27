@@ -142,10 +142,18 @@ function render() {
       // An element, not a string: Leaflet would read a string as HTML
       .bindTooltip(el('span', p.name), { permanent: true, interactive: true, direction: 'right', offset: [3, 0], className: 'label' })
       .on('click', () => open(p)).addTo(pins);
-  declutter();
+  fitZoom();
   const n = places.filter(p => p.type !== 'country').length;
   $('stats').textContent = `${n} ${n === 1 ? 'city' : 'cities'} · ${visited.size} ${visited.size === 1 ? 'country' : 'countries'}`;
   if ($('list').open) drawList();
+}
+
+// Zoomed out, the map stays clean: small dots and no city names
+function fitZoom() {
+  const far = map.getZoom() < 4;
+  map.getContainer().classList.toggle('far', far);
+  pins.eachLayer(pin => pin.setRadius(far ? 3 : 5).setStyle({ weight: far ? 1 : 1.5 }));
+  declutter();
 }
 
 // Hide a label that would cover one already shown; zooming in brings it back
@@ -160,7 +168,7 @@ function declutter() {
     if (!hit) shown.push(r);
   });
 }
-map.on('zoomend', declutter);
+map.on('zoomend', fitZoom);
 
 async function add(p) {
   let found = places.find(x => x.type === p.type && x.name === p.name && x.cc === p.cc &&
