@@ -50,6 +50,8 @@ button.back,button.plain{background:#fff;color:#0f5c63}
 #visits .date::after{content:' ✎';color:#0f5c63}
 #editName{margin-bottom:0}
 #editName+p{margin:0 0 12px}
+#visits .date{width:auto}
+#visits .danger{flex:none;width:auto;text-align:center;padding:6px 12px;border:1px solid #a32020;border-radius:8px}
 #addVisit{width:100%}
 #err{color:#a32020;margin:4px 0}
 @media(max-width:360px){.menu button{padding:10px 12px;font-size:.875rem}}
