@@ -17,6 +17,9 @@ When a new version is published, the app offers an Update button.
 - Settings > Map colours to change the look of visited countries.
 - Settings > Export backup after each trip, and keep the file off your phone.
 
+## Full screen
+The installed app goes full screen on your first tap. To keep the phone's bars, untick Settings, Full screen.
+
 ## Sync between devices (optional)
 These steps are also in the app: Settings, then **?** next to Sync between devices.
 
