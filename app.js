@@ -258,7 +258,7 @@ async function add(p) {
   if (year) { year = ''; render(); }
   let found = saved(p);
   const isNew = !found;
-  if (isNew) { places.push(found = { id: crypto.randomUUID(), visits: [], ...p }); await save(); render(); }
+  if (isNew) { places.push(found = { id: crypto.randomUUID(), visits: [], ...p }); save(); render(); }
   if (found.type === 'city') map.setView([found.lat, found.lon], 6);
   open(found, false, isNew ? 'Added to your map' : 'Already on your map');
 }
@@ -301,12 +301,12 @@ function drawVisits() {
   const rows = current.visits.map(v => {
     const li = el('li'), date = el('button', fmt(v), { className: 'date' }), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
     date.onclick = () => { editDate(v); $('year').focus(); };
-    b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); removed = v; drawVisits(); await save(); render(); };
+    b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); removed = v; drawVisits(); save(); render(); };
     li.append(date, b); return li;
   });
   if (removed && !current.visits.includes(removed)) {
     const li = el('li', `${fmt(removed)} removed`, { className: 'undo' }), b = el('button', 'Undo', { className: 'plain' });
-    b.onclick = async () => { current.visits = [...current.visits, removed].sort(); removed = null; drawVisits(); await save(); render(); };
+    b.onclick = async () => { current.visits = [...current.visits, removed].sort(); removed = null; drawVisits(); save(); render(); };
     li.append(b); rows.push(li);
   }
   $('visits').replaceChildren(...rows);
@@ -333,7 +333,7 @@ async function addTypedDate() {
   // The window answers at once, before saving and redrawing the map
   $('err').textContent = ''; editDate();
   drawVisits();
-  if (changed) { await save(); render(); }
+  if (changed) { save(); render(); }
   return true;
 }
 $('addVisit').onclick = addTypedDate;
@@ -341,14 +341,17 @@ $('addVisit').onclick = addTypedDate;
 $('addVisit').onpointerdown = e => e.preventDefault();
 $('showYear').onclick = () => { editDate(null, true); $('year').focus(); };
 $('year').onkeydown = e => { if (e.key === 'Enter') addTypedDate(); };
-const removeCurrent = async () => {
-  places = places.filter(p => p !== current); await save(); render(); $('edit').close();
+// The window closes first, so a slow or failing save or redraw can't leave it standing
+const removeCurrent = () => {
+  places = places.filter(p => p !== current);
+  $('edit').close();
   if (cameFromList) showList(true);
+  save(); render();
 };
 $('undoAdd').onclick = removeCurrent;
 $('remove').onclick = async () => {
   if (!await popUp(`Delete ${current.name}?`, { text: 'Its dates will be deleted too.', ok: 'Delete', cancel: 'Cancel', danger: true })) return;
-  await removeCurrent();
+  removeCurrent();
 };
 // Back saves a typed date, then returns to the list or the map
 $('back').onclick = async () => { if (await addTypedDate()) { $('edit').close(); if (cameFromList) showList(true); } };
