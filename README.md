@@ -13,7 +13,7 @@ When a new version is published, the app offers an Update button.
 - Tap **+** to add a city or country, then add the years you visited.
 - The calendar button shows one year at a time.
 - The chart button shows stats: totals, share of the world, continents and years.
-- Village or landmark missing? Press **Search online** under the results (what you typed is sent to OpenStreetMap), or press and hold the map.
+- Village or landmark missing? Press **Search online** under the results (what you typed is sent to OpenStreetMap).
 - Settings > Map colours to change the look of visited countries.
 - Settings > Export backup after each trip, and keep the file off your phone.
 

@@ -69,7 +69,6 @@ const fmt = v => { const [y, m, d] = v.split('-'); return [d && +d, m && MONTHS[
 
 // Map colours, from calmer to heavier. Six each: countries that touch or nearly touch never share one.
 const PALETTES = [
-  { id: 'atlas', name: 'Old atlas', colours: ['#e8a598', '#9fbfd0', '#ecd28a', '#a9c49b', '#c2abd0', '#e3ae7c'] },
   { id: 'earth', name: 'Earth', colours: ['#c97b63', '#6f8f7a', '#d9a85c', '#7b93ad', '#a37a94', '#8a5f45'] },
   { id: 'mediterranean', name: 'Mediterranean', colours: ['#d96c4f', '#2a7fb8', '#f0c04a', '#7a9a4a', '#b5577a', '#3fb0ac'] },
   { id: 'bright', name: 'Bright', colours: ['#ef6f6c', '#4d96d9', '#f4c542', '#57b877', '#9b72cf', '#f28c3f'] }
@@ -130,15 +129,13 @@ function el(tag, text, attrs = {}) {
   return e;
 }
 
-// The app's own pop-ups, in place of the browser's. Resolves to what was typed, true for the
-// main button, or null when cancelled (Cancel, Esc or the phone's back button).
-function popUp(title, { text = '', input, ok = 'OK', cancel, danger } = {}) {
-  const box = el('dialog', '', { className: input ? 'pop typing' : 'pop' }), form = el('form', '', { method: 'dialog' });
-  const field = input && el('input', '', { placeholder: input, ariaLabel: input, autocomplete: 'off', autofocus: true });
+// The app's own pop-ups, in place of the browser's. Resolves to true for the main button,
+// false when cancelled (Cancel, Esc or the phone's back button).
+function popUp(title, { text = '', ok = 'OK', cancel, danger } = {}) {
+  const box = el('dialog', '', { className: 'pop' }), form = el('form', '', { method: 'dialog' });
   const row = el('div', '', { className: 'row' });
-  form.append(el('h2', title, { tabIndex: -1, autofocus: !input }));
+  form.append(el('h2', title, { tabIndex: -1, autofocus: true }));
   if (text) form.append(el('p', text));
-  if (field) form.append(field);
   if (cancel) {
     const no = el('button', cancel, { type: 'button' });
     no.onclick = () => box.close();
@@ -148,7 +145,7 @@ function popUp(title, { text = '', input, ok = 'OK', cancel, danger } = {}) {
   form.append(row); box.append(form); document.body.append(box); box.showModal();
   return new Promise(done => box.onclose = () => {
     box.remove();
-    done(box.returnValue !== 'ok' ? null : field ? field.value : true);
+    done(box.returnValue === 'ok');
   });
 }
 
@@ -313,7 +310,7 @@ function validDate(v) {
 async function addTypedDate() {
   const y = $('year').value;
   if (!y && !$('year').validity.badInput) { editDate(); return true; }
-  if (!validDate(y) || y.length !== 4) { $('err').textContent = 'Enter a year from 1900 to 2100.'; return false; }
+  if (!validDate(y) || y.length !== 4) { $('err').textContent = 'Enter a year from 1900 to 2100.'; $('year').focus(); $('err').scrollIntoView({ block: 'nearest' }); return false; }
   // Same year as before: keep the date as it is, with any month and day it has
   if (!editing || editing.slice(0, 4) !== y) {
     current.visits = [...new Set([...current.visits.filter(v => v !== editing), y])].sort();
@@ -359,7 +356,7 @@ $('q').oninput = () => {
     return resultRow(p, h.type === 'country' ? 'country' : `${countryName(h.cc)} · ${pop.toLocaleString('en')} inhabitants`);
   });
   if (!cities.length) rows.push(el('li', citiesFailed ? 'Could not load cities. Check your connection and reload.' : 'Still loading cities…', { className: 'note' }));
-  else if (!rows.length) rows.push(el('li', 'Not in the list. Search online, or press and hold the map to add it by hand.', { className: 'note' }));
+  else if (!rows.length) rows.push(el('li', 'Not in the list. Try Search online.', { className: 'note' }));
   rows.push(onlineRow());
   box.replaceChildren(...rows); box.hidden = false;
 };
@@ -389,7 +386,7 @@ function onlineRow() {
       });
       if (stale()) return;
       if (li.previousElementSibling?.className === 'note') li.previousElementSibling.remove();
-      li.replaceWith(...found, el('li', found.length ? 'Online results © OpenStreetMap contributors' : 'Nothing found online. Press and hold the map to add it by hand.', { className: 'note' }));
+      li.replaceWith(...found, el('li', found.length ? 'Online results © OpenStreetMap contributors' : 'Nothing found online. Check the spelling.', { className: 'note' }));
     } catch {
       if (stale()) return;
       button.disabled = false; button.textContent = 'Could not search. Try again';
@@ -403,25 +400,6 @@ $('openAdd').onclick = () => {
   $('addBox').showModal(); $('q').focus();
 };
 $('closeAdd').onclick = () => $('addBox').close();
-
-// Press and hold the map to add a missing town
-map.on('contextmenu', async e => {
-  const name = (await popUp('Name of this place?', { input: 'Name', ok: 'Add', cancel: 'Cancel' }))?.trim();
-  if (!name) return;
-  const { lat, lng } = e.latlng.wrap();
-  const inside = countries.find(c => c.geometry && contains(c.geometry, lng, lat));
-  add({ type: 'city', name, cc: inside?.cc || '', lat, lon: lng });
-});
-function contains(g, x, y) {
-  const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-  return polys.some(rings => rings.reduce((inside, ring) => {
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [xi, yi] = ring[i], [xj, yj] = ring[j];
-      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
-    }
-    return inside;
-  }, false));
-}
 
 // Visited places, grouped by country
 // The flag emoji of a country code: its two letters as "regional indicator" symbols
