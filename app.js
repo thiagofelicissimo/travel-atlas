@@ -142,15 +142,36 @@ async function save() {
 let year = '';
 const inYear = (p, y) => p.visits.some(v => v.slice(0, 4) === y);
 const shownPlaces = () => year ? places.filter(p => inYear(p, year)) : places;
+// Oldest first, with '' (all years) after the newest: the order the arrows walk
+let yearSteps = [''], summary = '';
 function drawYears() {
-  const years = [...new Set(places.flatMap(p => p.visits.map(v => v.slice(0, 4))))].sort().reverse();
+  const years = [...new Set(places.flatMap(p => p.visits.map(v => v.slice(0, 4))))].sort();
   // The last date of the chosen year was removed: back to everything
   if (!years.includes(year)) year = '';
-  $('when').replaceChildren(el('option', 'All years', { value: '' }), ...years.map(y => el('option', y, { value: y })));
-  $('when').value = year;
+  yearSteps = [...years, ''];
+  const at = yearSteps.indexOf(year);
   $('when').hidden = !years.length;
+  $('yearNow').textContent = year || 'All';
+  $('prevYear').disabled = at === 0;
+  $('nextYear').disabled = at === yearSteps.length - 1;
+  $('yearChips').replaceChildren(...['', ...years.reverse()].map(y => {
+    const b = el('button', y || 'All', { ariaPressed: String(y === year) });
+    b.onclick = () => { showChips(false); pickYear(y); };
+    return b;
+  }));
+  if (!years.length) showChips(false);
 }
-$('when').onchange = () => { year = $('when').value; render(); };
+function pickYear(y) { year = y; render(); }
+function showChips(open) {
+  $('yearChips').hidden = !open;
+  $('yearNow').ariaExpanded = String(open);
+  if (open) $('yearChips').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+$('prevYear').onclick = () => pickYear(yearSteps[yearSteps.indexOf(year) - 1]);
+$('nextYear').onclick = () => pickYear(yearSteps[yearSteps.indexOf(year) + 1]);
+$('yearNow').onclick = () => showChips($('yearChips').hidden);
+// A touch anywhere else puts the chips away
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#yearChips, #yearNow')) showChips(false); }, true);
 
 function render() {
   drawYears();
@@ -170,7 +191,7 @@ function render() {
       .on('click', () => open(p)).addTo(pins);
   fitZoom();
   const n = shown.filter(p => p.type !== 'country').length;
-  $('stats').textContent = `${n} ${n === 1 ? 'city' : 'cities'} · ${visited.size} ${visited.size === 1 ? 'country' : 'countries'}`;
+  summary = `${count(n, 'city', 'cities')} · ${count(visited.size, 'country', 'countries')}`;
   if ($('list').open) drawList();
   if ($('statsScreen').open) drawStats();
 }
@@ -397,7 +418,7 @@ function drawList() {
   });
   if (!rows.length) rows.push(el('li', places.length ? 'Nothing matches.' : 'Nothing yet. Search for a city or country to add it.', { className: 'empty' }));
   $('places').replaceChildren(...rows);
-  $('listCount').textContent = (year ? `${year}: ` : '') + $('stats').textContent;
+  $('listCount').textContent = (year ? `${year}: ` : '') + summary;
 }
 // Coming back from an entry keeps the filter and the place in the list
 function showList(back = false) {
@@ -442,7 +463,7 @@ function drawStats() {
     bar.style.width = `${r.cities * 100 / most}%`;
     line.append(el('span', r.y), el('small', [count(r.cities, 'city', 'cities'), count(r.countries, 'country', 'countries'), r.fresh && `${r.fresh} new`].filter(Boolean).join(' · ')));
     b.append(line, bar);
-    b.onclick = () => { year = r.y; $('statsScreen').close(); render(); };
+    b.onclick = () => { $('statsScreen').close(); pickYear(r.y); };
     li.append(b); return li;
   }));
   $('yearHint').hidden = !rows.length;
@@ -450,7 +471,7 @@ function drawStats() {
   const undated = places.filter(p => !p.visits.length).length;
   $('undated').textContent = undated ? `${count(undated, 'place has', 'places have')} no year, so the yearly figures leave ${undated === 1 ? 'it' : 'them'} out.` : '';
 }
-$('stats').onclick = () => { drawStats(); $('statsScreen').showModal(); $('statsBody').scrollTop = 0; };
+$('openStats').onclick = () => { drawStats(); $('statsScreen').showModal(); $('statsBody').scrollTop = 0; };
 $('closeStats').onclick = () => $('statsScreen').close();
 
 // Settings: colours, backup and sync
@@ -510,7 +531,7 @@ $('file').onchange = async () => {
     cities = (await load('cities.json')).map(([name, cc, lat, lon, pop]) => ({ type: 'city', name, cc, lat, lon, pop, key: norm(name) }));
   } catch { citiesFailed = true; }
   searchAgain();
-})().catch(() => { $('stats').textContent = 'Could not load. Check your connection and reload.'; });
+})().catch(() => { $('loadError').hidden = false; });
 
 if ('serviceWorker' in navigator) {
   const sw = navigator.serviceWorker, updating = !!sw.controller; // false on the very first visit

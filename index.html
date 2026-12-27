@@ -15,20 +15,22 @@
 <header>
   <input id="q" type="search" placeholder="Add a city or country" autocomplete="off">
   <ul id="results" hidden></ul>
+  <p id="loadError" role="alert" hidden>Could not load. Check your connection and reload.</p>
   <button id="update" hidden>New version ready. Tap to update.</button>
   <button id="syncWarning" class="danger" hidden>Sync is not working. Tap for details.</button>
 </header>
 <main id="map"></main>
+<div id="yearChips" role="group" aria-label="Year shown" hidden></div>
 <footer>
-  <div class="status">
-    <select id="when" aria-label="Year shown" hidden></select>
-    <button id="stats" title="Show stats">Loading…</button>
+  <button id="openSettings" class="round" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M19.3 10.0L22.4 10.4L22.4 13.6L19.3 14.0L18.6 15.8L20.5 18.2L18.2 20.5L15.8 18.6L14.0 19.3L13.6 22.4L10.4 22.4L10.0 19.3L8.2 18.6L5.8 20.5L3.5 18.2L5.4 15.8L4.7 14.0L1.6 13.6L1.6 10.4L4.7 10.0L5.4 8.2L3.5 5.8L5.8 3.5L8.2 5.4L10.0 4.7L10.4 1.6L13.6 1.6L14.0 4.7L15.8 5.4L18.2 3.5L20.5 5.8L18.6 8.2ZM15.5 12a3.5 3.5 0 1 0-7 0a3.5 3.5 0 1 0 7 0Z"/></svg></button>
+  <div id="when" hidden>
+    <button id="prevYear" aria-label="Previous year">‹</button>
+    <button id="yearNow" title="Choose a year" aria-expanded="false" aria-controls="yearChips"></button>
+    <button id="nextYear" aria-label="Next year">›</button>
   </div>
-  <div class="menu">
-    <button id="openList">Visited places</button>
-    <button id="openSettings" aria-label="Settings" title="Settings">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M19.3 10.0L22.4 10.4L22.4 13.6L19.3 14.0L18.6 15.8L20.5 18.2L18.2 20.5L15.8 18.6L14.0 19.3L13.6 22.4L10.4 22.4L10.0 19.3L8.2 18.6L5.8 20.5L3.5 18.2L5.4 15.8L4.7 14.0L1.6 13.6L1.6 10.4L4.7 10.0L5.4 8.2L3.5 5.8L5.8 3.5L8.2 5.4L10.0 4.7L10.4 1.6L13.6 1.6L14.0 4.7L15.8 5.4L18.2 3.5L20.5 5.8L18.6 8.2ZM15.5 12a3.5 3.5 0 1 0-7 0a3.5 3.5 0 1 0 7 0Z"/></svg>
-    </button>
+  <div class="right">
+    <button id="openStats" class="round" aria-label="Stats" title="Stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4v9H4zM10 4h4v14h-4zM16 9h4v9h-4z"/></svg></button>
+    <button id="openList" class="round" aria-label="Visited places" title="Visited places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h3v3H3zM8 5.5h13v2H8zM3 10.5h3v3H3zM8 11h13v2H8zM3 16h3v3H3zM8 16.5h13v2H8z"/></svg></button>
   </div>
 </footer>
 

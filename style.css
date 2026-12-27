@@ -7,7 +7,8 @@ main,#map{position:absolute;inset:0}
 header,footer{position:absolute;left:0;right:0;margin:0 auto;max-width:560px;z-index:1100;pointer-events:none}
 header>*,footer>*{pointer-events:auto}
 header{top:0;padding:10px}
-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:0 10px;bottom:24px}
+/* Settings, the year in the middle, then stats and the list under the right thumb */
+footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:0 10px;bottom:24px}
 .leaflet-bottom .leaflet-control-zoom{margin-bottom:64px}
 input,select,button{font:inherit;padding:10px;border:1px solid #9bb;border-radius:8px;background:#fff;color:inherit;min-width:0}
 button{background:#0f5c63;border-color:#0f5c63;color:#fff}
@@ -28,21 +29,9 @@ dialog::backdrop{background:#0007}
 h2{margin:0 0 10px;font-size:1.2rem}
 .row{display:flex;gap:8px;margin:8px 0}
 .row>*{flex:1}
-.menu{display:flex;gap:8px}
-.menu{flex:none}
-#openSettings{display:grid;place-items:center;width:46px;height:46px;padding:0}
-#openSettings svg{width:24px;height:24px;fill:currentColor}
-#stats{text-wrap:balance}
-.menu button{white-space:nowrap;border-radius:999px;box-shadow:0 2px 10px #0003}
 .label{padding:0 5px;font-size:.7rem;font-weight:600;line-height:1.5;color:#17282a;background:#fffd;border:0;border-radius:4px;box-shadow:0 1px 2px #0003;cursor:pointer}
 .label::before{display:none}
 .far .label{visibility:hidden}
-/* The year choice sits above the count */
-footer .status{display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
-.status>*{pointer-events:auto}
-#when{padding:6px 10px;font-size:.8rem;border:0;border-radius:14px;box-shadow:0 2px 10px #0003}
-#stats{font-size:.8rem;padding:6px 10px;border:0;border-radius:14px;background:#fffd;color:inherit;box-shadow:0 2px 10px #0002;cursor:pointer}
-#stats::after{content:' ›';color:#0f5c63;font-weight:700}
 /* Title and Close stay put; only what is between them scrolls */
 #list[open],#statsScreen[open],#settings[open]{display:flex;flex-direction:column}
 .scroll,#places{flex:1;min-height:80px;overflow:auto;margin-bottom:12px;padding-right:14px}  /* room for the scrollbar */
@@ -72,10 +61,23 @@ button.back,button.plain{background:#fff;color:#0f5c63}
 #visits .undo button{width:auto;padding:6px 12px;border:1px solid #0f5c63;border-radius:8px}
 #addVisit{width:100%}
 #err{color:#a32020;margin:4px 0}
-@media(max-width:360px){.menu button{padding:10px 12px;font-size:.875rem}}
 #syncWarning,#update{display:block;margin:8px auto 0;padding:6px 14px;font-size:.875rem;border-radius:999px;box-shadow:0 2px 10px #0003}
 .palette{display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer}
 .palette input{margin:0}
 .swatches{display:flex;margin-left:auto;background:#cfe3e8;border-radius:4px;overflow:hidden}
 .swatches i{width:20px;height:20px;opacity:.7}
 .credit{font-size:.75rem;color:#5a6e70}
+.round{display:grid;place-items:center;justify-self:start;width:46px;height:46px;padding:0;border-radius:50%;box-shadow:0 2px 10px #0003}
+.round svg{width:24px;height:24px;fill:currentColor}
+.right{display:flex;gap:6px;grid-column:3;justify-self:end}
+#when{display:flex;grid-column:2;height:46px;background:#fff;border-radius:999px;box-shadow:0 2px 10px #0003}
+#when button{background:none;border:0;padding:0;width:40px;color:#0f5c63;font-size:1.6rem;line-height:1}
+#when #yearNow{width:52px;color:#17282a;font-size:1rem;font-weight:700}
+#when button:disabled{opacity:.3}
+#yearChips{position:absolute;left:0;right:0;bottom:76px;max-width:560px;margin:0 auto;z-index:1101;display:flex;gap:8px;overflow-x:auto;padding:4px 10px 8px;scrollbar-width:none}
+#yearChips button{flex:none;height:42px;padding:0 18px;font-weight:600;background:#fff;color:#17282a;border:0;border-radius:999px;box-shadow:0 2px 6px #0003}
+#yearChips button[aria-pressed=true]{background:#0f5c63;color:#fff}
+#loadError{margin:8px 0 0;padding:8px 14px;background:#fff;color:#a32020;border-radius:14px;box-shadow:0 2px 10px #0003}
+@media(max-width:350px){.round{width:42px;height:42px}#when button{width:32px}#when #yearNow{width:48px}}
+/* The chips take the zoom buttons' place while they are open */
+body:has(#yearChips:not([hidden])) .leaflet-control-zoom{visibility:hidden}
