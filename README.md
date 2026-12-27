@@ -1,8 +1,13 @@
-# 🗺️ My Travel Map
+<p align="center">
+  <img src="docs/logo.png" width="128" alt="My Travel Map logo">
+</p>
 
-**A private map of the places you have been.** No account, no ads, no server of its own. Works offline and installs like an app.
+<h1 align="center">My Travel Map</h1>
 
-[▶ Open the app](https://thiagofelicissimo.github.io/travel-map/) · [Install on your phone](#install)
+<p align="center"><b>A private map of the places you have been.</b><br>
+No account, no ads, no server of its own. Works offline and installs like an app.</p>
+
+<p align="center"><a href="https://thiagofelicissimo.github.io/travel-map/">▶ Open the app</a> · <a href="#install">Install on your phone</a></p>
 
 <p align="center">
   <img src="docs/map.png" width="250" alt="World map with visited countries coloured and dots on visited cities">
