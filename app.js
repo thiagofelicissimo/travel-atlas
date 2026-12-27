@@ -182,16 +182,22 @@ function drawYears() {
   scroller.scrollLeft = at;
   scroller.onscroll = fadeEdges;
   fadeEdges();
-  // A picked year is always on screen, also when it was picked from the stats
   if (!years.length) showChips(false);
-  else if (year) showChips(true);
+  else drawBadge();
+}
+// With the chips closed, the picked year sits on the calendar, so a filtered map never goes unsaid
+function drawBadge() {
+  $('yearBadge').textContent = year;
+  $('yearBadge').hidden = !year || !$('yearChips').hidden;
 }
 function pickYear(y) { year = y; render(); }
 
-// The chips stay open while years are tried and the map is moved: only the calendar button closes them
+// The chips stay open while years are tried and the map is moved: only the calendar button closes them,
+// and the picked year stays picked
 function showChips(open) {
   $('yearChips').hidden = !open;
   $('yearNow').ariaExpanded = String(open);
+  drawBadge();
   if (!open) return;
   $('yearChips').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   fadeEdges();
@@ -202,12 +208,7 @@ function fadeEdges() {
   row.style.setProperty('--before', row.scrollLeft > 1 ? '18px' : '0px');
   row.style.setProperty('--after', row.scrollLeft < row.scrollWidth - row.clientWidth - 1 ? '18px' : '0px');
 }
-// Closing the chips goes back to everything, so the map is never filtered without saying so
-$('yearNow').onclick = () => {
-  const open = $('yearChips').hidden;
-  showChips(open);
-  if (!open && year) pickYear('');
-};
+$('yearNow').onclick = () => showChips($('yearChips').hidden);
 
 function render() {
   drawYears();
@@ -626,7 +627,7 @@ function drawStats() {
     bar.style.width = `${r.cities * 100 / most}%`;
     track.append(bar);
     b.append(el('b', r.y), track, el('small', [r.cities ? count(r.cities, 'city', 'cities') : count(r.countries, 'country', 'countries'), r.fresh && `${r.fresh} new`].filter(Boolean).join(' · ')));
-    b.onclick = () => { $('statsScreen').close(); pickYear(r.y); };
+    b.onclick = () => { $('statsScreen').close(); pickYear(r.y); showChips(true); };
     li.append(b); return li;
   }));
   if (!rows.length) $('years').append(el('li', 'No years added yet.'));
