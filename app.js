@@ -99,12 +99,30 @@ function render() {
     fill: visited.has(f.properties.cc), fillColor: colourOf(f.properties.cc), fillOpacity: .7
   }));
   pins.clearLayers();
-  for (const p of places.filter(p => p.type !== 'country'))
+  // Most visited first: it keeps its label when two would collide
+  for (const p of places.filter(p => p.type !== 'country').sort((a, b) => b.visits.length - a.visits.length))
     L.circleMarker([p.lat, p.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#0f5c63', fillOpacity: 1 })
+      // An element, not a string: Leaflet would read a string as HTML
+      .bindTooltip(el('span', p.name), { permanent: true, interactive: true, direction: 'right', offset: [8, 0], className: 'label' })
       .on('click', () => open(p)).addTo(pins);
+  declutter();
   const n = places.filter(p => p.type !== 'country').length;
   $('stats').textContent = `${n} ${n === 1 ? 'city' : 'cities'} · ${visited.size} ${visited.size === 1 ? 'country' : 'countries'}`;
 }
+
+// Hide a label that would cover one already shown; zooming in brings it back
+function declutter() {
+  const shown = [];
+  pins.eachLayer(pin => {
+    const label = pin.getTooltip().getElement();
+    if (!label) return;
+    const r = label.getBoundingClientRect();
+    const hit = shown.some(o => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top);
+    label.style.visibility = hit ? 'hidden' : '';
+    if (!hit) shown.push(r);
+  });
+}
+map.on('zoomend', declutter);
 
 async function add(p) {
   let found = places.find(x => x.type === p.type && x.name === p.name && x.cc === p.cc &&
