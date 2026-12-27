@@ -38,8 +38,45 @@ const region = new Intl.DisplayNames(['en'], { type: 'region' });
 const countryName = cc => { try { return region.of(cc) || cc; } catch { return cc; } };
 const fmt = v => { const [y, m, d] = v.split('-'); return [d && +d, m && MONTHS[m - 1], y].filter(Boolean).join(' '); };
 
-const PASTELS = ['#ffb3ba', '#ffd59e', '#fff29e', '#baf2b0', '#a8d8ff', '#d5b8ff', '#ffc2e8', '#a6ece0'];
-const colourOf = cc => PASTELS[(cc.charCodeAt(0) * 7 + cc.charCodeAt(1)) % PASTELS.length];
+// Six colours, told apart at a glance. Countries that touch or nearly touch never share one.
+const PASTELS = ['#ffb3ba', '#a8d8ff', '#fff29e', '#baf2b0', '#d5b8ff', '#ffc078'];
+const colours = new Map();
+const colourOf = cc => colours.get(cc);
+
+function pickColours(features) {
+  // Walk every border in steps of one degree; countries landing in the same or adjacent grid cells are neighbours
+  const cells = new Map(), near = new Map();
+  for (const { properties: { cc }, geometry: g } of features) {
+    if (!/^[A-Z]{2}$/.test(cc)) continue;
+    if (!near.has(cc)) near.set(cc, new Set());
+    for (const ring of (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).flat())
+      for (let i = 1; i < ring.length; i++) {
+        const [a, b] = ring[i - 1], [c, d] = ring[i], n = Math.ceil(Math.hypot(c - a, d - b)) || 1;
+        for (let k = 0; k <= n; k++) {
+          const x = Math.floor(a + (c - a) * k / n), y = Math.floor(b + (d - b) * k / n);
+          for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++)
+            for (const o of cells.get(`${x + dx},${y + dy}`) || [])
+              if (o !== cc) { near.get(cc).add(o); near.get(o).add(cc); }
+          const key = `${x},${y}`;
+          if (!cells.has(key)) cells.set(key, new Set());
+          cells.get(key).add(cc);
+        }
+      }
+  }
+  // Colour the most constrained country first
+  const taken = new Map([...near.keys()].map(cc => [cc, new Set()]));
+  while (taken.size) {
+    let cc, best = -1;
+    for (const [c, t] of taken) {
+      const score = t.size * 1000 + near.get(c).size;
+      if (score > best) { best = score; cc = c; }
+    }
+    const colour = PASTELS.find(p => !taken.get(cc).has(p)) || PASTELS[0];
+    colours.set(cc, colour);
+    taken.delete(cc);
+    for (const o of near.get(cc)) taken.get(o)?.add(colour);
+  }
+}
 
 function el(tag, text, attrs = {}) {
   const e = Object.assign(document.createElement(tag), attrs);
@@ -213,6 +250,7 @@ $('file').onchange = async () => {
   render();
   placesLoaded();
   const [geo, list] = await Promise.all(['countries.json', 'cities.json'].map(u => fetch(u).then(r => r.json())));
+  pickColours(geo.features);
   shapes = L.geoJSON(geo, { interactive: false, smoothFactor: .5 }).addTo(map);
   shapes.bringToBack();
   countries = geo.features.filter(f => /^[A-Z]{2}$/.test(f.properties.cc)).map(f =>
