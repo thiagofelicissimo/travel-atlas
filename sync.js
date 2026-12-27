@@ -125,8 +125,8 @@ if (channel) channel.onmessage = async () => {
 
 function drawSyncForm() {
   const cfg = config();
-  const user = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '';
-  $('repo').value = cfg?.repo || (user && `${user}/travel-map-data`);
+  // Empty until connected, so only the placeholder shows
+  $('repo').value = cfg?.repo || '';
   $('token').value = '';
   $('token').placeholder = cfg ? 'Token saved on this device' : 'Access token';
   $('connect').textContent = cfg ? 'Sync now' : 'Connect';
