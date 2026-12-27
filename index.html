@@ -57,7 +57,7 @@
 
 <dialog id="statsScreen">
   <h2>Stats</h2>
-  <div id="statsBody">
+  <div id="statsBody" class="scroll">
     <ul id="world" class="meters"></ul>
     <p><small id="others"></small></p>
     <h3>Continents</h3>
@@ -72,6 +72,7 @@
 
 <dialog id="settings">
   <h2>Settings</h2>
+  <div id="settingsBody" class="scroll">
   <h3>Map colours</h3>
   <div id="palettes" role="radiogroup" aria-label="Map colours"></div>
   <h3>Backup</h3>
@@ -83,7 +84,8 @@
   <div class="row"><button id="connect">Connect</button><button id="disconnect" class="danger">Disconnect</button></div>
   <p><small id="syncStatus" role="status"></small></p>
   <p class="credit">City data © GeoNames (CC BY 4.0). Countries: Natural Earth. Map © OpenStreetMap contributors.</p>
-  <button id="closeSettings">Close</button>
+  </div>
+  <button id="closeSettings" autofocus>Close</button>
 </dialog>
 
 <script src="leaflet.js"></script>
