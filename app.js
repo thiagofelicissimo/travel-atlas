@@ -326,6 +326,8 @@ function contains(g, x, y) {
 }
 
 // Visited places, grouped by country
+// The flag emoji of a country code: its two letters as "regional indicator" symbols
+const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => c.charCodeAt(0) + 0x1F1A5)) : '';
 let listScroll = 0;
 const latest = p => p.visits.reduce((a, v) => v > a ? v : a, '');
 function drawList() {
@@ -335,7 +337,7 @@ function drawList() {
   for (const p of places) {
     const country = p.cc ? countryName(p.cc) : 'Other';
     if (q && !norm(p.name).includes(q) && !norm(country).includes(q)) continue;
-    if (!groups.has(p.cc)) groups.set(p.cc, { name: country, items: [], last: '' });
+    if (!groups.has(p.cc)) groups.set(p.cc, { cc: p.cc, name: country, items: [], last: '' });
     const g = groups.get(p.cc);
     g.items.push(p);
     if (latest(p) > g.last) g.last = latest(p);
@@ -353,7 +355,7 @@ function drawList() {
       b.onclick = () => { listScroll = $('places').scrollTop; $('list').close(); open(p, true); };
       li.append(b); return li;
     }));
-    group.append(el('h3', g.name), inner); return group;
+    group.append(el('h3', [flag(g.cc), g.name].filter(Boolean).join(' ')), inner); return group;
   });
   if (!rows.length) rows.push(el('li', places.length ? 'Nothing matches.' : 'Nothing yet. Search for a city or country to add it.', { className: 'empty' }));
   $('places').replaceChildren(...rows);
