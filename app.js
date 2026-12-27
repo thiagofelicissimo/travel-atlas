@@ -571,28 +571,6 @@ $('palettes').append(...PALETTES.map(p => {
 $('syncHelpButton').onclick = () => $('syncHelp').showModal();
 $('closeSyncHelp').onclick = () => $('syncHelp').close();
 $('openSettings').onclick = () => $('settings').showModal();
-
-// Full screen, in the installed app only. A page may only ask for it in answer to a tap,
-// so it starts with the first tap after opening. The choice is kept on this device.
-const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
-const root = document.documentElement;
-const wantsFullScreen = () => localStorage.getItem('fullscreen') !== 'off';
-function goFullScreen() {
-  if (!document.fullscreenElement) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
-}
-if (installed && root.requestFullscreen) {
-  $('screenSetting').hidden = false;
-  $('fullScreen').checked = wantsFullScreen();
-  $('fullScreen').onchange = () => {
-    localStorage.setItem('fullscreen', $('fullScreen').checked ? 'on' : 'off');
-    if ($('fullScreen').checked) goFullScreen();
-    else if (document.fullscreenElement) document.exitFullscreen();
-  };
-  // Not on fields, links or Import: those open a keyboard, a tab or a file chooser
-  document.addEventListener('click', e => {
-    if (wantsFullScreen() && !e.target.closest('input, select, label, a, #import')) goFullScreen();
-  }, true);
-}
 $('closeSettings').onclick = () => $('settings').close();
 $('export').onclick = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify({ places }, null, 1)], { type: 'application/json' }));

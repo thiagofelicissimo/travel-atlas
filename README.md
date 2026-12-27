@@ -18,7 +18,7 @@ When a new version is published, the app offers an Update button.
 - Settings > Export backup after each trip, and keep the file off your phone.
 
 ## Full screen
-The installed app goes full screen on your first tap. To keep the phone's bars, switch off Settings, Full screen.
+The installed app opens full screen. Swipe from the edge to see the clock and battery.
 
 ## Sync between devices (optional)
 These steps are also in the app: Settings, then **?** next to Sync between devices.
