@@ -162,6 +162,8 @@ function drawYears() {
   scroller.append(...chips);
   $('yearChips').replaceChildren(all, scroller);
   scroller.scrollLeft = at;
+  scroller.onscroll = fadeEdges;
+  fadeEdges();
   if (!years.length) showChips(false);
 }
 function pickYear(y) { year = y; render(); }
@@ -170,7 +172,15 @@ function pickYear(y) { year = y; render(); }
 function showChips(open) {
   $('yearChips').hidden = !open;
   $('yearNow').ariaExpanded = String(open);
-  if (open) $('yearChips').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  if (!open) return;
+  $('yearChips').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  fadeEdges();
+}
+function fadeEdges() {
+  const row = $('yearChips').querySelector('div');
+  if (!row) return;
+  row.style.setProperty('--before', row.scrollLeft > 1 ? '18px' : '0px');
+  row.style.setProperty('--after', row.scrollLeft < row.scrollWidth - row.clientWidth - 1 ? '18px' : '0px');
 }
 $('yearNow').onclick = () => showChips($('yearChips').hidden);
 
@@ -437,6 +447,52 @@ function showList(back = false) {
 $('filter').oninput = $('order').onchange = () => { drawList(); $('places').scrollTop = 0; };
 $('openList').onclick = () => showList();
 $('closeList').onclick = () => $('list').close();
+
+// Liquid glass also bends what is behind it near the rim, like a lens. Only Chromium can
+// run a filter on the backdrop; elsewhere the plain frosted glass of the style sheet stays
+function bendGlass() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const make = (tag, attrs) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+    return node;
+  };
+  const defs = make('svg', { width: 0, height: 0, 'aria-hidden': 'true' });
+  defs.style.position = 'absolute';
+  document.body.append(defs);
+  // A picture telling each pixel how far to look inwards: red is sideways, green is up and down
+  const map = (w, h) => {
+    const canvas = el('canvas', '', { width: w, height: h }), ctx = canvas.getContext('2d'), image = ctx.createImageData(w, h);
+    const radius = Math.min(w, h) / 2, rim = 13;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const dx = x + .5 - Math.min(Math.max(x + .5, radius), w - radius), dy = y + .5 - Math.min(Math.max(y + .5, radius), h - radius);
+      const far = Math.hypot(dx, dy) || 1, bend = Math.max(0, 1 - Math.max(0, radius - far) / rim) ** 2;
+      image.data.set([128 - 127 * bend * dx / far, 128 - 127 * bend * dy / far, 128, 255], (y * w + x) * 4);
+    }
+    ctx.putImageData(image, 0, 0);
+    return canvas.toDataURL();
+  };
+  const filters = new Map();
+  const resized = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      const w = target.offsetWidth, h = target.offsetHeight;
+      if (!w || !h) continue; // hidden
+      let filter = filters.get(target);
+      if (!filter) {
+        filter = make('filter', { id: `lens${filters.size}`, x: 0, y: 0, filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' });
+        defs.append(filter);
+        filters.set(target, filter);
+      }
+      filter.setAttribute('width', w); filter.setAttribute('height', h);
+      filter.replaceChildren(make('feImage', { href: map(w, h), x: 0, y: 0, width: w, height: h, result: 'map' }),
+        make('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: 22, xChannelSelector: 'R', yChannelSelector: 'G' }));
+      target.style.backdropFilter = `url(#${filter.id}) blur(6px) saturate(180%) brightness(1.08)`;
+    }
+  });
+  document.querySelectorAll('.glass').forEach(glass => resized.observe(glass, { box: 'border-box' }));
+}
+document.querySelector('.leaflet-control-zoom').classList.add('glass');
+if (/Chrome\//.test(navigator.userAgent) && !matchMedia('(prefers-reduced-transparency: reduce)').matches) bendGlass();
 
 // Stats, always over every place, whatever year the map shows
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
