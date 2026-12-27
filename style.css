@@ -1,4 +1,7 @@
 *{box-sizing:border-box}
+/* Phones paint a square over whatever is tapped; round buttons shade themselves instead */
+html{-webkit-tap-highlight-color:transparent}
+button:active{filter:brightness(.93)}
 html,body{margin:0;height:100%}
 body{position:relative;height:100dvh;overflow:hidden;font:16px system-ui,sans-serif;color:#17282a}
 /* The map fills the screen; search and buttons float over it */
@@ -46,7 +49,7 @@ h2:focus{outline:0}
 .label::before{display:none}
 .far .label{visibility:hidden}
 /* Title and Close stay put; only what is between them scrolls */
-#list[open],#statsScreen[open],#settings[open]{display:flex;flex-direction:column}
+#list[open],#statsScreen[open],#settings[open],#syncHelp[open]{display:flex;flex-direction:column}
 .scroll,#places{flex:1;min-height:80px;overflow:auto;border-radius:20px}
 #totals{display:flex;gap:8px}
 #totals div{flex:1;min-width:0;text-align:center;background:#ffffffa6;border-radius:20px;padding:10px 4px}
@@ -89,8 +92,7 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 .heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 4px}
 .heading h3{margin:0 4px}
 #syncHelpButton{flex:none;width:34px;height:34px;padding:0;margin-right:2px;border-radius:50%;font-weight:700}
-#syncHelpButton[aria-expanded=true]{background:#0f5c63;border-color:#0f5c63;color:#fff}
-#syncHelp{background:#ffffffa6;border-radius:20px;padding:2px 16px;margin:4px 0 10px;font-size:.875rem;line-height:1.45}
+#syncHelp .scroll{background:#ffffffa6;padding:2px 16px;margin:0;font-size:.875rem;line-height:1.45}
 #syncHelp ol,#syncHelp ul{margin:6px 0 12px;padding-left:20px}
 #syncHelp ul{list-style:disc}
 #syncHelp a{color:#0f5c63;font-weight:600}

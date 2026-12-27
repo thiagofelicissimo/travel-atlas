@@ -86,14 +86,26 @@
   <h3>Backup</h3>
   <div class="row"><button id="export">Export backup</button><button id="import">Import backup</button></div>
   <input id="file" type="file" accept=".json,application/json" hidden>
-  <div class="heading"><h3>Sync between devices</h3><button id="syncHelpButton" aria-label="How sync works" aria-expanded="false" aria-controls="syncHelp">?</button></div>
-  <div id="syncHelp" hidden>
+  <div class="heading"><h3>Sync between devices</h3><button id="syncHelpButton" aria-label="How sync works" aria-haspopup="dialog">?</button></div>
+  <input id="repo" placeholder="owner/travel-map-data" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Private repository">
+  <input id="token" type="password" autocomplete="off" aria-label="Access token">
+  <div class="row"><button id="connect">Connect</button><button id="disconnect" class="danger">Disconnect</button></div>
+  <p><small id="syncStatus" role="status"></small></p>
+  <p class="credit">City data © GeoNames (CC BY 4.0). Countries: Natural Earth. Map © OpenStreetMap contributors.</p>
+  <p class="credit">Vibecoded by Thiago Felicissimo with Claude Sonnet 5.6.</p>
+  </div>
+  <button id="closeSettings" class="close" aria-label="Close">×</button>
+</dialog>
+
+<dialog id="syncHelp">
+  <h2 tabindex="-1" autofocus>How sync works</h2>
+  <div class="scroll">
     <p>Your places are saved to a private GitHub repository that only you can see, so your devices stay in step.</p>
     <b>Set up</b>
     <ol>
       <li>Create a <a href="https://github.com/new" target="_blank" rel="noopener">private repository ↗</a>, such as <code>travel-map-data</code>.</li>
       <li>Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token ↗</a> for that repository only, with <b>Contents: Read and write</b>.</li>
-      <li>Enter <code>owner/travel-map-data</code> and the token below, then tap <b>Connect</b>. Do this on each device.</li>
+      <li>Enter <code>owner/travel-map-data</code> and the token in Settings, then tap <b>Connect</b>. Do this on each device.</li>
     </ol>
     <b>Good to know</b>
     <ul>
@@ -103,13 +115,7 @@
       <li>Keep exporting a backup now and then.</li>
     </ul>
   </div>
-  <input id="repo" placeholder="owner/travel-map-data" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Private repository">
-  <input id="token" type="password" autocomplete="off" aria-label="Access token">
-  <div class="row"><button id="connect">Connect</button><button id="disconnect" class="danger">Disconnect</button></div>
-  <p><small id="syncStatus" role="status"></small></p>
-  <p class="credit">City data © GeoNames (CC BY 4.0). Countries: Natural Earth. Map © OpenStreetMap contributors.</p>
-  </div>
-  <button id="closeSettings" class="close" aria-label="Close">×</button>
+  <button id="closeSyncHelp" class="close" aria-label="Close">×</button>
 </dialog>
 
 <script src="leaflet.js"></script>
