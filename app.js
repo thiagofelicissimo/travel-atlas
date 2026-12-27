@@ -572,6 +572,15 @@ $('syncHelpButton').onclick = () => $('syncHelp').showModal();
 $('closeSyncHelp').onclick = () => $('syncHelp').close();
 $('openSettings').onclick = () => $('settings').showModal();
 $('closeSettings').onclick = () => $('settings').close();
+
+// Chrome on Android can bring back an empty strip at the top of a full screen app after switching
+// to another app and back. Setting viewport-fit again makes it lay the page out over that strip.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !matchMedia('(display-mode: fullscreen)').matches) return;
+  const meta = document.querySelector('meta[name=viewport]'), full = meta.content;
+  meta.content = full.replace('viewport-fit=cover', 'viewport-fit=auto');
+  setTimeout(() => { meta.content = full; }, 300);
+});
 $('export').onclick = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify({ places }, null, 1)], { type: 'application/json' }));
   el('a', '', { href: url, download: `travel-map-${new Date().toISOString().slice(0, 10)}.json` }).click();
