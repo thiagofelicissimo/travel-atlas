@@ -23,11 +23,12 @@ const loaded = new Promise(ok => { placesLoaded = ok; });
 let places = [], cities = [], countries = [], current = null;
 // One copy of the world only: no panning past its edges
 const WORLD = L.latLngBounds([-85.0511, -180], [85.0511, 180]);
-const map = L.map('map', { preferCanvas: true, zoomControl: false, zoomSnap: L.Browser.mobile ? .25 : 1, maxBounds: WORLD, maxBoundsViscosity: 1 }).setView([30, 5], 2);
+const map = L.map('map', { preferCanvas: true, zoomControl: false, zoomSnap: L.Browser.mobile ? .25 : .5, wheelPxPerZoomLevel: 100, maxBounds: WORLD, maxBoundsViscosity: 1 }).setView([30, 5], 2);
 // Never zoom out further than the world filling the screen's width
 const limitZoom = () => map.setMinZoom(Math.log2(map.getSize().x / 256));
 map.on('resize', limitZoom);
 limitZoom();
+L.control.zoom({ position: 'bottomright' }).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, noWrap: true, bounds: WORLD, attribution: '© OpenStreetMap' }).addTo(map);
 let shapes;
 const pins = L.layerGroup().addTo(map);
