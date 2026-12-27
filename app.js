@@ -263,15 +263,48 @@ $('q').oninput = () => {
   }
   hits.push(...exact.concat(starts).slice(0, 20));
   const rows = hits.map(h => {
-    const li = el('li'), b = el('button', h.name + ' ');
-    b.append(el('small', h.type === 'country' ? 'country' : `${countryName(h.cc)} · ${h.pop.toLocaleString('en')} inhabitants`));
-    b.onclick = () => { $('q').value = ''; box.hidden = true; const { key, pop, ...p } = h; add(p); };
-    li.append(b); return li;
+    const { key, pop, ...p } = h;
+    return resultRow(p, h.type === 'country' ? 'country' : `${countryName(h.cc)} · ${pop.toLocaleString('en')} inhabitants`);
   });
   if (!cities.length) rows.push(el('li', citiesFailed ? 'Could not load cities. Check your connection and reload.' : 'Still loading cities…', { className: 'note' }));
-  else if (!rows.length) rows.push(el('li', 'Not found. Press and hold the map to add it by hand.', { className: 'note' }));
+  else if (!rows.length) rows.push(el('li', 'Not in the list. Search online, or press and hold the map to add it by hand.', { className: 'note' }));
+  rows.push(onlineRow());
   box.replaceChildren(...rows); box.hidden = false;
 };
+
+function resultRow(place, detail) {
+  const li = el('li'), b = el('button', place.name + ' ');
+  b.append(el('small', detail));
+  b.onclick = () => { $('q').value = ''; $('results').hidden = true; add(place); };
+  li.append(b); return li;
+}
+
+// Villages and landmarks missing from the list. Sends what was typed to OpenStreetMap,
+// and only on a press: their server does not allow search-as-you-type
+function onlineRow() {
+  const li = el('li'), button = el('button', 'Search online', { className: 'online' });
+  button.onclick = async () => {
+    const typed = $('q').value, stale = () => $('q').value !== typed || !li.isConnected;
+    button.disabled = true; button.textContent = 'Searching…';
+    try {
+      const query = new URLSearchParams({ q: typed.trim(), format: 'jsonv2', addressdetails: 1, limit: 8, 'accept-language': 'en' });
+      const response = await fetch(`https://nominatim.openstreetmap.org/search?${query}`);
+      if (!response.ok) throw new Error(response.status);
+      const found = (await response.json()).filter(r => r.addresstype !== 'country').map(r => {
+        const [first, ...rest] = r.display_name.split(', ');
+        const place = { type: 'city', name: r.name || first, cc: (r.address?.country_code || '').toUpperCase(), lat: +r.lat, lon: +r.lon };
+        return resultRow(place, rest.join(', '));
+      });
+      if (stale()) return;
+      if (li.previousElementSibling?.className === 'note') li.previousElementSibling.remove();
+      li.replaceWith(...found, el('li', found.length ? 'Online results © OpenStreetMap contributors' : 'Nothing found online. Press and hold the map to add it by hand.', { className: 'note' }));
+    } catch {
+      if (stale()) return;
+      button.disabled = false; button.textContent = 'Could not search. Try again';
+    }
+  };
+  li.append(button); return li;
+}
 
 // Press and hold the map to add a missing town
 map.on('contextmenu', e => {

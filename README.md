@@ -9,7 +9,7 @@ Cities and countries you have visited, with dates. No ads, no account. Data stay
 
 ## Use
 - Search to add a city or country, then add the years you visited.
-- Town missing? Press and hold the map.
+- Village or landmark missing? Press **Search online** under the results (what you typed is sent to OpenStreetMap), or press and hold the map.
 - Settings > Map colours to change the look of visited countries.
 - Settings > Export backup after each trip, and keep the file off your phone.
 
@@ -21,4 +21,4 @@ Cities and countries you have visited, with dates. No ads, no account. Data stay
 The app syncs when opened and after each change, and shows a warning on the map if syncing fails. The token is stored only in that browser. If a device is lost, delete the token on GitHub.
 
 ## Credits
-City data: GeoNames (CC BY 4.0). Country shapes: Natural Earth. Map tiles: OpenStreetMap. Map library: Leaflet.
+City data: GeoNames (CC BY 4.0). Country shapes: Natural Earth. Map tiles and online search: OpenStreetMap. Map library: Leaflet.
