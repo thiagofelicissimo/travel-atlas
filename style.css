@@ -7,7 +7,10 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;pad
 input,select,button{font:inherit;padding:10px;border:1px solid #9bb;border-radius:8px;background:#fff;color:inherit;min-width:0}
 button{background:#0f5c63;border-color:#0f5c63;color:#fff}
 button.danger{background:#fff;color:#a32020;border-color:#a32020}
-#q{width:100%}
+#q,#repo,#token{width:100%}
+#token{margin-top:8px}
+h3{margin:16px 0 8px;font-size:1rem}
+[hidden]{display:none!important}
 ul{list-style:none;margin:0;padding:0}
 #results{position:absolute;left:8px;right:8px;top:100%;max-height:60vh;overflow:auto;background:#fff;box-shadow:0 6px 20px #0004;border-radius:8px}
 li button{display:block;width:100%;text-align:left;background:#fff;color:inherit;border:0;border-bottom:1px solid #dde;border-radius:0}

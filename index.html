@@ -40,11 +40,17 @@
   <ul id="places"></ul>
   <div class="row"><button id="export">Export backup</button><button id="import">Import backup</button></div>
   <input id="file" type="file" accept=".json,application/json" hidden>
+  <h3>Sync between devices</h3>
+  <input id="repo" placeholder="owner/travel-map-data" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Private repository">
+  <input id="token" type="password" autocomplete="off" aria-label="Access token">
+  <div class="row"><button id="connect">Connect</button><button id="disconnect" class="danger">Disconnect</button></div>
+  <p><small id="syncStatus" role="status"></small></p>
   <p class="credit">City data © GeoNames (CC BY 4.0). Countries: Natural Earth. Map © OpenStreetMap contributors.</p>
   <button id="closeList">Close</button>
 </dialog>
 
 <script src="leaflet.js"></script>
 <script src="app.js"></script>
+<script src="sync.js"></script>
 </body>
 </html>

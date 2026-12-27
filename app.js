@@ -17,6 +17,9 @@ const tx = async (mode, fn) => {
   });
 };
 
+// Resolved once saved places are in memory: syncing earlier would look like deleting them
+let placesLoaded;
+const loaded = new Promise(ok => { placesLoaded = ok; });
 let places = [], cities = [], countries = [], current = null;
 const map = L.map('map', { preferCanvas: true, worldCopyJump: true, zoomControl: false }).setView([30, 5], 2);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
@@ -41,6 +44,8 @@ async function save() {
   try { await tx('readwrite', s => s.put(places, 'places')); }
   catch { alert('Could not save. Export a backup now.'); }
   navigator.storage?.persist?.();
+  channel?.postMessage(0);
+  syncSoon();
 }
 
 function render() {
@@ -66,7 +71,8 @@ async function add(p) {
 }
 
 function open(p) {
-  current = p;
+  // A list or search row may be older than the last sync
+  current = p = match(places, p) || p;
   $('editName').textContent = p.type === 'country' || !p.cc ? p.name : `${p.name}, ${countryName(p.cc)}`;
   $('err').textContent = '';
   $('year').value = $('month').value = $('day').value = '';
@@ -189,6 +195,7 @@ $('file').onchange = async () => {
 (async () => {
   places = (await tx('readonly', s => s.get('places'))) || [];
   render();
+  placesLoaded();
   const [geo, list] = await Promise.all(['countries.json', 'cities.json'].map(u => fetch(u).then(r => r.json())));
   shapes = L.geoJSON(geo, { interactive: false, smoothFactor: .5 }).addTo(map);
   shapes.bringToBack();

@@ -1,6 +1,6 @@
 # My Travel Map
 
-Cities and countries you have visited, with dates. No ads, no account. Data stays on your phone.
+Cities and countries you have visited, with dates. No ads, no account. Data stays on your devices, plus your own private GitHub repository if you turn on sync.
 
 ## Put it online (GitHub Pages)
 1. Create a public repository and upload all these files to its top level.
@@ -11,6 +11,13 @@ Cities and countries you have visited, with dates. No ads, no account. Data stay
 - Search to add a city or country, then add visit dates (year, optionally month and day).
 - Town missing? Press and hold the map.
 - My places > Export backup after each trip, and keep the file off your phone.
+
+## Sync between devices (optional)
+1. On GitHub, create a **private** repository called `travel-map-data`.
+2. Settings > Developer settings > Personal access tokens > Fine-grained tokens. Give access to that repository only, with Contents: Read and write.
+3. In the app, open My places, enter `owner/travel-map-data` and the token, then Connect. Do this on each device.
+
+The app syncs when opened and after each change. The token is stored only in that browser. If a device is lost, delete the token on GitHub.
 
 ## Credits
 City data: GeoNames (CC BY 4.0). Country shapes: Natural Earth. Map tiles: OpenStreetMap. Map library: Leaflet.
