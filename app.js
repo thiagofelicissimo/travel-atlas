@@ -184,6 +184,9 @@ $('back').onclick = async () => { if (await addTypedDate()) { $('edit').close();
 $('edit').oncancel = e => { e.preventDefault(); $('back').click(); };
 
 // Search
+let citiesFailed = false;
+// Refresh results typed while data was still loading
+const searchAgain = () => { if (!$('results').hidden) $('q').oninput(); };
 $('q').oninput = () => {
   const q = norm($('q').value.trim()), box = $('results');
   if (q.length < 2) { box.hidden = true; return; }
@@ -200,7 +203,8 @@ $('q').oninput = () => {
     b.onclick = () => { $('q').value = ''; box.hidden = true; const { key, pop, ...p } = h; add(p); };
     li.append(b); return li;
   });
-  if (!rows.length) rows.push(el('li', 'Not found. Press and hold the map to add it by hand.'));
+  if (!cities.length) rows.push(el('li', citiesFailed ? 'Could not load cities. Check your connection and reload.' : 'Still loading cities…', { className: 'note' }));
+  else if (!rows.length) rows.push(el('li', 'Not found. Press and hold the map to add it by hand.', { className: 'note' }));
   box.replaceChildren(...rows); box.hidden = false;
 };
 
@@ -300,7 +304,9 @@ $('file').onchange = async () => {
   places = (await tx('readonly', s => s.get('places'))) || [];
   render();
   placesLoaded();
-  const [geo, list] = await Promise.all(['countries.json', 'cities.json'].map(u => fetch(u).then(r => r.json())));
+  const load = url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); });
+  // Colours only need the shapes, so they don't wait for the much bigger city list
+  const geo = await load('countries.json');
   pickColours(geo.features);
   shapes = L.geoJSON(geo, { interactive: false, smoothFactor: .5 }).addTo(map);
   shapes.bringToBack();
@@ -309,8 +315,12 @@ $('file').onchange = async () => {
     .filter((c, i, all) => all.findIndex(o => o.cc === c.cc) === i);
   // add() must not store the outline, so keep it out of enumerable fields
   countries.forEach(c => { const g = c.geometry; delete c.geometry; Object.defineProperty(c, 'geometry', { value: g }); });
-  cities = list.map(([name, cc, lat, lon, pop]) => ({ type: 'city', name, cc, lat, lon, pop, key: norm(name) }));
   render();
+  searchAgain();
+  try {
+    cities = (await load('cities.json')).map(([name, cc, lat, lon, pop]) => ({ type: 'city', name, cc, lat, lon, pop, key: norm(name) }));
+  } catch { citiesFailed = true; }
+  searchAgain();
 })().catch(() => { $('stats').textContent = 'Could not load. Check your connection and reload.'; });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
