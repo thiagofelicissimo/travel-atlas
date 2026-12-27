@@ -70,7 +70,7 @@ const fmt = v => { const [y, m, d] = v.split('-'); return [d && +d, m && MONTHS[
 // Map colours, from calmer to heavier. Six each: countries that touch or nearly touch never share one.
 const PALETTES = [
   { id: 'atlas', name: 'Old atlas', colours: ['#e8a598', '#9fbfd0', '#ecd28a', '#a9c49b', '#c2abd0', '#e3ae7c'] },
-  { id: 'earth', name: 'Earth', colours: ['#c97b63', '#6f8f7a', '#d9a85c', '#7b93ad', '#a37a94', '#c4b08b'] },
+  { id: 'earth', name: 'Earth', colours: ['#c97b63', '#6f8f7a', '#d9a85c', '#7b93ad', '#a37a94', '#8a5f45'] },
   { id: 'mediterranean', name: 'Mediterranean', colours: ['#d96c4f', '#2a7fb8', '#f0c04a', '#7a9a4a', '#b5577a', '#3fb0ac'] },
   { id: 'bright', name: 'Bright', colours: ['#ef6f6c', '#4d96d9', '#f4c542', '#57b877', '#9b72cf', '#f28c3f'] }
 ];
