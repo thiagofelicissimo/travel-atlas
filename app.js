@@ -142,19 +142,19 @@ async function save() {
 let year = '';
 const inYear = (p, y) => p.visits.some(v => v.slice(0, 4) === y);
 const shownPlaces = () => year ? places.filter(p => inYear(p, year)) : places;
-// Oldest first, with '' (all years) after the newest: the order the arrows walk
+// '' (all years), then newest to oldest: the order of the chips, which the arrows follow
 let yearSteps = [''], summary = '';
 function drawYears() {
-  const years = [...new Set(places.flatMap(p => p.visits.map(v => v.slice(0, 4))))].sort();
+  const years = [...new Set(places.flatMap(p => p.visits.map(v => v.slice(0, 4))))].sort().reverse();
   // The last date of the chosen year was removed: back to everything
   if (!years.includes(year)) year = '';
-  yearSteps = [...years, ''];
+  yearSteps = ['', ...years];
   const at = yearSteps.indexOf(year);
   $('when').hidden = !years.length;
   $('yearNow').textContent = year || 'All';
   $('prevYear').disabled = at === 0;
   $('nextYear').disabled = at === yearSteps.length - 1;
-  $('yearChips').replaceChildren(...['', ...years.reverse()].map(y => {
+  $('yearChips').replaceChildren(...yearSteps.map(y => {
     const b = el('button', y || 'All', { ariaPressed: String(y === year) });
     b.onclick = () => { showChips(false); pickYear(y); };
     return b;
@@ -334,7 +334,7 @@ $('q').oninput = () => {
 function resultRow(place, detail) {
   const li = el('li'), b = el('button', place.name + ' ');
   b.append(el('small', detail));
-  b.onclick = () => { $('q').value = ''; $('results').hidden = true; add(place); };
+  b.onclick = () => { $('addBox').close(); add(place); };
   li.append(b); return li;
 }
 
@@ -364,6 +364,12 @@ function onlineRow() {
   };
   li.append(button); return li;
 }
+
+$('openAdd').onclick = () => {
+  $('q').value = ''; $('results').hidden = true;
+  $('addBox').showModal(); $('q').focus();
+};
+$('closeAdd').onclick = () => $('addBox').close();
 
 // Press and hold the map to add a missing town
 map.on('contextmenu', e => {
@@ -416,7 +422,7 @@ function drawList() {
     }));
     group.append(el('h3', [flag(g.cc), g.name].filter(Boolean).join(' ')), inner); return group;
   });
-  if (!rows.length) rows.push(el('li', places.length ? 'Nothing matches.' : 'Nothing yet. Search for a city or country to add it.', { className: 'empty' }));
+  if (!rows.length) rows.push(el('li', places.length ? 'Nothing matches.' : 'Nothing yet. Tap + to add a city or country.', { className: 'empty' }));
   $('places').replaceChildren(...rows);
   $('listCount').textContent = (year ? `${year}: ` : '') + summary;
 }

@@ -10,7 +10,7 @@ Cities and countries you have visited, with dates. No ads, no account. Data stay
 When a new version is published, the app offers an Update button.
 
 ## Use
-- Search to add a city or country, then add the years you visited.
+- Tap **+** to add a city or country, then add the years you visited.
 - Use ‹ › at the bottom to see one year at a time, or tap the year to pick one.
 - The chart button shows stats: share of the world, continents and years.
 - Village or landmark missing? Press **Search online** under the results (what you typed is sent to OpenStreetMap), or press and hold the map.
