@@ -639,12 +639,18 @@ $('closeSettings').onclick = () => $('settings').close();
 
 // Chrome on Android can bring back an empty strip at the top of a full screen app after switching
 // to another app and back. Setting viewport-fit again makes it lay the page out over that strip.
-document.addEventListener('visibilitychange', () => {
+const viewport = document.querySelector('meta[name=viewport]'), fullViewport = viewport.content;
+let refitting;
+function refit() {
   if (document.visibilityState !== 'visible' || !matchMedia('(display-mode: fullscreen)').matches) return;
-  const meta = document.querySelector('meta[name=viewport]'), full = meta.content;
-  meta.content = full.replace('viewport-fit=cover', 'viewport-fit=auto');
-  setTimeout(() => { meta.content = full; }, 300);
-});
+  // Coming back twice in quick succession must not leave the changed value behind
+  clearTimeout(refitting);
+  viewport.content = fullViewport.replace('viewport-fit=cover', 'viewport-fit=auto');
+  refitting = setTimeout(() => { viewport.content = fullViewport; }, 300);
+}
+document.addEventListener('visibilitychange', refit);
+// The notification shade or split screen can take the focus without ever hiding the app
+window.addEventListener('focus', refit);
 $('export').onclick = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify({ places }, null, 1)], { type: 'application/json' }));
   el('a', '', { href: url, download: `travel-map-${new Date().toISOString().slice(0, 10)}.json` }).click();
