@@ -128,8 +128,24 @@ async function save() {
   syncSoon();
 }
 
+// The year being looked at, '' for all of them. Not saved: the app opens on everything
+let year = '';
+const inYear = (p, y) => p.visits.some(v => v.slice(0, 4) === y);
+const shownPlaces = () => year ? places.filter(p => inYear(p, year)) : places;
+function drawYears() {
+  const years = [...new Set(places.flatMap(p => p.visits.map(v => v.slice(0, 4))))].sort().reverse();
+  // The last date of the chosen year was removed: back to everything
+  if (!years.includes(year)) year = '';
+  $('when').replaceChildren(el('option', 'All years', { value: '' }), ...years.map(y => el('option', y, { value: y })));
+  $('when').value = year;
+  $('when').hidden = !years.length;
+}
+$('when').onchange = () => { year = $('when').value; render(); };
+
 function render() {
-  const visited = new Set(places.map(p => p.cc).filter(Boolean));
+  drawYears();
+  const shown = shownPlaces();
+  const visited = new Set(shown.map(p => p.cc).filter(Boolean));
   const style = f => ({
     color: '#8d86a3', weight: .7, opacity: .8,
     fill: visited.has(f.properties.cc), fillColor: colourOf(f.properties.cc), fillOpacity: .7
@@ -137,13 +153,13 @@ function render() {
   shapes?.forEach(layer => layer.setStyle(style));
   pins.clearLayers();
   // Most visited first: it keeps its label when two would collide
-  for (const p of places.filter(p => p.type !== 'country').sort((a, b) => b.visits.length - a.visits.length))
+  for (const p of shown.filter(p => p.type !== 'country').sort((a, b) => b.visits.length - a.visits.length))
     L.circleMarker([p.lat, p.lon], { renderer: dots, radius: 5, color: '#fff', weight: 1.5, fillColor: '#0f5c63', fillOpacity: 1 })
       // An element, not a string: Leaflet would read a string as HTML
       .bindTooltip(el('span', p.name), { permanent: true, interactive: true, direction: 'right', offset: [3, 0], className: 'label' })
       .on('click', () => open(p)).addTo(pins);
   fitZoom();
-  const n = places.filter(p => p.type !== 'country').length;
+  const n = shown.filter(p => p.type !== 'country').length;
   $('stats').textContent = `${n} ${n === 1 ? 'city' : 'cities'} · ${visited.size} ${visited.size === 1 ? 'country' : 'countries'}`;
   if ($('list').open) drawList();
 }
@@ -171,6 +187,8 @@ function declutter() {
 map.on('zoomend', fitZoom);
 
 async function add(p) {
+  // Show everything again, or a new place without a date would seem to vanish
+  if (year) { year = ''; render(); }
   let found = places.find(x => x.type === p.type && x.name === p.name && x.cc === p.cc &&
     (p.type === 'country' || (Math.abs(x.lat - p.lat) < .01 && Math.abs(x.lon - p.lon) < .01)));
   if (!found) { places.push(found = { id: crypto.randomUUID(), visits: [], ...p }); await save(); render(); }
@@ -206,13 +224,13 @@ function drawVisits() {
   const rows = current.visits.map(v => {
     const li = el('li'), date = el('button', fmt(v), { className: 'date' }), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
     date.onclick = () => { editDate(v); $('year').focus(); };
-    b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); removed = v; await save(); drawVisits(); };
+    b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); removed = v; await save(); render(); drawVisits(); };
     li.append(date, b); return li;
   });
   if (!rows.length) rows.push(el('li', 'No dates yet'));
   if (removed && !current.visits.includes(removed)) {
     const li = el('li', `${fmt(removed)} removed`, { className: 'undo' }), b = el('button', 'Undo', { className: 'plain' });
-    b.onclick = async () => { current.visits = [...current.visits, removed].sort(); removed = null; await save(); drawVisits(); };
+    b.onclick = async () => { current.visits = [...current.visits, removed].sort(); removed = null; await save(); render(); drawVisits(); };
     li.append(b); rows.push(li);
   }
   $('visits').replaceChildren(...rows);
@@ -235,6 +253,7 @@ async function addTypedDate() {
   if (!editing || editing.slice(0, 4) !== y) {
     current.visits = [...new Set([...current.visits.filter(v => v !== editing), y])].sort();
     await save();
+    render();
   }
   $('err').textContent = ''; editDate();
   drawVisits();
@@ -342,7 +361,7 @@ function drawList() {
   const q = norm($('filter').value.trim()), recent = $('order').value === 'recent';
   const byName = (a, b) => a.name.localeCompare(b.name);
   const groups = new Map();
-  for (const p of places) {
+  for (const p of shownPlaces()) {
     const country = p.cc ? countryName(p.cc) : 'Other';
     if (q && !norm(p.name).includes(q) && !norm(country).includes(q)) continue;
     if (!groups.has(p.cc)) groups.set(p.cc, { cc: p.cc, name: country, items: [], last: '' });
@@ -367,7 +386,7 @@ function drawList() {
   });
   if (!rows.length) rows.push(el('li', places.length ? 'Nothing matches.' : 'Nothing yet. Search for a city or country to add it.', { className: 'empty' }));
   $('places').replaceChildren(...rows);
-  $('listCount').textContent = $('stats').textContent;
+  $('listCount').textContent = (year ? `${year}: ` : '') + $('stats').textContent;
 }
 // Coming back from an entry keeps the filter and the place in the list
 function showList(back = false) {
