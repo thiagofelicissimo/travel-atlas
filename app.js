@@ -77,7 +77,8 @@ async function add(p) {
   open(found);
 }
 
-function open(p) {
+function open(p, fromList = false) {
+  $('back').hidden = !fromList;
   // A list or search row may be older than the last sync
   current = p = match(places, p) || p;
   $('editName').textContent = p.type === 'country' || !p.cc ? p.name : `${p.name}, ${countryName(p.cc)}`;
@@ -119,7 +120,9 @@ $('addVisit').onclick = addTypedDate;
 $('remove').onclick = async () => {
   if (!confirm(`Delete ${current.name} and its dates?`)) return;
   places = places.filter(p => p !== current); await save(); render(); $('edit').close();
+  if (!$('back').hidden) showList();
 };
+$('back').onclick = async () => { if (await addTypedDate()) { $('edit').close(); showList(); } };
 $('close').onclick = async () => { if (await addTypedDate()) $('edit').close(); };
 
 // Search
@@ -163,16 +166,18 @@ function contains(g, x, y) {
 }
 
 // Visited places
-$('openList').onclick = () => {
+function showList() {
   const sorted = [...places].sort((a, b) => a.name.localeCompare(b.name));
   $('places').replaceChildren(...sorted.map(p => {
-    const li = el('li'), b = el('button', p.name + ' ');
-    b.append(el('small', [p.type === 'country' ? 'country' : p.cc && countryName(p.cc), p.visits.map(fmt).join(', ')].filter(Boolean).join(' · ')));
-    b.onclick = () => { $('list').close(); open(p); };
+    const li = el('li'), b = el('button'), text = el('span', p.name);
+    b.append(text);
+    text.append(el('small', [p.type === 'country' ? 'country' : p.cc && countryName(p.cc), p.visits.map(fmt).join(', ')].filter(Boolean).join(' · ')));
+    b.onclick = () => { $('list').close(); open(p, true); };
     li.append(b); return li;
   }));
   $('list').showModal();
-};
+}
+$('openList').onclick = showList;
 $('closeList').onclick = () => $('list').close();
 
 // Settings: backup and sync

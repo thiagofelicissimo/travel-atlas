@@ -26,6 +26,11 @@ h2{margin:0 0 10px;font-size:1.2rem}
 #stats{font-size:.875rem}
 #places:empty::after{content:'Nothing yet. Search for a city or country to add it.';display:block;margin-bottom:12px;color:#5a6e70}
 #places{margin-bottom:8px}
+#places li button{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;border:1px solid #9bb;border-radius:10px;background:#f4f9f9;cursor:pointer}
+#places li button::after{content:'›';font-size:1.5rem;line-height:1;color:#0f5c63}
+#places li button:hover,#places li button:active{background:#dcecee;border-color:#0f5c63}
+#places small{display:block}
+button.back{background:#fff;color:#0f5c63;margin-bottom:12px}
 #visits li{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 #addVisit{width:100%}
 #err{color:#a32020;margin:4px 0}
