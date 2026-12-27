@@ -1,0 +1,204 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+MONTHS.forEach((m, i) => $('month').add(new Option(m, String(i + 1).padStart(2, '0'))));
+
+// Storage: one IndexedDB record holding every place
+const db = new Promise((ok, no) => {
+  const r = indexedDB.open('travel-map', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+const tx = async (mode, fn) => {
+  const d = await db;
+  return new Promise((ok, no) => {
+    const t = d.transaction('kv', mode), req = fn(t.objectStore('kv'));
+    t.oncomplete = () => ok(req.result); t.onerror = t.onabort = () => no(t.error);
+  });
+};
+
+let places = [], cities = [], countries = [], current = null;
+const map = L.map('map', { preferCanvas: true, worldCopyJump: true, zoomControl: false }).setView([30, 5], 2);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+let shapes;
+const pins = L.layerGroup().addTo(map);
+
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const region = new Intl.DisplayNames(['en'], { type: 'region' });
+const countryName = cc => { try { return region.of(cc) || cc; } catch { return cc; } };
+const fmt = v => { const [y, m, d] = v.split('-'); return [d && +d, m && MONTHS[m - 1], y].filter(Boolean).join(' '); };
+
+const PASTELS = ['#ffb3ba', '#ffd59e', '#fff29e', '#baf2b0', '#a8d8ff', '#d5b8ff', '#ffc2e8', '#a6ece0'];
+const colourOf = cc => PASTELS[(cc.charCodeAt(0) * 7 + cc.charCodeAt(1)) % PASTELS.length];
+
+function el(tag, text, attrs = {}) {
+  const e = Object.assign(document.createElement(tag), attrs);
+  if (text) e.textContent = text;
+  return e;
+}
+
+async function save() {
+  try { await tx('readwrite', s => s.put(places, 'places')); }
+  catch { alert('Could not save. Export a backup now.'); }
+  navigator.storage?.persist?.();
+}
+
+function render() {
+  const visited = new Set(places.map(p => p.cc).filter(Boolean));
+  shapes?.setStyle(f => ({
+    color: '#4a3b66', weight: 1.4, opacity: 1,
+    fill: visited.has(f.properties.cc), fillColor: colourOf(f.properties.cc), fillOpacity: .7
+  }));
+  pins.clearLayers();
+  for (const p of places.filter(p => p.type !== 'country'))
+    L.circleMarker([p.lat, p.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#0f5c63', fillOpacity: 1 })
+      .on('click', () => open(p)).addTo(pins);
+  const n = places.filter(p => p.type !== 'country').length;
+  $('stats').textContent = `${n} ${n === 1 ? 'city' : 'cities'} · ${visited.size} ${visited.size === 1 ? 'country' : 'countries'}`;
+}
+
+async function add(p) {
+  let found = places.find(x => x.type === p.type && x.name === p.name && x.cc === p.cc &&
+    (p.type === 'country' || (Math.abs(x.lat - p.lat) < .01 && Math.abs(x.lon - p.lon) < .01)));
+  if (!found) { places.push(found = { id: crypto.randomUUID(), visits: [], ...p }); await save(); render(); }
+  if (found.type === 'city') map.setView([found.lat, found.lon], 6);
+  open(found);
+}
+
+function open(p) {
+  current = p;
+  $('editName').textContent = p.type === 'country' || !p.cc ? p.name : `${p.name}, ${countryName(p.cc)}`;
+  $('err').textContent = '';
+  $('year').value = $('month').value = $('day').value = '';
+  drawVisits();
+  if (!$('edit').open) $('edit').showModal();
+}
+
+function drawVisits() {
+  $('visits').replaceChildren(...current.visits.map(v => {
+    const li = el('li', fmt(v)), b = el('button', 'Remove', { className: 'danger' });
+    b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); await save(); drawVisits(); };
+    li.append(b); return li;
+  }));
+}
+
+function validDate(v) {
+  const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(v);
+  if (!m || +m[1] < 1900 || +m[1] > 2100) return false;
+  if (!m[2]) return true;
+  if (+m[2] < 1 || +m[2] > 12) return false;
+  return !m[3] || (+m[3] >= 1 && +m[3] <= new Date(+m[1], +m[2], 0).getDate());
+}
+
+// Saves whatever is typed. Empty fields mean "no date", which is fine.
+async function addTypedDate() {
+  const y = $('year').value, m = $('month').value, d = $('day').value;
+  if (!y && !m && !d && !$('year').validity.badInput && !$('day').validity.badInput) return true;
+  const v = [y, m, d && d.padStart(2, '0')].filter(Boolean).join('-');
+  if ((d && !m) || !validDate(v)) { $('err').textContent = 'A date needs a year. A day also needs a month.'; return false; }
+  if (!current.visits.includes(v)) current.visits = [...current.visits, v].sort();
+  await save();
+  $('err').textContent = ''; $('year').value = $('month').value = $('day').value = '';
+  drawVisits();
+  return true;
+}
+$('addVisit').onclick = addTypedDate;
+$('remove').onclick = async () => {
+  if (!confirm(`Delete ${current.name} and its dates?`)) return;
+  places = places.filter(p => p !== current); await save(); render(); $('edit').close();
+};
+$('close').onclick = async () => { if (await addTypedDate()) $('edit').close(); };
+
+// Search
+$('q').oninput = () => {
+  const q = norm($('q').value.trim()), box = $('results');
+  if (q.length < 2) { box.hidden = true; return; }
+  const hits = countries.filter(c => c.key.startsWith(q)).slice(0, 3);
+  const exact = [], starts = [];
+  for (const c of cities) {
+    if (c.key === q) exact.push(c);
+    else if (starts.length < 20 && c.key.startsWith(q)) starts.push(c);
+  }
+  hits.push(...exact.concat(starts).slice(0, 20));
+  const rows = hits.map(h => {
+    const li = el('li'), b = el('button', h.name + ' ');
+    b.append(el('small', h.type === 'country' ? 'country' : `${countryName(h.cc)} · ${h.pop.toLocaleString('en')} inhabitants`));
+    b.onclick = () => { $('q').value = ''; box.hidden = true; const { key, pop, ...p } = h; add(p); };
+    li.append(b); return li;
+  });
+  if (!rows.length) rows.push(el('li', 'Not found. Press and hold the map to add it by hand.'));
+  box.replaceChildren(...rows); box.hidden = false;
+};
+
+// Press and hold the map to add a missing town
+map.on('contextmenu', e => {
+  const name = prompt('Name of this place?')?.trim();
+  if (!name) return;
+  const { lat, lng } = e.latlng.wrap();
+  const inside = countries.find(c => c.geometry && contains(c.geometry, lng, lat));
+  add({ type: 'city', name, cc: inside?.cc || '', lat, lon: lng });
+});
+function contains(g, x, y) {
+  const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+  return polys.some(rings => rings.reduce((inside, ring) => {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i], [xj, yj] = ring[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }, false));
+}
+
+// List and backup
+$('openList').onclick = () => {
+  const sorted = [...places].sort((a, b) => a.name.localeCompare(b.name));
+  $('places').replaceChildren(...sorted.map(p => {
+    const li = el('li'), b = el('button', p.name + ' ');
+    b.append(el('small', [p.type === 'country' ? 'country' : p.cc && countryName(p.cc), p.visits.map(fmt).join(', ')].filter(Boolean).join(' · ')));
+    b.onclick = () => { $('list').close(); open(p); };
+    li.append(b); return li;
+  }));
+  $('list').showModal();
+};
+$('closeList').onclick = () => $('list').close();
+$('export').onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ places }, null, 1)], { type: 'application/json' }));
+  el('a', '', { href: url, download: `travel-map-${new Date().toISOString().slice(0, 10)}.json` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+};
+$('import').onclick = () => $('file').click();
+const validPlace = p => p && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.cc === 'string' &&
+  Array.isArray(p.visits) && p.visits.every(v => typeof v === 'string' && validDate(v)) &&
+  (p.type === 'country' || (p.type === 'city' && Number.isFinite(p.lat) && Number.isFinite(p.lon)));
+$('file').onchange = async () => {
+  try {
+    const data = JSON.parse(await $('file').files[0].text());
+    if (!Array.isArray(data.places) || !data.places.every(validPlace)) throw 0;
+    // Merge: nothing already on the phone is lost
+    for (const p of data.places) {
+      const old = places.find(x => x.id === p.id || (x.type === p.type && x.name === p.name && x.cc === p.cc &&
+        (p.type === 'country' || (Math.abs(x.lat - p.lat) < .01 && Math.abs(x.lon - p.lon) < .01))));
+      if (old) old.visits = [...new Set([...old.visits, ...p.visits])].sort();
+      else places.push(p);
+    }
+    await save(); render(); $('list').close(); alert('Backup imported.');
+  } catch { alert('This file is not a valid backup.'); }
+  $('file').value = '';
+};
+
+(async () => {
+  places = (await tx('readonly', s => s.get('places'))) || [];
+  render();
+  const [geo, list] = await Promise.all(['countries.json', 'cities.json'].map(u => fetch(u).then(r => r.json())));
+  shapes = L.geoJSON(geo, { interactive: false, smoothFactor: .5 }).addTo(map);
+  shapes.bringToBack();
+  countries = geo.features.filter(f => /^[A-Z]{2}$/.test(f.properties.cc)).map(f =>
+    ({ type: 'country', cc: f.properties.cc, name: f.properties.name, key: norm(f.properties.name), geometry: f.geometry }))
+    .filter((c, i, all) => all.findIndex(o => o.cc === c.cc) === i);
+  // add() must not store the outline, so keep it out of enumerable fields
+  countries.forEach(c => { const g = c.geometry; delete c.geometry; Object.defineProperty(c, 'geometry', { value: g }); });
+  cities = list.map(([name, cc, lat, lon, pop]) => ({ type: 'city', name, cc, lat, lon, pop, key: norm(name) }));
+  render();
+})().catch(() => { $('stats').textContent = 'Could not load. Check your connection and reload.'; });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
