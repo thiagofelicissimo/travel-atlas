@@ -34,7 +34,7 @@ h2{margin:0 0 10px;font-size:1.2rem}
 /* Title, filter and Close stay put; only the list scrolls */
 #list[open]{display:flex;flex-direction:column}
 #list p{margin:0}
-#places{flex:1;min-height:80px;overflow:auto;margin-bottom:12px}
+#places{flex:1;min-height:80px;overflow:auto;margin-bottom:12px;padding-right:14px}  /* room for the scrollbar */
 #places h3{margin:8px 0}
 #places .empty{color:#5a6e70}
 #list #order{flex:0 0 auto}
