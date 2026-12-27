@@ -28,7 +28,7 @@ const limitZoom = () => map.setMinZoom(Math.log2(map.getSize().x / 256));
 map.on('resize', limitZoom);
 limitZoom();
 L.control.zoom({ position: 'bottomright' }).addTo(map);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, noWrap: true, bounds: WORLD, attribution: '© OpenStreetMap' }).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, noWrap: true, bounds: WORLD, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
 // The country shapes are drawn twice: sharp for what is on screen, and at low resolution
 // one screen beyond each edge, so dragging never shows blank areas and memory stays low
 const SoftCanvas = L.Canvas.extend({
@@ -501,11 +501,18 @@ function openCountry({ lat, lng }) {
   listCountry = cc; listScroll = 0; $('filter').value = '';
   drawList();
   $('list').showModal();
+  return true;
 }
-// Wait a moment: the first tap of a double tap zooms, and should not open anything
-let tapped;
-map.on('click', e => { clearTimeout(tapped); tapped = setTimeout(() => openCountry(e.latlng), 300); });
-map.on('dblclick movestart zoomstart', () => clearTimeout(tapped));
+// It opens at once. A second tap straight after was a double tap: close it and zoom instead
+let tapped = { time: 0 };
+map.on('click', e => { if (openCountry(e.latlng)) tapped = { time: Date.now(), at: e.latlng }; });
+$('list').addEventListener('click', e => {
+  if (Date.now() - tapped.time > 300) return;
+  e.stopPropagation(); e.preventDefault();
+  $('list').close();
+  map.setZoomAround(tapped.at, map.getZoom() + 1);
+  tapped = { time: 0 };
+}, true);
 function contains(g, x, y) {
   const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
   return polys.some(rings => rings.reduce((inside, ring) => {

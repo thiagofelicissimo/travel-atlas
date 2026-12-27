@@ -1,35 +1,68 @@
-# My Travel Map
+# 🗺️ My Travel Map
 
-Cities and countries you have visited, with dates. No ads, no account. Data stays on your devices, plus your own private GitHub repository if you turn on sync.
+**A private map of the places you have been.** No account, no ads, no server of its own. Works offline and installs like an app.
 
-## Put it online (GitHub Pages)
-1. Create a public repository and upload all these files to its top level.
-2. Settings > Pages > Deploy from a branch > `main`, `/ (root)`.
-3. Open the address shown there in Chrome on Android, then menu > Add to Home screen > Install.
+[▶ Open the app](https://thiagofelicissimo.github.io/travel-map/) · [Install on your phone](#install)
 
-When a new version is published, the app offers an Update button.
+<p align="center">
+  <img src="docs/map.png" width="250" alt="World map with visited countries coloured and dots on visited cities">
+  <img src="docs/city.png" width="250" alt="A city window listing the years visited">
+  <img src="docs/stats.png" width="250" alt="Totals of cities and countries, by continent and year">
+</p>
+
+## What it does
+- Search 112,000 cities offline, or OpenStreetMap for villages and landmarks.
+- Note the years you visited, and look at one year at a time with the calendar button.
+- Tap a coloured country to see where you went.
+- See everything in a list, and totals by continent and year.
+- Pick the map colours.
+- Export and import backups, or sync devices through your own private GitHub repository.
+
+<p align="center">
+  <img src="docs/year.png" width="250" alt="The map showing only the places visited in one year">
+</p>
 
 ## Use
-- Tap **+** to add a city or country, then add the years you visited.
-- The list button shows everything you visited. Open a place to change its years, show it on the map or delete it.
-- Tap a coloured country to see what you visited there.
-- The calendar button shows one year at a time.
-- The chart button shows stats: totals, share of the world, continents and years.
-- Village or landmark missing? Press **Search online** under the results (what you typed is sent to OpenStreetMap).
-- Settings > Map colours to change the look of visited countries.
-- Settings > Export backup after each trip, and keep the file off your phone.
+- Tap **+** to add a city or country, then **+ Add a visit** for each year.
+- Village or landmark missing? Press **Search online** under the results.
+- Without sync, use Settings > **Export backup** after each trip and keep the file off your phone. Your places live in the browser, and clearing its data deletes them.
 
-## Full screen
-The installed app opens full screen. Swipe from the edge to see the clock and battery.
+## Install
+Open the app in Chrome on Android, then menu > **Add to Home screen** > **Install**. It opens full screen: swipe from the edge to see the clock and battery. When a new version is published, the app offers an Update button.
+
+## Privacy
+| What | Where it goes |
+| --- | --- |
+| Your places and years | Stay in your browser |
+| Map pictures | Downloaded from OpenStreetMap for the area you view |
+| **Search online** | Sends what you typed to OpenStreetMap, only when pressed |
+| Sync (optional) | Your private GitHub repository. The token stays in your browser |
+
+The app itself is served by GitHub Pages, which sees ordinary web requests.
 
 ## Sync between devices (optional)
-These steps are also in the app: Settings, then **?** next to Sync between devices.
+<details>
+<summary>Setup steps (also in the app: Settings, then <b>?</b>)</summary>
+
+**Use your own copy of the app before entering a token** (see below). The token is kept by the browser for the whole `username.github.io` address, so whoever publishes there could read it.
 
 1. On GitHub, create a **private** repository called `travel-map-data`.
-2. Settings > Developer settings > Personal access tokens > Fine-grained tokens. Give access to that repository only, with Contents: Read and write.
+2. GitHub Settings > Developer settings > Personal access tokens > Fine-grained tokens. Give access to that repository only, with Contents: Read and write.
 3. In the app, open Settings, enter `owner/travel-map-data` and the token, then Connect. Do this on each device.
 
-The app syncs when opened and after each change, and shows a warning on the map if syncing fails. The token is stored only in that browser. If a device is lost, delete the token on GitHub.
+The app syncs when opened and after each change, and shows a warning on the map if syncing fails. If a device is lost, delete the token on GitHub.
+</details>
 
-## Credits
-City data: GeoNames (CC BY 4.0). Country shapes: Natural Earth. Map tiles and online search: OpenStreetMap. Map library: Leaflet.
+## Run your own copy
+Fork this repository, then Settings > Pages > Deploy from a branch > `main`, `/ (root)`. It is plain HTML, CSS and JavaScript, with no build step. To try it on a computer, serve the folder (for example `python3 -m http.server`) and open the address shown.
+
+When you change an app file, also change `CACHE` in `sw.js`, or installed copies keep the old version.
+
+## Credits and licence
+- Code: [MIT](LICENSE), © Thiago Felicissimo.
+- Cities: [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), trimmed to name, country, position and population.
+- Country borders: [Natural Earth](https://www.naturalearthdata.com), public domain.
+- Map and online search: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- Map library: [Leaflet](https://leafletjs.com), [BSD 2-Clause](leaflet-LICENSE.txt).
+
+<sub>Vibecoded by Thiago Felicissimo with Claude Sonnet 5.6.</sub>
