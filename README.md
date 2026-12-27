@@ -17,7 +17,7 @@ Cities and countries you have visited, with dates. No ads, no account. Data stay
 2. Settings > Developer settings > Personal access tokens > Fine-grained tokens. Give access to that repository only, with Contents: Read and write.
 3. In the app, open Settings, enter `owner/travel-map-data` and the token, then Connect. Do this on each device.
 
-The app syncs when opened and after each change. The token is stored only in that browser. If a device is lost, delete the token on GitHub.
+The app syncs when opened and after each change, and shows a warning on the map if syncing fails. The token is stored only in that browser. If a device is lost, delete the token on GitHub.
 
 ## Credits
 City data: GeoNames (CC BY 4.0). Country shapes: Natural Earth. Map tiles: OpenStreetMap. Map library: Leaflet.

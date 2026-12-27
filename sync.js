@@ -26,6 +26,9 @@ const sameData = (a, b) => a.length === b.length &&
 
 const config = () => { try { return JSON.parse(localStorage.getItem('sync')); } catch { return null; } };
 const status = text => { $('syncStatus').textContent = text; };
+// Shown on the map, so a broken sync doesn't go unnoticed in Settings
+const warn = on => { $('syncWarning').hidden = !on; };
+$('syncWarning').onclick = () => $('settings').showModal();
 
 async function github(cfg, path, options = {}) {
   return fetch(`https://api.github.com/repos/${cfg.repo}${path}`, {
@@ -84,6 +87,7 @@ async function syncOnce() {
     await tx('readwrite', s => { s.put(merged, 'base'); return s.put(places, 'places'); });
     if (changed) { channel?.postMessage(0); refresh(); }
     if (!sameData(places, merged)) syncSoon();
+    warn(false);
     status(`Synced at ${new Date().toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' })}.`);
     return;
   }
@@ -93,8 +97,12 @@ async function syncOnce() {
 let syncTimer;
 function sync() {
   if (!config()) return Promise.resolve();
-  const run = () => syncOnce().catch(e => status(
-    e instanceof TypeError ? 'Offline. Changes will sync later.' : `Not synced. ${e.message}`));
+  const run = () => syncOnce().catch(e => {
+    // Being offline sorts itself out: no warning for that
+    if (e instanceof TypeError) return status('Offline. Changes will sync later.');
+    status(`Not synced. ${e.message}`);
+    warn(true);
+  });
   return navigator.locks ? navigator.locks.request('travel-map-sync', run) : run();
 }
 function syncSoon() { clearTimeout(syncTimer); syncTimer = setTimeout(sync, 1500); }
@@ -137,7 +145,7 @@ $('connect').onclick = async () => {
 $('disconnect').onclick = async () => {
   localStorage.removeItem('sync');
   await tx('readwrite', s => s.delete('base'));
-  drawSyncForm(); status('Disconnected. Your places stay on this device.');
+  drawSyncForm(); warn(false); status('Disconnected. Your places stay on this device.');
 };
 
 drawSyncForm();
