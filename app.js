@@ -301,12 +301,12 @@ function drawVisits() {
   const rows = current.visits.map(v => {
     const li = el('li'), date = el('button', fmt(v), { className: 'date' }), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
     date.onclick = () => { editDate(v); $('year').focus(); };
-    b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); removed = v; await save(); render(); drawVisits(); };
+    b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); removed = v; drawVisits(); await save(); render(); };
     li.append(date, b); return li;
   });
   if (removed && !current.visits.includes(removed)) {
     const li = el('li', `${fmt(removed)} removed`, { className: 'undo' }), b = el('button', 'Undo', { className: 'plain' });
-    b.onclick = async () => { current.visits = [...current.visits, removed].sort(); removed = null; await save(); render(); drawVisits(); };
+    b.onclick = async () => { current.visits = [...current.visits, removed].sort(); removed = null; drawVisits(); await save(); render(); };
     li.append(b); rows.push(li);
   }
   $('visits').replaceChildren(...rows);
@@ -328,16 +328,17 @@ async function addTypedDate() {
   if (!y && !$('year').validity.badInput) { editDate(); return true; }
   if (!validDate(y) || y.length !== 4) { $('err').textContent = 'Enter a year from 1900 to 2100.'; $('year').focus(); $('err').scrollIntoView({ block: 'nearest' }); return false; }
   // Same year as before: keep the date as it is, with any month and day it has
-  if (!editing || editing.slice(0, 4) !== y) {
-    current.visits = [...new Set([...current.visits.filter(v => v !== editing), y])].sort();
-    await save();
-    render();
-  }
+  const changed = !editing || editing.slice(0, 4) !== y;
+  if (changed) current.visits = [...new Set([...current.visits.filter(v => v !== editing), y])].sort();
+  // The window answers at once, before saving and redrawing the map
   $('err').textContent = ''; editDate();
   drawVisits();
+  if (changed) { await save(); render(); }
   return true;
 }
 $('addVisit').onclick = addTypedDate;
+// Keep the keyboard open until the tap lands: closing it moves the window from under the finger
+$('addVisit').onpointerdown = e => e.preventDefault();
 $('showYear').onclick = () => { editDate(null, true); $('year').focus(); };
 $('year').onkeydown = e => { if (e.key === 'Enter') addTypedDate(); };
 const removeCurrent = async () => {
