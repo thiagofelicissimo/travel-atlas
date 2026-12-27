@@ -75,7 +75,7 @@ const PALETTES = [
   { id: 'bright', name: 'Bright', colours: ['#ef6f6c', '#4d96d9', '#f4c542', '#57b877', '#9b72cf', '#f28c3f'] }
 ];
 // The choice is kept on this device only
-let palette = PALETTES.find(p => p.id === localStorage.getItem('palette')) || PALETTES.find(p => p.id === 'mediterranean');
+let palette = PALETTES.find(p => p.id === localStorage.getItem('palette')) || PALETTES.find(p => p.id === 'earth');
 const colours = new Map(); // country code -> position in the palette
 const colourOf = cc => palette.colours[colours.get(cc)];
 
