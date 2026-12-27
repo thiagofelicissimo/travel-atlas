@@ -46,15 +46,25 @@ Open the app in Chrome on Android, then menu > **Add to Home screen** > **Instal
 The app itself is served by GitHub Pages, which sees ordinary web requests.
 
 ## Sync between devices (optional)
-Sync works best with [your own copy of the app](#run-your-own-copy). Your token is saved only in your browser, never in a repository, but the app's code needs to read it in order to sync. Whoever publishes that code could change what it does with the token, so enter it only in a copy published by you or by someone you trust.
+Sync involves two separate repositories:
+
+| | App repository | Data repository |
+| --- | --- | --- |
+| Holds | The app's code | Your places and years |
+| Example | `travel-map` (this one, or your fork) | `travel-map-data` |
+| Visibility | Public | Private |
+
+Forking this repository copies only the app. You create the data repository yourself, and your token gives the app access to it and nothing else.
+
+Your token is saved only in your browser, never in either repository, but the app's code needs to read it in order to sync. Whoever publishes the app repository could change what that code does with the token. Enter it only in an app published by you, ideally [your own copy](#run-your-own-copy), or by someone you trust.
 
 Also note that all sites under the same `username.github.io` address share browser storage. Avoid publishing anything there that you don't trust.
 
 <details>
 <summary>Setup steps (also in the app: Settings, then <b>?</b>)</summary>
 
-1. On GitHub, create a **private** repository called `travel-map-data`.
-2. GitHub Settings > Developer settings > Personal access tokens > Fine-grained tokens. Give access to that repository only, with Contents: Read and write.
+1. On GitHub, create the data repository: a **private**, separate one called `travel-map-data`.
+2. GitHub Settings > Developer settings > Personal access tokens > Fine-grained tokens. Give access to the data repository only, with Contents: Read and write.
 3. In the app, open Settings, enter `owner/travel-map-data` and the token, then Connect. Do this on each device.
 
 The app syncs when opened and after each change, and shows a warning on the map if syncing fails. If a device is lost, delete the token on GitHub.
