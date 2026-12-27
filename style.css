@@ -109,14 +109,14 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 .left,.right{display:flex;height:50px;padding:3px}
 .left{justify-self:start}
 .right{grid-column:3;justify-self:end}
-.round{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:inherit}
+.round{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:inherit}
 .round:active,#yearNow:active{background-color:#0000000f}
 .round svg{width:24px;height:24px;fill:currentColor}
 #yearNow{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;min-width:50px;height:50px;padding:0 13px;font-weight:700}
 #yearNow.picked{gap:8px;padding:0 18px}
 #yearNow svg{width:22px;height:22px;fill:currentColor}
 #yearChips{position:absolute;left:0;right:0;bottom:80px;width:max-content;max-width:min(calc(100% - 20px),540px);height:50px;margin:0 auto;padding:4px;z-index:1101;display:flex;align-items:center}
-#yearChips button{flex:none;height:42px;padding:0 16px;font-weight:600;background:none;color:inherit;border:0;border-radius:999px}
+#yearChips button{flex:none;height:42px;padding:0 16px;font-weight:600;background:none;box-shadow:none;color:inherit;border:0;border-radius:999px}
 #yearChips button[aria-pressed=true]{background:#0f5c63;color:#fff}
 #yearChips div{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;border-radius:999px;
   /* Years fade out at an end only while there are more beyond it */
