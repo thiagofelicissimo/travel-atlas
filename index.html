@@ -61,7 +61,7 @@
   <p><small id="listCount"></small></p>
   <div class="row">
     <input id="filter" type="search" placeholder="Filter" autocomplete="off" aria-label="Filter visited places">
-    <select id="order" aria-label="Order"><option value="name">By name</option><option value="recent">Most recent</option></select>
+    <div id="order" role="group" aria-label="Order"><button id="byName" aria-pressed="true">By name</button><button id="byRecent" aria-pressed="false">Most recent</button></div>
   </div>
   <ul id="places"></ul>
   <button id="closeList" class="close" aria-label="Close">×</button>

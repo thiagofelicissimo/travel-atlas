@@ -23,6 +23,7 @@ button{background:#ffffffb0;box-shadow:0 2px 8px #10323c1a;cursor:pointer}
 button.primary{background:#0f5c63;border-color:#0f5c63;color:#fff}
 button.danger{color:#a32020}
 input,select{border:0;background:#10323c12;padding:11px 16px}
+input:not([type=radio]):focus{outline:2px solid #0f5c63}
 #q,#repo,#token{width:100%}
 #q{padding:12px 18px}
 #token{margin-top:8px}
@@ -30,8 +31,9 @@ h3{margin:14px 4px 6px;font-size:.95rem;color:#4a5c5f}
 [hidden]{display:none!important}
 ul{list-style:none;margin:0;padding:0}
 /* A fixed height, so the window doesn't jump while results come and go */
-#addBox[open]{display:flex;flex-direction:column;height:85dvh}
-#addBox .scroll{margin-top:10px}
+/* As tall as its results. The top stays put, so the field doesn't move while typing */
+#addBox[open]{display:flex;flex-direction:column;height:fit-content;max-height:85dvh;margin-top:7.5dvh}
+#addBox .scroll{flex:0 1 auto;min-height:0;margin-top:10px}
 li button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #10323c17;border-radius:0;box-shadow:none;padding:10px 0}
 li:last-child>button{border-bottom:0}
 small{color:#5a6e70}
@@ -66,8 +68,16 @@ button.destroy{background:#a32020;border-color:#a32020;color:#fff}
 #totals b{display:block;font-size:1.8rem;color:#0f5c63}
 #continents button{border:0}
 #continents .line{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-#continents .name::before{content:'▸ '}
-#continents [aria-expanded=true] .name::before{content:'▾ '}
+#continents button{display:flex;align-items:center;gap:10px;padding:12px 0}
+#continents button::after{content:'›';width:10px;text-align:center;color:#0f5c63;font-weight:700}
+#continents button[aria-expanded=true]::after{transform:rotate(90deg)}
+#continents .line{display:contents}
+#continents .name{width:118px;text-align:left;font-weight:700}
+#continents small{order:2;min-width:58px;text-align:right}
+#continents progress{flex:1;min-width:0;appearance:none;height:8px;border:0;border-radius:4px;background:#10323c14;overflow:hidden}
+#continents progress::-webkit-progress-bar{background:none}
+#continents progress::-webkit-progress-value{background:#0f5c63;border-radius:4px}
+#continents progress::-moz-progress-bar{background:#0f5c63;border-radius:4px}
 progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 .flags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .flags span{font-size:.85rem;background:#10323c0f;border-radius:999px;padding:4px 10px}
@@ -83,7 +93,11 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #list.one #listCount{display:block;margin-bottom:10px}
 .been{float:right;margin-left:8px;color:#0f5c63;font-weight:700}
 #places .empty{color:#5a6e70}
-#list #order{flex:0 0 auto}
+#list .row{flex-wrap:wrap}
+#list #filter,#order{flex:1 0 100%}
+#order{display:flex;gap:2px;padding:4px;border-radius:999px;background:#10323c12}
+#order button{flex:1;border:0;background:none;box-shadow:none;padding:7px}
+#order button[aria-pressed=true]{background:#0f5c63;color:#fff}
 #places li button{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #places li button::after{content:'›';font-size:1.5rem;line-height:1;color:#0f5c63}
 #places li button:active{background:#10323c0f}
@@ -102,13 +116,12 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #visits .date{background:none;border:0;box-shadow:none;border-radius:0;padding:10px 0}
 #visits .date::after{content:' ✎';color:#0f5c63}
 #editName{margin-bottom:0}
-#editName+p{margin:0 0 12px}
+#editName+p{margin:0 4px 12px}
 #visits .date{width:auto}
 #visits .danger{flex:none;width:34px;height:34px;padding:0;text-align:center;font-size:1.3rem;line-height:1;border:0;border-radius:50%;background:#10323c0f;box-shadow:none}
 #visits .undo{color:#5a6e70}
 #visits .undo button{width:auto;padding:6px 14px;border:1px solid #fff;border-radius:999px;box-shadow:0 2px 8px #10323c1a}
 #year{flex:1;background:none}
-#year:focus{outline:2px solid #0f5c63}
 #addVisit{flex:none;width:96px}
 #err{color:#a32020;margin:4px 0}
 #err:empty{display:none}

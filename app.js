@@ -273,7 +273,7 @@ function open(p, fromList = false, note = '') {
   // A list or search row may be older than the last sync
   current = p = match(places, p) || p;
   $('editName').textContent = p.name;
-  $('editCountry').textContent = p.type === 'country' || !p.cc ? '' : countryName(p.cc);
+  $('editCountry').textContent = p.type === 'country' || !p.cc ? '' : [flag(p.cc), countryName(p.cc)].filter(Boolean).join(' ');
   $('showOnMap').hidden = p.type === 'country';
   $('err').textContent = '';
   removed = null;
@@ -442,7 +442,7 @@ let listScroll = 0;
 let listCountry = '';
 const latest = p => p.visits.reduce((a, v) => v > a ? v : a, '');
 function drawList() {
-  const q = norm($('filter').value.trim()), recent = $('order').value === 'recent';
+  const q = norm($('filter').value.trim()), recent = $('byRecent').ariaPressed === 'true';
   const byName = (a, b) => a.name.localeCompare(b.name);
   const groups = new Map();
   const listed = shownPlaces().filter(p => !listCountry || p.cc === listCountry);
@@ -485,7 +485,12 @@ function showList(back = false) {
   $('list').showModal();
   $('places').scrollTop = listScroll;
 }
-$('filter').oninput = $('order').onchange = () => { drawList(); $('places').scrollTop = 0; };
+const relist = () => { drawList(); $('places').scrollTop = 0; };
+$('filter').oninput = relist;
+for (const id of ['byName', 'byRecent']) $(id).onclick = () => {
+  for (const other of ['byName', 'byRecent']) $(other).ariaPressed = String(other === id);
+  relist();
+};
 $('openList').onclick = () => showList();
 $('closeList').onclick = () => $('list').close();
 function openCountry({ lat, lng }) {
@@ -598,14 +603,14 @@ function drawStats() {
     const ccs = new Set(there.map(p => p.cc).filter(Boolean));
     const fresh = [...ccs].filter(cc => !seen.has(cc)).length;
     ccs.forEach(cc => seen.add(cc));
-    return { y, cities: there.filter(p => p.type !== 'country').length, fresh };
+    return { y, cities: there.filter(p => p.type !== 'country').length, countries: ccs.size, fresh };
   });
   const most = Math.max(1, ...rows.map(r => r.cities));
   $('years').replaceChildren(...rows.reverse().map(r => {
     const li = el('li'), b = el('button'), track = el('span', '', { className: 'track' }), bar = el('i');
     bar.style.width = `${r.cities * 100 / most}%`;
     track.append(bar);
-    b.append(el('b', r.y), track, el('small', [count(r.cities, 'city', 'cities'), r.fresh && `${r.fresh} new`].filter(Boolean).join(' · ')));
+    b.append(el('b', r.y), track, el('small', [r.cities ? count(r.cities, 'city', 'cities') : count(r.countries, 'country', 'countries'), r.fresh && `${r.fresh} new`].filter(Boolean).join(' · ')));
     b.onclick = () => { $('statsScreen').close(); pickYear(r.y); };
     li.append(b); return li;
   }));
