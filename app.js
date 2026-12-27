@@ -439,19 +439,35 @@ $('closeList').onclick = () => $('list').close();
 
 // Stats, always over every place, whatever year the map shows
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-function meter(label, value, max) {
-  const li = el('li'), line = el('div');
-  line.append(el('span', label), el('small', `${value} of ${max}`));
-  li.append(line, el('progress', '', { max, value, ariaLabel: label }));
-  return li;
+// The continents whose countries are on show
+const openContinents = new Set();
+function continent({ name, codes }, visited) {
+  const li = el('li'), b = el('button'), line = el('span', '', { className: 'line' }), flags = el('p', '', { className: 'flags' });
+  const there = codes.filter(cc => visited.has(cc)).sort((a, b) => countryName(a).localeCompare(countryName(b)));
+  line.append(el('span', name, { className: 'name' }), el('small', `${there.length} of ${codes.length}`));
+  b.append(line, el('progress', '', { max: codes.length, value: there.length, ariaLabel: name }));
+  flags.append(...there.map(cc => el('span', `${flag(cc)} ${countryName(cc)}`)));
+  const show = open => { flags.hidden = !open; b.ariaExpanded = String(open); };
+  show(openContinents.has(name));
+  b.onclick = () => { openContinents[flags.hidden ? 'add' : 'delete'](name); show(flags.hidden); };
+  li.append(b, flags); return li;
+}
+function tile(value, label) {
+  const div = el('div');
+  div.append(el('b', String(value)), el('small', label));
+  return div;
 }
 function drawStats() {
   const visited = new Set(places.map(p => p.cc).filter(Boolean));
   const world = CONTINENTS.flatMap(c => c.codes), counted = world.filter(cc => visited.has(cc)).length;
-  $('world').replaceChildren(meter(`Countries (${Math.round(counted * 100 / world.length)}%)`, counted, world.length));
-  $('continents').replaceChildren(...CONTINENTS.map(c => meter(c.name, c.codes.filter(cc => visited.has(cc)).length, c.codes.length)));
-  const others = [...visited].filter(cc => !world.includes(cc)).map(countryName).sort();
-  $('others').textContent = others.length ? `Also visited, not counted among the ${world.length}: ${others.join(', ')}.` : '';
+  const cities = places.filter(p => p.type !== 'country').length;
+  $('totals').replaceChildren(tile(cities, cities === 1 ? 'city' : 'cities'), tile(counted, counted === 1 ? 'country' : 'countries'),
+    tile(`${Math.round(counted * 100 / world.length)}%`, 'of the world'));
+  // Most visited first; the ones not visited share a line
+  const been = c => c.codes.filter(cc => visited.has(cc)).length;
+  $('continents').replaceChildren(...CONTINENTS.filter(been).sort((a, b) => been(b) - been(a)).map(c => continent(c, visited)));
+  const notYet = CONTINENTS.filter(c => !been(c)).map(c => c.name);
+  $('notYet').textContent = notYet.length ? `Not yet: ${notYet.join(', ')}` : '';
 
   const years = [...new Set(places.flatMap(p => p.visits.map(v => v.slice(0, 4))))].sort();
   const seen = new Set();
@@ -461,21 +477,25 @@ function drawStats() {
     const ccs = new Set(there.map(p => p.cc).filter(Boolean));
     const fresh = [...ccs].filter(cc => !seen.has(cc)).length;
     ccs.forEach(cc => seen.add(cc));
-    return { y, cities: there.filter(p => p.type !== 'country').length, countries: ccs.size, fresh };
+    return { y, cities: there.filter(p => p.type !== 'country').length, fresh };
   });
   const most = Math.max(1, ...rows.map(r => r.cities));
   $('years').replaceChildren(...rows.reverse().map(r => {
-    const li = el('li'), b = el('button'), line = el('div'), bar = el('i');
+    const li = el('li'), b = el('button'), track = el('span', '', { className: 'track' }), bar = el('i');
     bar.style.width = `${r.cities * 100 / most}%`;
-    line.append(el('span', r.y), el('small', [count(r.cities, 'city', 'cities'), count(r.countries, 'country', 'countries'), r.fresh && `${r.fresh} new`].filter(Boolean).join(' · ')));
-    b.append(line, bar);
+    track.append(bar);
+    b.append(el('b', r.y), track, el('small', [count(r.cities, 'city', 'cities'), r.fresh && `${r.fresh} new`].filter(Boolean).join(' · ')));
     b.onclick = () => { $('statsScreen').close(); pickYear(r.y); };
     li.append(b); return li;
   }));
-  $('yearHint').hidden = !rows.length;
   if (!rows.length) $('years').append(el('li', 'No years added yet.'));
+
   const undated = places.filter(p => !p.visits.length).length;
-  $('undated').textContent = undated ? `${count(undated, 'place has', 'places have')} no year, so the yearly figures leave ${undated === 1 ? 'it' : 'them'} out.` : '';
+  const others = [...visited].filter(cc => !world.includes(cc)).map(countryName).sort();
+  $('statsNotes').textContent = [
+    undated && `${count(undated, 'place has', 'places have')} no year, so the yearly figures leave ${undated === 1 ? 'it' : 'them'} out.`,
+    others.length && `Not counted among the ${world.length} countries: ${others.join(', ')}.`
+  ].filter(Boolean).join(' ');
 }
 $('openStats').onclick = () => { drawStats(); $('statsScreen').showModal(); $('statsBody').scrollTop = 0; };
 $('closeStats').onclick = () => $('statsScreen').close();
