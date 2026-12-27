@@ -140,6 +140,7 @@ function open(p, fromList = false) {
   $('editCountry').textContent = p.type === 'country' || !p.cc ? '' : countryName(p.cc);
   $('showOnMap').hidden = p.type === 'country';
   $('err').textContent = '';
+  removed = null;
   editDate();
   drawVisits();
   if (!$('edit').open) $('edit').showModal();
@@ -147,6 +148,8 @@ function open(p, fromList = false) {
 
 // The saved date being changed, or null when the field adds a new one
 let editing = null;
+// The date just removed, which Undo brings back
+let removed = null;
 function editDate(v = null) {
   editing = v;
   $('year').value = v ? v.slice(0, 4) : '';
@@ -155,12 +158,17 @@ function editDate(v = null) {
 
 function drawVisits() {
   const rows = current.visits.map(v => {
-    const li = el('li'), date = el('button', fmt(v), { className: 'date' }), b = el('button', 'Remove', { className: 'danger' });
+    const li = el('li'), date = el('button', fmt(v), { className: 'date' }), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
     date.onclick = () => { editDate(v); $('year').focus(); };
-    b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); await save(); drawVisits(); };
+    b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); removed = v; await save(); drawVisits(); };
     li.append(date, b); return li;
   });
   if (!rows.length) rows.push(el('li', 'No dates yet'));
+  if (removed && !current.visits.includes(removed)) {
+    const li = el('li', `${fmt(removed)} removed`, { className: 'undo' }), b = el('button', 'Undo', { className: 'plain' });
+    b.onclick = async () => { current.visits = [...current.visits, removed].sort(); removed = null; await save(); drawVisits(); };
+    li.append(b); rows.push(li);
+  }
   $('visits').replaceChildren(...rows);
 }
 

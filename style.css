@@ -51,7 +51,9 @@ button.back,button.plain{background:#fff;color:#0f5c63}
 #editName{margin-bottom:0}
 #editName+p{margin:0 0 12px}
 #visits .date{width:auto}
-#visits .danger{flex:none;width:auto;text-align:center;padding:6px 12px;border:1px solid #a32020;border-radius:8px}
+#visits .danger{flex:none;width:40px;height:40px;padding:0;text-align:center;font-size:1.4rem;line-height:1;border:1px solid #a32020;border-radius:8px}
+#visits .undo{color:#5a6e70}
+#visits .undo button{width:auto;padding:6px 12px;border:1px solid #0f5c63;border-radius:8px}
 #addVisit{width:100%}
 #err{color:#a32020;margin:4px 0}
 @media(max-width:360px){.menu button{padding:10px 12px;font-size:.875rem}}
