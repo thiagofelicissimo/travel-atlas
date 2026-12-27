@@ -46,10 +46,15 @@ Open the app in Chrome on Android, then menu > **Add to Home screen** > **Instal
 The app itself is served by GitHub Pages, which sees ordinary web requests.
 
 ## Sync between devices (optional)
+**Before you enter a token, use your own copy of the app** ([how](#run-your-own-copy)).
+
+- The token is **not** stored in any repository. It is saved only in your browser.
+- But the app has to read it to sync, so whoever publishes the copy you are using controls the code that reads it. A changed version could send your token elsewhere.
+- With someone else's copy, you trust them and the security of their GitHub account. With your own copy, you only trust yourself.
+- Browsers share saved data between all sites under one `username.github.io` address, so only publish sites there that you trust.
+
 <details>
 <summary>Setup steps (also in the app: Settings, then <b>?</b>)</summary>
-
-**Use your own copy of the app before entering a token** (see below). The token is kept by the browser for the whole `username.github.io` address, so whoever publishes there could read it.
 
 1. On GitHub, create a **private** repository called `travel-map-data`.
 2. GitHub Settings > Developer settings > Personal access tokens > Fine-grained tokens. Give access to that repository only, with Contents: Read and write.
