@@ -114,6 +114,31 @@ function pickColours(features) {
   }
 }
 
+// Only borders between countries: the background map already shows the coasts.
+// Neighbours share the same points, so a border is a segment that two of them have
+function landBorders(features) {
+  const rings = features.flatMap(({ properties, geometry: g }) =>
+    (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).flat().map(ring => ({ name: properties.name, ring })));
+  const key = (a, b) => (a < b ? `${a};${b}` : `${b};${a}`);
+  const owner = new Map(), shared = new Set();
+  for (const { name, ring } of rings)
+    for (let i = 1; i < ring.length; i++) {
+      const k = key(`${ring[i - 1]}`, `${ring[i]}`);
+      if (!owner.has(k)) owner.set(k, name); else if (owner.get(k) !== name) shared.add(k);
+    }
+  const lines = [];
+  for (const { ring } of rings) {
+    let line = null;
+    for (let i = 1; i < ring.length; i++) {
+      // delete() is true once, so the neighbour does not draw the same border again
+      if (!shared.delete(key(`${ring[i - 1]}`, `${ring[i]}`))) { line = null; continue; }
+      if (!line) lines.push(line = [[ring[i - 1][1], ring[i - 1][0]]]);
+      line.push([ring[i][1], ring[i][0]]);
+    }
+  }
+  return lines;
+}
+
 function el(tag, text, attrs = {}) {
   const e = Object.assign(document.createElement(tag), attrs);
   if (text) e.textContent = text;
@@ -131,7 +156,7 @@ async function save() {
 function render() {
   const visited = new Set(places.map(p => p.cc).filter(Boolean));
   const style = f => ({
-    color: '#8d86a3', weight: .7, opacity: .8,
+    stroke: false,
     fill: visited.has(f.properties.cc), fillColor: colourOf(f.properties.cc), fillOpacity: .7
   });
   shapes?.forEach(layer => layer.setStyle(style));
@@ -417,7 +442,10 @@ $('file').onchange = async () => {
   // Colours only need the shapes, so they don't wait for the much bigger city list
   const geo = await load('countries.json');
   pickColours(geo.features);
-  shapes = [soft, sharp].map(renderer => L.geoJSON(geo, { renderer, interactive: false, smoothFactor: .5 }).addTo(map));
+  shapes = [soft, sharp].map(renderer => L.geoJSON(geo, { renderer, stroke: false, fill: false, interactive: false, smoothFactor: .5 }).addTo(map));
+  const borders = landBorders(geo.features);
+  for (const renderer of [soft, sharp])
+    L.polyline(borders, { renderer, color: '#8d86a3', weight: .7, opacity: .8, interactive: false, smoothFactor: .5 }).addTo(map);
   countries = geo.features.filter(f => /^[A-Z]{2}$/.test(f.properties.cc)).map(f =>
     ({ type: 'country', cc: f.properties.cc, name: f.properties.name, key: norm(f.properties.name), geometry: f.geometry }))
     .filter((c, i, all) => all.findIndex(o => o.cc === c.cc) === i);
