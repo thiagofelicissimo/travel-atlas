@@ -67,10 +67,17 @@ const region = new Intl.DisplayNames(['en'], { type: 'region' });
 const countryName = cc => { try { return region.of(cc) || cc; } catch { return cc; } };
 const fmt = v => { const [y, m, d] = v.split('-'); return [d && +d, m && MONTHS[m - 1], y].filter(Boolean).join(' '); };
 
-// Six colours, told apart at a glance. Countries that touch or nearly touch never share one.
-const PASTELS = ['#ffb3ba', '#a8d8ff', '#fff29e', '#baf2b0', '#d5b8ff', '#ffc078'];
-const colours = new Map();
-const colourOf = cc => colours.get(cc);
+// Map colours, from calmer to heavier. Six each: countries that touch or nearly touch never share one.
+const PALETTES = [
+  { id: 'atlas', name: 'Old atlas', colours: ['#e8a598', '#9fbfd0', '#ecd28a', '#a9c49b', '#c2abd0', '#e3ae7c'] },
+  { id: 'earth', name: 'Earth', colours: ['#c97b63', '#6f8f7a', '#d9a85c', '#7b93ad', '#a37a94', '#c4b08b'] },
+  { id: 'mediterranean', name: 'Mediterranean', colours: ['#d96c4f', '#2a7fb8', '#f0c04a', '#7a9a4a', '#b5577a', '#3fb0ac'] },
+  { id: 'bright', name: 'Bright', colours: ['#ef6f6c', '#4d96d9', '#f4c542', '#57b877', '#9b72cf', '#f28c3f'] }
+];
+// The choice is kept on this device only
+let palette = PALETTES.find(p => p.id === localStorage.getItem('palette')) || PALETTES.find(p => p.id === 'mediterranean');
+const colours = new Map(); // country code -> position in the palette
+const colourOf = cc => palette.colours[colours.get(cc)];
 
 function pickColours(features) {
   // Walk every border in steps of one degree; countries landing in the same or adjacent grid cells are neighbours
@@ -100,7 +107,7 @@ function pickColours(features) {
       const score = t.size * 1000 + near.get(c).size;
       if (score > best) { best = score; cc = c; }
     }
-    const colour = PASTELS.find(p => !taken.get(cc).has(p)) || PASTELS[0];
+    const colour = [0, 1, 2, 3, 4, 5].find(i => !taken.get(cc).has(i)) ?? 0;
     colours.set(cc, colour);
     taken.delete(cc);
     for (const o of near.get(cc)) taken.get(o)?.add(colour);
@@ -330,7 +337,16 @@ $('filter').oninput = $('order').onchange = () => { drawList(); $('places').scro
 $('openList').onclick = () => showList();
 $('closeList').onclick = () => $('list').close();
 
-// Settings: backup and sync
+// Settings: colours, backup and sync
+$('palettes').append(...PALETTES.map(p => {
+  const label = el('label', '', { className: 'palette' });
+  const radio = el('input', '', { type: 'radio', name: 'palette', checked: p === palette });
+  radio.onchange = () => { palette = p; localStorage.setItem('palette', p.id); render(); };
+  const swatches = el('span', '', { className: 'swatches' });
+  swatches.append(...p.colours.map(c => { const s = el('i'); s.style.background = c; return s; }));
+  label.append(radio, el('span', p.name), swatches);
+  return label;
+}));
 $('openSettings').onclick = () => $('settings').showModal();
 $('closeSettings').onclick = () => $('settings').close();
 $('export').onclick = () => {

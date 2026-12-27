@@ -10,6 +10,7 @@ Cities and countries you have visited, with dates. No ads, no account. Data stay
 ## Use
 - Search to add a city or country, then add the years you visited.
 - Town missing? Press and hold the map.
+- Settings > Map colours to change the look of visited countries.
 - Settings > Export backup after each trip, and keep the file off your phone.
 
 ## Sync between devices (optional)
