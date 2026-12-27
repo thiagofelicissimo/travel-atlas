@@ -130,9 +130,31 @@ function el(tag, text, attrs = {}) {
   return e;
 }
 
+// The app's own pop-ups, in place of the browser's. Resolves to what was typed, true for the
+// main button, or null when cancelled (Cancel, Esc or the phone's back button).
+function popUp(title, { text = '', input, ok = 'OK', cancel, danger } = {}) {
+  const box = el('dialog', '', { className: input ? 'pop typing' : 'pop' }), form = el('form', '', { method: 'dialog' });
+  const field = input && el('input', '', { placeholder: input, ariaLabel: input, autocomplete: 'off', autofocus: true });
+  const row = el('div', '', { className: 'row' });
+  form.append(el('h2', title, { tabIndex: -1, autofocus: !input }));
+  if (text) form.append(el('p', text));
+  if (field) form.append(field);
+  if (cancel) {
+    const no = el('button', cancel, { type: 'button' });
+    no.onclick = () => box.close();
+    row.append(no);
+  }
+  row.append(el('button', ok, { value: 'ok', className: danger ? 'destroy' : 'primary' }));
+  form.append(row); box.append(form); document.body.append(box); box.showModal();
+  return new Promise(done => box.onclose = () => {
+    box.remove();
+    done(box.returnValue !== 'ok' ? null : field ? field.value : true);
+  });
+}
+
 async function save() {
   try { await tx('readwrite', s => s.put(places, 'places')); }
-  catch { alert('Could not save. Export a backup now.'); }
+  catch { popUp('Could not save', { text: 'Export a backup now.' }); }
   navigator.storage?.persist?.();
   channel?.postMessage(0);
   syncSoon();
@@ -304,7 +326,7 @@ async function addTypedDate() {
 }
 $('addVisit').onclick = addTypedDate;
 $('remove').onclick = async () => {
-  if (!confirm(`Delete ${current.name} and its dates?`)) return;
+  if (!await popUp(`Delete ${current.name}?`, { text: 'Its dates will be deleted too.', ok: 'Delete', cancel: 'Cancel', danger: true })) return;
   places = places.filter(p => p !== current); await save(); render(); $('edit').close();
   if (cameFromList) showList(true);
 };
@@ -383,8 +405,8 @@ $('openAdd').onclick = () => {
 $('closeAdd').onclick = () => $('addBox').close();
 
 // Press and hold the map to add a missing town
-map.on('contextmenu', e => {
-  const name = prompt('Name of this place?')?.trim();
+map.on('contextmenu', async e => {
+  const name = (await popUp('Name of this place?', { input: 'Name', ok: 'Add', cancel: 'Cancel' }))?.trim();
   if (!name) return;
   const { lat, lng } = e.latlng.wrap();
   const inside = countries.find(c => c.geometry && contains(c.geometry, lng, lat));
@@ -601,8 +623,8 @@ $('file').onchange = async () => {
       if (old) old.visits = [...new Set([...old.visits, ...p.visits])].sort();
       else places.push(p);
     }
-    await save(); render(); $('settings').close(); alert('Backup imported.');
-  } catch { alert('This file is not a valid backup.'); }
+    await save(); render(); $('settings').close(); popUp('Backup imported', { text: 'Your places are on the map.' });
+  } catch { popUp('Import failed', { text: 'This file is not a valid backup.' }); }
   $('file').value = '';
 };
 
