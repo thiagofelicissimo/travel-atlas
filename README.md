@@ -11,6 +11,7 @@ When a new version is published, the app offers an Update button.
 
 ## Use
 - Tap **+** to add a city or country, then add the years you visited.
+- The list button shows everything you visited. Open a place to change its years, show it on the map or delete it.
 - Tap a coloured country to see what you visited there.
 - The calendar button shows one year at a time.
 - The chart button shows stats: totals, share of the world, continents and years.
