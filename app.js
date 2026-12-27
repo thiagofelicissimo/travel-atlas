@@ -169,6 +169,7 @@ function drawYears() {
   if (!years.includes(year)) year = '';
   const button = $('yearNow');
   button.hidden = !years.length;
+  button.classList.toggle('picked', !!year);
   button.ariaLabel = year ? `Showing ${year}. Choose a year` : 'Choose a year';
   const [all, ...chips] = ['', ...years].map(y => {
     const b = el('button', y || 'All', { ariaPressed: String(y === year) });
@@ -183,12 +184,14 @@ function drawYears() {
   scroller.onscroll = fadeEdges;
   fadeEdges();
   if (!years.length) showChips(false);
-  else drawBadge();
+  else drawPill();
 }
-// With the chips closed, the picked year sits on the calendar, so a filtered map never goes unsaid
-function drawBadge() {
-  $('yearBadge').textContent = year;
-  $('yearBadge').hidden = !year || !$('yearChips').hidden;
+// With the chips closed, the picked year sits above the calendar, so a filtered map never goes unsaid
+function drawPill() {
+  const pill = $('yearPill');
+  pill.textContent = year;
+  pill.ariaLabel = `Showing ${year}. Choose a year`;
+  pill.hidden = !year || !$('yearChips').hidden;
 }
 function pickYear(y) { year = y; render(); }
 
@@ -197,7 +200,7 @@ function pickYear(y) { year = y; render(); }
 function showChips(open) {
   $('yearChips').hidden = !open;
   $('yearNow').ariaExpanded = String(open);
-  drawBadge();
+  drawPill();
   if (!open) return;
   $('yearChips').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   fadeEdges();
@@ -209,6 +212,7 @@ function fadeEdges() {
   row.style.setProperty('--after', row.scrollLeft < row.scrollWidth - row.clientWidth - 1 ? '18px' : '0px');
 }
 $('yearNow').onclick = () => showChips($('yearChips').hidden);
+$('yearPill').onclick = () => showChips(true);
 
 function render() {
   drawYears();
