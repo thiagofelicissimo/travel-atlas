@@ -486,7 +486,7 @@ function bendGlass() {
       filter.setAttribute('width', w); filter.setAttribute('height', h);
       filter.replaceChildren(make('feImage', { href: map(w, h), x: 0, y: 0, width: w, height: h, result: 'map' }),
         make('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: 22, xChannelSelector: 'R', yChannelSelector: 'G' }));
-      target.style.backdropFilter = `url(#${filter.id}) blur(6px) saturate(180%) brightness(1.08)`;
+      target.style.backdropFilter = `url(#${filter.id}) blur(4px) saturate(140%) brightness(1.08)`;
     }
   });
   document.querySelectorAll('.glass').forEach(glass => resized.observe(glass, { box: 'border-box' }));

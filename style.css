@@ -79,8 +79,8 @@ button.back,button.plain{background:#fff;color:#0f5c63}
 .swatches i{width:20px;height:20px;opacity:.7}
 .credit{font-size:.75rem;color:#5a6e70}
 /* Liquid glass: one layer of frosted glass for each group of controls, dark icons, colour only on what is selected */
-.glass{position:relative;background:#ffffff8c;color:#10181a;border:0;border-radius:999px;box-shadow:0 8px 24px #10323c24,0 1px 3px #10323c1f;
-  -webkit-backdrop-filter:blur(8px) saturate(180%) brightness(1.08);backdrop-filter:blur(8px) saturate(180%) brightness(1.08)}
+.glass{position:relative;background:#ffffff4d;color:#10181a;border:0;border-radius:999px;box-shadow:0 8px 24px #10323c24,0 1px 3px #10323c1f;
+  -webkit-backdrop-filter:blur(6px) saturate(140%) brightness(1.08);backdrop-filter:blur(6px) saturate(140%) brightness(1.08)}
 /* The rim, catching light at two corners */
 .glass::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
   background:linear-gradient(150deg,#fff,#ffffff59 30%,#ffffff33 70%,#ffffffe6);
