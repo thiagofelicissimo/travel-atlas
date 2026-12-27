@@ -76,7 +76,7 @@ Fork this repository, then Settings > Pages > Deploy from a branch > `main`, `/ 
 When you change an app file, also change `CACHE` in `sw.js`, or installed copies keep the old version.
 
 ## Credits and licence
-- Code: [MIT](LICENSE), © Thiago Felicissimo.
+- Code: [MIT](LICENSE).
 - Cities: [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), trimmed to name, country, position and population.
 - Country borders: [Natural Earth](https://www.naturalearthdata.com), public domain.
 - Map and online search: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
