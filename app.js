@@ -142,38 +142,67 @@ async function save() {
 let year = '';
 const inYear = (p, y) => p.visits.some(v => v.slice(0, 4) === y);
 const shownPlaces = () => year ? places.filter(p => inYear(p, year)) : places;
-// '' (all years), then newest to oldest: the order of the chips, which the arrows follow
-let yearSteps = [''], summary = '';
+let summary = '';
 function drawYears() {
   const years = [...new Set(places.flatMap(p => p.visits.map(v => v.slice(0, 4))))].sort().reverse();
   // The last date of the chosen year was removed: back to everything
   if (!years.includes(year)) year = '';
-  yearSteps = ['', ...years];
-  const at = yearSteps.indexOf(year);
-  $('when').hidden = !years.length;
-  $('yearNow').textContent = year || 'All';
-  $('prevYear').disabled = at === 0;
-  $('nextYear').disabled = at === yearSteps.length - 1;
-  const [all, ...chips] = yearSteps.map(y => {
+  const button = $('yearNow');
+  button.hidden = !years.length;
+  button.classList.toggle('picked', !!year);
+  button.ariaLabel = year ? `Showing ${year}. Choose a year` : 'Choose a year';
+  $('yearLabel').textContent = year;
+  const [all, ...chips] = ['', ...years].map(y => {
     const b = el('button', y || 'All', { ariaPressed: String(y === year) });
-    b.onclick = () => { showChips(false); pickYear(y); };
+    b.onclick = () => { pickYear(y); showChips(false); };
     return b;
   });
   // All stays put; only the years scroll
-  const scroller = el('div');
+  const scroller = el('div'), at = $('yearChips').querySelector('div')?.scrollLeft || 0;
   scroller.append(...chips);
   $('yearChips').replaceChildren(all, scroller);
+  scroller.scrollLeft = at;
   if (!years.length) showChips(false);
 }
 function pickYear(y) { year = y; render(); }
+
+// The chips rise out of the calendar button one after another, and go back into it
+let chipsOpen = false, chipsTurn = 0;
 function showChips(open) {
-  $('yearChips').hidden = !open;
-  $('yearNow').ariaExpanded = String(open);
-  if (open) $('yearChips').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  if (open === chipsOpen) return;
+  chipsOpen = open;
+  const turn = ++chipsTurn, box = $('yearChips'), button = $('yearNow');
+  button.ariaExpanded = String(open);
+  const moving = () => [...box.querySelectorAll('button')];
+  moving().forEach(b => b.getAnimations().forEach(a => a.cancel()));
+  box.querySelector('i')?.remove();
+  if (open) {
+    box.hidden = false;
+    box.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  const done = () => {
+    if (turn !== chipsTurn) return;
+    box.classList.remove('moving');
+    box.querySelector('i')?.remove();
+    if (!open) { box.hidden = true; moving().forEach(b => b.getAnimations().forEach(a => a.cancel())); }
+  };
+  if (button.hidden || box.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  // Holds the scrollable width while chips are away from their places, or the row would slide
+  const scroller = box.querySelector('div'), spacer = el('i');
+  spacer.style.left = `${scroller.scrollWidth - 1}px`;
+  const from = button.getBoundingClientRect();
+  const shown = moving().map(b => [b, b.getBoundingClientRect()]).filter(([, r]) => r.right > 0 && r.left < innerWidth);
+  scroller.append(spacer);
+  box.classList.add('moving');
+  const runs = shown.map(([b, r], n) => {
+    const x = from.left + from.width / 2 - r.left - r.width / 2, y = from.top + from.height / 2 - r.top - r.height / 2;
+    const frames = [{ transform: `translate(${x}px, ${y}px) scale(.3)`, opacity: 0 }, { transform: 'none', opacity: 1 }];
+    return b.animate(open ? frames : frames.reverse(), { duration: open ? 220 : 160, delay: (open ? n : shown.length - 1 - n) * 25,
+      easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });
+  });
+  Promise.all(runs.map(a => a.finished)).then(() => { if (open) runs.forEach(a => a.cancel()); done(); }, () => {});
 }
-$('prevYear').onclick = () => pickYear(yearSteps[yearSteps.indexOf(year) - 1]);
-$('nextYear').onclick = () => pickYear(yearSteps[yearSteps.indexOf(year) + 1]);
-$('yearNow').onclick = () => showChips($('yearChips').hidden);
+$('yearNow').onclick = () => showChips(!chipsOpen);
 // A touch anywhere else puts the chips away
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#yearChips, #yearNow')) showChips(false); }, true);
 

@@ -11,7 +11,7 @@ When a new version is published, the app offers an Update button.
 
 ## Use
 - Tap **+** to add a city or country, then add the years you visited.
-- Use ‹ › at the bottom to see one year at a time, or tap the year to pick one.
+- The calendar button shows one year at a time.
 - The chart button shows stats: totals, share of the world, continents and years.
 - Village or landmark missing? Press **Search online** under the results (what you typed is sent to OpenStreetMap), or press and hold the map.
 - Settings > Map colours to change the look of visited countries.
