@@ -154,11 +154,15 @@ function drawYears() {
   $('yearNow').textContent = year || 'All';
   $('prevYear').disabled = at === 0;
   $('nextYear').disabled = at === yearSteps.length - 1;
-  $('yearChips').replaceChildren(...yearSteps.map(y => {
+  const [all, ...chips] = yearSteps.map(y => {
     const b = el('button', y || 'All', { ariaPressed: String(y === year) });
     b.onclick = () => { showChips(false); pickYear(y); };
     return b;
-  }));
+  });
+  // All stays put; only the years scroll
+  const scroller = el('div');
+  scroller.append(...chips);
+  $('yearChips').replaceChildren(all, scroller);
   if (!years.length) showChips(false);
 }
 function pickYear(y) { year = y; render(); }
