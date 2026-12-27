@@ -169,12 +169,10 @@ function drawYears() {
   if (!years.includes(year)) year = '';
   const button = $('yearNow');
   button.hidden = !years.length;
-  button.classList.toggle('picked', !!year);
   button.ariaLabel = year ? `Showing ${year}. Choose a year` : 'Choose a year';
-  $('yearLabel').textContent = year;
   const [all, ...chips] = ['', ...years].map(y => {
     const b = el('button', y || 'All', { ariaPressed: String(y === year) });
-    b.onclick = () => { pickYear(y); showChips(false); };
+    b.onclick = () => pickYear(y);
     return b;
   });
   // All stays put; only the years scroll
@@ -184,11 +182,13 @@ function drawYears() {
   scroller.scrollLeft = at;
   scroller.onscroll = fadeEdges;
   fadeEdges();
+  // A picked year is always on screen, also when it was picked from the stats
   if (!years.length) showChips(false);
+  else if (year) showChips(true);
 }
 function pickYear(y) { year = y; render(); }
 
-// The chips stay open while the map is moved: only a choice or the calendar button closes them
+// The chips stay open while years are tried and the map is moved: only the calendar button closes them
 function showChips(open) {
   $('yearChips').hidden = !open;
   $('yearNow').ariaExpanded = String(open);
@@ -202,7 +202,12 @@ function fadeEdges() {
   row.style.setProperty('--before', row.scrollLeft > 1 ? '18px' : '0px');
   row.style.setProperty('--after', row.scrollLeft < row.scrollWidth - row.clientWidth - 1 ? '18px' : '0px');
 }
-$('yearNow').onclick = () => showChips($('yearChips').hidden);
+// Closing the chips goes back to everything, so the map is never filtered without saying so
+$('yearNow').onclick = () => {
+  const open = $('yearChips').hidden;
+  showChips(open);
+  if (!open && year) pickYear('');
+};
 
 function render() {
   drawYears();
