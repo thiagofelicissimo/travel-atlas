@@ -7,6 +7,8 @@ body{position:relative;height:100dvh;overflow:hidden;font:16px system-ui,sans-se
 /* The map fills the screen; search and buttons float over it */
 main,#map{position:absolute;inset:0}
 #map{background:#cfe3e8}
+/* A slightly calmer background map, so visited countries and city dots stand out. Only the online tiles change. */
+.leaflet-tile-pane{filter:saturate(.77) contrast(.86) brightness(1.075)}
 header,footer{position:absolute;left:0;right:0;margin:0 auto;max-width:560px;z-index:1100;pointer-events:none}
 header>*,footer>*{pointer-events:auto}
 header{top:0;padding:calc(10px + env(safe-area-inset-top)) 10px 10px}
