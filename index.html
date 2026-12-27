@@ -42,15 +42,18 @@
 </dialog>
 
 <dialog id="edit">
-  <div class="top"><button id="back">‹ Back</button><button id="remove" class="danger">Delete place</button></div>
+  <div class="top"><button id="back">‹ Back</button></div>
+  <button id="closeEdit" class="close" aria-label="Close">×</button>
   <h2 id="editName" tabindex="-1" autofocus></h2>
   <p><small id="editCountry"></small></p>
-  <ul id="visits"></ul>
-  <p><small>The year is optional.</small></p>
-  <div class="row"><input id="year" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Year"></div>
-  <p id="err" role="alert"></p>
-  <button id="addVisit" class="primary">Add date</button>
-  <div class="row"><button id="showOnMap">Show on map</button></div>
+  <p id="added" role="status"><span></span><button id="undoAdd">Undo</button></p>
+  <div class="visitCard">
+    <ul id="visits"></ul>
+    <button id="showYear">+ Add a visit</button>
+    <div id="yearRow"><input id="year" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Year"><button id="addVisit" class="primary">Add</button></div>
+    <p id="err" role="alert"></p>
+  </div>
+  <div class="row"><button id="remove" class="danger">Delete place</button><button id="showOnMap">Show on map</button></div>
 </dialog>
 
 <dialog id="list">

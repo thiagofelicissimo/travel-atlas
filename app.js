@@ -253,13 +253,19 @@ async function add(p) {
   if (year) { year = ''; render(); }
   let found = places.find(x => x.type === p.type && x.name === p.name && x.cc === p.cc &&
     (p.type === 'country' || (Math.abs(x.lat - p.lat) < .01 && Math.abs(x.lon - p.lon) < .01)));
-  if (!found) { places.push(found = { id: crypto.randomUUID(), visits: [], ...p }); await save(); render(); }
+  const isNew = !found;
+  if (isNew) { places.push(found = { id: crypto.randomUUID(), visits: [], ...p }); await save(); render(); }
   if (found.type === 'city') map.setView([found.lat, found.lon], 6);
-  open(found);
+  open(found, false, isNew ? 'Added to your map' : 'Already on your map');
 }
 
-function open(p, fromList = false) {
+// note: what to say about a place just picked in the search
+function open(p, fromList = false, note = '') {
   cameFromList = fromList;
+  $('back').parentElement.hidden = !fromList;
+  $('added').hidden = !note;
+  $('added').firstChild.textContent = `✓ ${note}`;
+  justAdded = note === 'Added to your map';
   // A list or search row may be older than the last sync
   current = p = match(places, p) || p;
   $('editName').textContent = p.name;
@@ -274,12 +280,17 @@ function open(p, fromList = false) {
 
 // The saved date being changed, or null when the field adds a new one
 let editing = null;
+// The open place was only just added, so Undo can take it away again
+let justAdded = false;
 // The date just removed, which Undo brings back
 let removed = null;
-function editDate(v = null) {
+// The year field stays folded away until it is asked for
+function editDate(v = null, show = Boolean(v)) {
   editing = v;
   $('year').value = v ? v.slice(0, 4) : '';
-  $('addVisit').textContent = v ? 'Change date' : 'Add date';
+  $('addVisit').textContent = v ? 'Change' : 'Add';
+  $('yearRow').hidden = !show;
+  $('showYear').hidden = show;
 }
 
 function drawVisits() {
@@ -289,13 +300,14 @@ function drawVisits() {
     b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); removed = v; await save(); render(); drawVisits(); };
     li.append(date, b); return li;
   });
-  if (!rows.length) rows.push(el('li', 'No dates yet'));
   if (removed && !current.visits.includes(removed)) {
     const li = el('li', `${fmt(removed)} removed`, { className: 'undo' }), b = el('button', 'Undo', { className: 'plain' });
     b.onclick = async () => { current.visits = [...current.visits, removed].sort(); removed = null; await save(); render(); drawVisits(); };
     li.append(b); rows.push(li);
   }
   $('visits').replaceChildren(...rows);
+  // Not once it has dates: undoing would lose them without asking
+  $('undoAdd').hidden = !justAdded || current.visits.length > 0;
 }
 
 function validDate(v) {
@@ -322,10 +334,16 @@ async function addTypedDate() {
   return true;
 }
 $('addVisit').onclick = addTypedDate;
-$('remove').onclick = async () => {
-  if (!await popUp(`Delete ${current.name}?`, { text: 'Its dates will be deleted too.', ok: 'Delete', cancel: 'Cancel', danger: true })) return;
+$('showYear').onclick = () => { editDate(null, true); $('year').focus(); };
+$('year').onkeydown = e => { if (e.key === 'Enter') addTypedDate(); };
+const removeCurrent = async () => {
   places = places.filter(p => p !== current); await save(); render(); $('edit').close();
   if (cameFromList) showList(true);
+};
+$('undoAdd').onclick = removeCurrent;
+$('remove').onclick = async () => {
+  if (!await popUp(`Delete ${current.name}?`, { text: 'Its dates will be deleted too.', ok: 'Delete', cancel: 'Cancel', danger: true })) return;
+  await removeCurrent();
 };
 // Back saves a typed date, then returns to the list or the map
 $('back').onclick = async () => { if (await addTypedDate()) { $('edit').close(); if (cameFromList) showList(true); } };
@@ -334,7 +352,9 @@ $('showOnMap').onclick = async () => {
   $('edit').close();
   map.setView([current.lat, current.lon], Math.max(map.getZoom(), 6));
 };
-// Android's back button and Esc do the same
+// Close saves it too
+$('closeEdit').onclick = async () => { if (await addTypedDate()) $('edit').close(); };
+// Android's back button and Esc act as Back
 $('edit').oncancel = e => { e.preventDefault(); $('back').click(); };
 
 // Search
