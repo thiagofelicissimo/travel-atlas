@@ -22,7 +22,8 @@ const loaded = new Promise(ok => { placesLoaded = ok; });
 let places = [], cities = [], countries = [], current = null, cameFromList = false;
 // One copy of the world only: no panning past its edges
 const WORLD = L.latLngBounds([-85.0511, -180], [85.0511, 180]);
-const map = L.map('map', { preferCanvas: true, zoomControl: false, zoomSnap: L.Browser.mobile ? .25 : .5, wheelPxPerZoomLevel: 100, maxBounds: WORLD, maxBoundsViscosity: 1 }).setView([30, 5], 2);
+// Shapes are drawn half a screen beyond each edge, so they are there while dragging
+const map = L.map('map', { renderer: L.canvas({ padding: .5 }), zoomControl: false, zoomSnap: L.Browser.mobile ? .25 : .5, wheelPxPerZoomLevel: 100, maxBounds: WORLD, maxBoundsViscosity: 1 }).setView([30, 5], 2);
 // Never zoom out further than the world filling the screen's width
 const limitZoom = () => map.setMinZoom(Math.log2(map.getSize().x / 256));
 map.on('resize', limitZoom);

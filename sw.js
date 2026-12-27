@@ -1,7 +1,7 @@
 // Saved copy first. Each version is downloaded whole and takes over once the app has been closed,
 // so files of two versions never mix. A change only reaches devices if CACHE is bumped.
 // Map tiles are not cached.
-const CACHE = 'travel-map-v24';
+const CACHE = 'travel-map-v25';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'sync.js', 'leaflet.js', 'leaflet.css', 'cities.json', 'countries.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));
 // Delete earlier versions. Other apps on this address keep their caches.
