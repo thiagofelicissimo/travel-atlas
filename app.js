@@ -114,6 +114,16 @@ function pickColours(features) {
   }
 }
 
+// The 195 countries that stats count against: UN members, Vatican City and Palestine
+const CONTINENTS = Object.entries({
+  Africa: 'DZ AO BJ BW BF BI CV CM CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW',
+  Asia: 'AF AM AZ BH BD BT BN KH CN CY GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP OM PK PS PH QA SA SG KR LK SY TJ TH TL TR TM AE UZ VN YE',
+  Europe: 'AL AD AT BY BE BA BG HR CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH UA GB VA',
+  'North America': 'AG BS BB BZ CA CR CU DM DO SV GD GT HT HN JM MX NI PA KN LC VC TT US',
+  'South America': 'AR BO BR CL CO EC GY PY PE SR UY VE',
+  Oceania: 'AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU'
+}).map(([name, codes]) => ({ name, codes: codes.split(' ') }));
+
 function el(tag, text, attrs = {}) {
   const e = Object.assign(document.createElement(tag), attrs);
   if (text) e.textContent = text;
@@ -162,6 +172,7 @@ function render() {
   const n = shown.filter(p => p.type !== 'country').length;
   $('stats').textContent = `${n} ${n === 1 ? 'city' : 'cities'} · ${visited.size} ${visited.size === 1 ? 'country' : 'countries'}`;
   if ($('list').open) drawList();
+  if ($('statsScreen').open) drawStats();
 }
 
 // Zoomed out, the map stays clean: small dots and no city names
@@ -398,6 +409,49 @@ function showList(back = false) {
 $('filter').oninput = $('order').onchange = () => { drawList(); $('places').scrollTop = 0; };
 $('openList').onclick = () => showList();
 $('closeList').onclick = () => $('list').close();
+
+// Stats, always over every place, whatever year the map shows
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+function meter(label, value, max) {
+  const li = el('li'), line = el('div');
+  line.append(el('span', label), el('small', `${value} of ${max}`));
+  li.append(line, el('progress', '', { max, value, ariaLabel: label }));
+  return li;
+}
+function drawStats() {
+  const visited = new Set(places.map(p => p.cc).filter(Boolean));
+  const world = CONTINENTS.flatMap(c => c.codes), counted = world.filter(cc => visited.has(cc)).length;
+  $('world').replaceChildren(meter(`Countries (${Math.round(counted * 100 / world.length)}%)`, counted, world.length));
+  $('continents').replaceChildren(...CONTINENTS.map(c => meter(c.name, c.codes.filter(cc => visited.has(cc)).length, c.codes.length)));
+  const others = [...visited].filter(cc => !world.includes(cc)).map(countryName).sort();
+  $('others').textContent = others.length ? `Also visited, not counted among the ${world.length}: ${others.join(', ')}.` : '';
+
+  const years = [...new Set(places.flatMap(p => p.visits.map(v => v.slice(0, 4))))].sort();
+  const seen = new Set();
+  // Oldest first, to know which countries were new each year
+  const rows = years.map(y => {
+    const there = places.filter(p => inYear(p, y));
+    const ccs = new Set(there.map(p => p.cc).filter(Boolean));
+    const fresh = [...ccs].filter(cc => !seen.has(cc)).length;
+    ccs.forEach(cc => seen.add(cc));
+    return { y, cities: there.filter(p => p.type !== 'country').length, countries: ccs.size, fresh };
+  });
+  const most = Math.max(1, ...rows.map(r => r.cities));
+  $('years').replaceChildren(...rows.reverse().map(r => {
+    const li = el('li'), b = el('button'), line = el('div'), bar = el('i');
+    bar.style.width = `${r.cities * 100 / most}%`;
+    line.append(el('span', r.y), el('small', [count(r.cities, 'city', 'cities'), count(r.countries, 'country', 'countries'), r.fresh && `${r.fresh} new`].filter(Boolean).join(' · ')));
+    b.append(line, bar);
+    b.onclick = () => { year = r.y; $('statsScreen').close(); render(); };
+    li.append(b); return li;
+  }));
+  $('yearHint').hidden = !rows.length;
+  if (!rows.length) $('years').append(el('li', 'No years added yet.'));
+  const undated = places.filter(p => !p.visits.length).length;
+  $('undated').textContent = undated ? `${count(undated, 'place has', 'places have')} no year, so the yearly figures leave ${undated === 1 ? 'it' : 'them'} out.` : '';
+}
+$('stats').onclick = () => { drawStats(); $('statsScreen').showModal(); $('statsBody').scrollTop = 0; };
+$('closeStats').onclick = () => $('statsScreen').close();
 
 // Settings: colours, backup and sync
 $('palettes').append(...PALETTES.map(p => {

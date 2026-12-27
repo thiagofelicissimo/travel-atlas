@@ -22,7 +22,7 @@
 <footer>
   <div class="status">
     <select id="when" aria-label="Year shown" hidden></select>
-    <span id="stats">Loading…</span>
+    <button id="stats" title="Show stats">Loading…</button>
   </div>
   <div class="menu">
     <button id="openList">Visited places</button>
@@ -53,6 +53,21 @@
   </div>
   <ul id="places"></ul>
   <button id="closeList" autofocus>Close</button>
+</dialog>
+
+<dialog id="statsScreen">
+  <h2>Stats</h2>
+  <div id="statsBody">
+    <ul id="world" class="meters"></ul>
+    <p><small id="others"></small></p>
+    <h3>Continents</h3>
+    <ul id="continents" class="meters"></ul>
+    <h3>Years</h3>
+    <p id="yearHint"><small>Tap a year to see it on the map.</small></p>
+    <ul id="years"></ul>
+    <p><small id="undated"></small></p>
+  </div>
+  <button id="closeStats" autofocus>Close</button>
 </dialog>
 
 <dialog id="settings">

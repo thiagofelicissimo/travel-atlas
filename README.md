@@ -12,6 +12,7 @@ When a new version is published, the app offers an Update button.
 ## Use
 - Search to add a city or country, then add the years you visited.
 - Pick a year above the count to see only where you went then.
+- Tap the count for stats: share of the world, continents and years.
 - Village or landmark missing? Press **Search online** under the results (what you typed is sent to OpenStreetMap), or press and hold the map.
 - Settings > Map colours to change the look of visited countries.
 - Settings > Export backup after each trip, and keep the file off your phone.

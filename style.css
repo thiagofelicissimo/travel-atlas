@@ -41,9 +41,16 @@ h2{margin:0 0 10px;font-size:1.2rem}
 footer .status{display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
 .status>*{pointer-events:auto}
 #when{padding:6px 10px;font-size:.8rem;border:0;border-radius:14px;box-shadow:0 2px 10px #0003}
-#stats{font-size:.8rem;padding:6px 10px;border-radius:14px;background:#fffd;box-shadow:0 2px 10px #0002}
+#stats{font-size:.8rem;padding:6px 10px;border:0;border-radius:14px;background:#fffd;color:inherit;box-shadow:0 2px 10px #0002;cursor:pointer}
+#stats::after{content:' ›';color:#0f5c63;font-weight:700}
 /* Title, filter and Close stay put; only the list scrolls */
-#list[open]{display:flex;flex-direction:column}
+#list[open],#statsScreen[open]{display:flex;flex-direction:column}
+#statsBody{flex:1;min-height:80px;overflow:auto;margin-bottom:12px;padding-right:14px}
+.meters li{margin-bottom:8px}
+.meters div,#years div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
+#years button{padding:8px 0;cursor:pointer}
+#years i{display:block;height:8px;margin-top:4px;background:#0f5c63;border-radius:4px}
 #list p{margin:0}
 #places{flex:1;min-height:80px;overflow:auto;margin-bottom:12px;padding-right:14px}  /* room for the scrollbar */
 #places h3{margin:8px 0}
