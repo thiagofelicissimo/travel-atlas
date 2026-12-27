@@ -46,12 +46,9 @@ Open the app in Chrome on Android, then menu > **Add to Home screen** > **Instal
 The app itself is served by GitHub Pages, which sees ordinary web requests.
 
 ## Sync between devices (optional)
-**Before you enter a token, use your own copy of the app** ([how](#run-your-own-copy)).
+Sync works best with [your own copy of the app](#run-your-own-copy). Your token is saved only in your browser, never in a repository, but the app's code needs to read it in order to sync. Whoever publishes that code could change what it does with the token, so enter it only in a copy published by you or by someone you trust.
 
-- The token is **not** stored in any repository. It is saved only in your browser.
-- But the app has to read it to sync, so whoever publishes the copy you are using controls the code that reads it. A changed version could send your token elsewhere.
-- With someone else's copy, you trust them and the security of their GitHub account. With your own copy, you only trust yourself.
-- Browsers share saved data between all sites under one `username.github.io` address, so only publish sites there that you trust.
+Also note that all sites under the same `username.github.io` address share browser storage. Avoid publishing anything there that you don't trust.
 
 <details>
 <summary>Setup steps (also in the app: Settings, then <b>?</b>)</summary>
