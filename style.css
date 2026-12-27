@@ -30,8 +30,8 @@ li:last-child>button{border-bottom:0}
 small{color:#5a6e70}
 #results .note{padding:10px}
 #results .online{color:#0f5c63;font-weight:600}
-/* Windows are sheets of the same glass, more solid so text stays easy to read, floating above the thumb */
-dialog{width:calc(100% - 16px);max-width:440px;max-height:85dvh;margin:auto auto 8px;border:0;border-radius:32px;padding:18px 16px 16px;background:#f6fafbd1;color:#10181a;
+/* Windows are sheets of the same glass, more solid so text stays easy to read, in the middle of the screen */
+dialog{width:calc(100% - 16px);max-width:440px;max-height:85dvh;margin:auto;border:0;border-radius:32px;padding:18px 16px 16px;background:#f6fafbd1;color:#10181a;
   -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 12px 40px #10323c40,inset 0 0 0 1px #fff}
 dialog::backdrop{background:#10323c26}
 h2{margin:2px 4px 10px;font-size:1.35rem;line-height:36px}
