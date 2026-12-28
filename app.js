@@ -302,8 +302,6 @@ function open(p, fromList = false, note = '') {
   if (!$('edit').open) $('edit').showModal();
 }
 
-// The saved date being changed, or null when the field adds a new one
-let editing = null;
 // The open place was only just added, so Undo can take it away again
 let justAdded = false;
 // The date just removed, which Undo brings back
@@ -317,20 +315,18 @@ const wheelIndex = () => {
   const w = $('yearWheel'), row = w.firstChild?.offsetHeight || 1;
   return Math.max(0, Math.min(wheelYears.length - 1, Math.round(w.scrollTop / row)));
 };
-function editDate(v = null, show = Boolean(v)) {
-  editing = v;
+function editDate(show = false) {
   const typed = typing();
-  $('year').value = v && typed ? v.slice(0, 4) : '';
-  $('addVisit').textContent = v ? 'Change' : 'Add';
+  $('year').value = '';
   $('yearRow').hidden = !(show && typed);
   $('yearPick').hidden = !(show && !typed);
   $('showYear').hidden = show;
   $('err').textContent = '';
   if (!show || typed) return;
-  const own = v?.slice(0, 4), taken = current.visits.map(x => x.slice(0, 4)), now = new Date().getFullYear();
-  wheelYears = Array.from({ length: now - 1899 }, (_, i) => String(now - i)).filter(y => y === own || !taken.includes(y));
+  const taken = current.visits.map(x => x.slice(0, 4)), now = new Date().getFullYear();
+  wheelYears = Array.from({ length: now - 1899 }, (_, i) => String(now - i)).filter(y => !taken.includes(y));
   $('yearWheel').replaceChildren(...wheelYears.map((y, i) => el('li', y, { id: `y${y}`, role: 'option', onclick: () => turnWheel(i) })));
-  $('yearWheel').scrollTop = Math.max(0, wheelYears.indexOf(own)) * $('yearWheel').firstChild.offsetHeight;
+  $('yearWheel').scrollTop = 0;
   markWheel();
 }
 
@@ -368,7 +364,7 @@ function markWheel() {
   const at = wheelIndex(), y = wheelYears[at];
   [...$('yearWheel').children].forEach((li, i) => { li.dataset.far = Math.min(3, Math.abs(i - at)); li.setAttribute('aria-selected', i === at); });
   $('yearWheel').setAttribute('aria-activedescendant', `y${y}`);
-  $('okYear').textContent = !editing ? `Add ${y}` : editing.startsWith(y) ? `Keep ${y}` : `Change to ${y}`;
+  $('okYear').textContent = `Add ${y}`;
 }
 
 function turnWheel(i) {
@@ -377,14 +373,9 @@ function turnWheel(i) {
 
 function drawVisits() {
   const rows = current.visits.map(v => {
-    const li = el('li'), pen = el('button', '', { className: 'pen', ariaLabel: `Change ${fmt(v)}` }), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
-    // Drawn, not typed, so it sits in the middle of its circle whatever the device's font
-    pen.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>';
-    pen.onclick = () => { folding(() => editDate(v)); if (typing()) $('year').focus(); };
-    b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); removed = v; drawVisits(); save(); render(); };
-    const both = el('span', '', { className: 'acts' });
-    both.append(pen, b);
-    li.append(el('span', fmt(v)), both); return li;
+    const li = el('li'), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
+    b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); removed = v; drawVisits(); save(); render(); };
+    li.append(el('span', fmt(v)), b); return li;
   });
   if (removed && !current.visits.includes(removed)) {
     const li = el('li', `${fmt(removed)} removed`, { className: 'undo' }), b = el('button', 'Undo', { className: 'plain' });
@@ -404,17 +395,17 @@ function validDate(v) {
   return !m[3] || (+m[3] >= 1 && +m[3] <= new Date(+m[1], +m[2], 0).getDate());
 }
 
-// Adds the year, or puts it in place of the one being changed. The same year leaves its date as it was
+// Adds the year, unless it is already there
 function pickVisit(y) {
   const changed = !current.visits.some(v => v.slice(0, 4) === y);
-  if (changed) current.visits = [...current.visits.filter(v => v !== editing), y].sort();
+  if (changed) current.visits = [...current.visits, y].sort();
   // The window answers at once, before saving and redrawing the map
   folding(() => { editDate(); drawVisits(); });
   // A long list scrolls: show the year just picked
   [...$('visits').children].find(li => li.firstChild.textContent.includes(y))?.scrollIntoView({ block: 'nearest' });
   if (changed) { save(); render(); }
 }
-$('showYear').onclick = () => { folding(() => editDate(null, true)); $(typing() ? 'year' : 'yearWheel').focus({ preventScroll: true }); };
+$('showYear').onclick = () => { folding(() => editDate(true)); $(typing() ? 'year' : 'yearWheel').focus({ preventScroll: true }); };
 $('cancelYear').onclick = () => folding(() => editDate());
 $('okYear').onclick = () => pickVisit(wheelYears[wheelIndex()]);
 $('yearWheel').onscroll = markWheel;
@@ -430,9 +421,8 @@ async function addTypedDate() {
   const y = $('year').value;
   if (!y && !$('year').validity.badInput) { editDate(); return true; }
   if (!validDate(y) || y.length !== 4) { $('err').textContent = 'Enter a year from 1900 to 2100.'; $('year').focus(); $('err').scrollIntoView({ block: 'nearest' }); return false; }
-  // Same year as before: keep the date as it is, with any month and day it has
-  const changed = !editing || editing.slice(0, 4) !== y;
-  if (changed) current.visits = [...new Set([...current.visits.filter(v => v !== editing), y])].sort();
+  const changed = !current.visits.includes(y);
+  if (changed) current.visits = [...current.visits, y].sort();
   // The window answers at once, before saving and redrawing the map
   $('err').textContent = ''; editDate();
   drawVisits();
