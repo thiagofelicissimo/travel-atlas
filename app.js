@@ -344,6 +344,8 @@ async function addTypedDate() {
   // The window answers at once, before saving and redrawing the map
   $('err').textContent = ''; editDate();
   drawVisits();
+  // A long list scrolls: show the year just entered
+  [...$('visits').children].find(li => li.firstChild.textContent.startsWith(y))?.scrollIntoView({ block: 'nearest' });
   if (changed) { save(); render(); }
   return true;
 }

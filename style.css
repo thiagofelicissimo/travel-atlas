@@ -63,6 +63,12 @@ button.destroy{background:#a32020;border-color:#a32020;color:#fff}
 /* Title and Close stay put; only what is between them scrolls */
 #list[open],#statsScreen[open],#settings[open],#syncHelp[open]{display:flex;flex-direction:column}
 .scroll,#places{flex:1;min-height:80px;overflow:auto;border-radius:20px}
+#visits{margin:0;padding:0}
+/* Scrollbars are slim and have a lane of their own, so they cover nothing. In a place's window only
+   the years scroll, and the name and buttons stay put */
+.scroll,#places,#visits{scrollbar-width:thin;scrollbar-color:#10323c40 transparent}
+#visits{max-height:min(36dvh,300px);overflow-y:auto}
+@media not (pointer:coarse){.scroll,#places{margin-right:-10px;padding-right:10px}#visits{margin-right:-8px;padding-right:8px}}
 #totals{display:flex;gap:8px}
 #totals div{flex:1;min-width:0;text-align:center;background:#ffffffa6;border-radius:20px;padding:10px 4px}
 #totals b{display:block;font-size:1.8rem;color:#0f5c63}
@@ -103,12 +109,13 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #places li button:active{background:#10323c0f}
 #places small{display:block}
 .head{display:flex;align-items:flex-start;gap:10px;padding-right:50px}
-.head h2{flex:1;min-width:0;overflow-wrap:anywhere}
+.head>div{flex:1;min-width:0;overflow-wrap:anywhere;margin-bottom:14px}
+.head h2{margin-bottom:0}
+#editCountry{margin:0 4px;color:#4a5c5f}
 #remove{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%}
 #remove svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media not (pointer:coarse){#remove{margin-top:-2px}}
 .visitCard{padding:6px 14px}
-#visits{margin:0;padding:0}
 #showYear{display:block;width:100%;text-align:left;background:none;border:0;box-shadow:none;padding:10px 0;color:#0f5c63;font-weight:600}
 #yearRow{display:flex;gap:6px;background:#10323c12;border-radius:999px;padding:4px;margin:4px 0}
 #added{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 12px;padding:4px 5px 4px 16px;border-radius:999px;background:#0f5c631f;color:#0f5c63;font-weight:600}
