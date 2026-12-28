@@ -197,13 +197,25 @@ body:has(#yearChips:not([hidden])) .leaflet-bottom .leaflet-control-zoom{margin-
    in place of the bottom buttons. Questions stay in the middle */
 @media(pointer:coarse){
   /* The blur is on a layer of its own: on the window itself it would hold the × inside */
-  dialog:not(.pop){margin:auto auto calc(96px + env(safe-area-inset-bottom));max-height:calc(100dvh - 120px - env(safe-area-inset-bottom));-webkit-backdrop-filter:none;backdrop-filter:none}
+  /* --top keeps clear of the clock and notch, also where the phone reports no safe area */
+  :root{--top:calc(max(env(safe-area-inset-top), 40px) + 12px)}
+  dialog:not(.pop){margin:auto auto calc(106px + env(safe-area-inset-bottom));max-height:calc(100dvh - var(--top) - 106px - env(safe-area-inset-bottom));-webkit-backdrop-filter:none;backdrop-filter:none}
   dialog:not(.pop)::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
-  dialog:not(.pop) .close{position:fixed;top:auto;right:auto;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;width:58px;height:58px;margin-left:-29px;font-size:2rem;background:#fff;box-shadow:0 6px 20px #10323c40}
+  dialog:not(.pop) .close{position:fixed;top:auto;right:auto;bottom:calc(36px + env(safe-area-inset-bottom));left:50%;width:58px;height:58px;margin-left:-29px;border-radius:999px;font-size:2rem;background:#fff;box-shadow:0 6px 20px #10323c40}
   body:has(dialog:not(.pop)[open]) :is(footer,#yearChips){visibility:hidden}
   dialog .scroll,#places{overscroll-behavior:contain}
   #list.one h2{padding-right:0}
   .head{margin:0 0 28px}
   /* The search stays high, so its field doesn't move while results come and go above the keyboard */
-  #addBox[open]{max-height:calc(92.5dvh - 96px)}
+  #addBox[open]{margin-top:var(--top);max-height:calc(100dvh - var(--top) - 106px - env(safe-area-inset-bottom))}
+  /* Visited places: the count beside the title, and the filter and order under the thumb */
+  .listHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:10px}
+  .listHead p{margin:0 4px 0 auto}
+  #list.one #listCount{margin:0}
+  #list .row{order:1;flex-direction:column-reverse;flex-wrap:nowrap;margin:10px 0 0}
+  #list #filter,#list #order{flex:none}
 }
+/* The × is as wide as the + it stands in for, which is narrower on small phones */
+@media(pointer:coarse) and (max-width:410px){dialog:not(.pop) .close{width:56px;margin-left:-28px}}
+@media(pointer:coarse) and (max-width:379px){dialog:not(.pop) .close{width:53px;margin-left:-26.5px}}
+@media(pointer:coarse) and (max-width:350px){dialog:not(.pop) .close{width:48px;margin-left:-24px}}

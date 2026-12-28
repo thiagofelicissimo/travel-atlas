@@ -62,8 +62,10 @@
 </dialog>
 
 <dialog id="list">
-  <h2 id="listName" tabindex="-1" autofocus>Visited places</h2>
-  <p><small id="listCount"></small></p>
+  <div class="listHead">
+    <h2 id="listName" tabindex="-1" autofocus>Visited places</h2>
+    <p><small id="listCount"></small></p>
+  </div>
   <div class="row">
     <input id="filter" type="search" placeholder="Filter" autocomplete="off" aria-label="Filter visited places">
     <div id="order" role="group" aria-label="Order"><button id="byName" aria-pressed="true">By name</button><button id="byRecent" aria-pressed="false">Most recent</button></div>
@@ -123,6 +125,7 @@
       <li>Keep exporting a backup now and then.</li>
     </ul>
   </div>
+  <div class="row"><button id="backSyncHelp">‹ Back</button></div>
   <button id="closeSyncHelp" class="close" aria-label="Close">×</button>
 </dialog>
 

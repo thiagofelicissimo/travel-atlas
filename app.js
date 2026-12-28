@@ -671,7 +671,9 @@ $('palettes').append(...PALETTES.map(p => {
 }));
 // The help opens in its own window, on top of Settings
 $('syncHelpButton').onclick = () => $('syncHelp').showModal();
-$('closeSyncHelp').onclick = () => $('syncHelp').close();
+// Back returns to Settings; × closes the whole menu, like everywhere else
+$('backSyncHelp').onclick = () => $('syncHelp').close();
+$('closeSyncHelp').onclick = () => { $('syncHelp').close(); $('settings').close(); };
 $('openSettings').onclick = () => $('settings').showModal();
 $('closeSettings').onclick = () => $('settings').close();
 
