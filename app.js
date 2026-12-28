@@ -300,28 +300,40 @@ let editing = null;
 let justAdded = false;
 // The date just removed, which Undo brings back
 let removed = null;
-// The years stay folded away until they are asked for. They come newest first, a dozen at a time
-let yearPage = 0;
-const PAGE = 12, lastPage = () => Math.floor((new Date().getFullYear() - 1900) / PAGE);
+// The year wheel stays folded away until it is asked for. Newest first, without the years already there,
+// so it only ever adds: removing is what the × beside a year is for
+let wheelYears = [];
+const wheelIndex = () => {
+  const w = $('yearWheel'), row = w.firstChild?.offsetHeight || 1;
+  return Math.max(0, Math.min(wheelYears.length - 1, Math.round(w.scrollTop / row)));
+};
 function editDate(v = null, show = Boolean(v)) {
   editing = v;
-  // Open at the dozen that has the year being changed
-  yearPage = v ? Math.min(lastPage(), Math.max(0, Math.floor((new Date().getFullYear() - v.slice(0, 4)) / PAGE))) : 0;
+  const opening = show && $('yearPick').hidden;
   $('yearPick').hidden = !show;
   $('showYear').hidden = show;
-  if (show) { drawYearGrid(); $('yearPick').scrollIntoView({ block: 'nearest' }); }
+  if (!show) return;
+  const own = v?.slice(0, 4), taken = current.visits.map(x => x.slice(0, 4)), now = new Date().getFullYear();
+  wheelYears = Array.from({ length: now - 1899 }, (_, i) => String(now - i)).filter(y => y === own || !taken.includes(y));
+  $('yearWheel').replaceChildren(...wheelYears.map((y, i) => el('li', y, { id: `y${y}`, role: 'option', onclick: () => turnWheel(i) })));
+  $('yearWheel').scrollTop = Math.max(0, wheelYears.indexOf(own)) * $('yearWheel').firstChild.offsetHeight;
+  markWheel();
+  // It unfolds, unless motion is unwanted
+  const pick = $('yearPick'), reveal = () => pick.scrollIntoView({ block: 'nearest' });
+  if (!opening || matchMedia('(prefers-reduced-motion: reduce)').matches) return reveal();
+  pick.animate([{ height: 0, opacity: 0 }, { height: `${pick.offsetHeight}px`, opacity: 1 }], { duration: 240, easing: 'ease-out' }).onfinish = reveal;
 }
 
-function drawYearGrid() {
-  const top = new Date().getFullYear() - yearPage * PAGE, visited = current.visits.map(v => v.slice(0, 4));
-  $('yearGrid').replaceChildren(...Array.from({ length: PAGE }, (_, i) => String(top - i)).filter(y => y >= 1900).map(y => {
-    const b = el('button', y, { onclick: () => pickVisit(y) });
-    b.setAttribute('aria-pressed', visited.includes(y));
-    return b;
-  }));
-  // Kept in place when there is nowhere to go, so Cancel doesn't move
-  $('newerYears').style.visibility = yearPage ? '' : 'hidden';
-  $('olderYears').style.visibility = yearPage < lastPage() ? '' : 'hidden';
+// The year in the middle is the chosen one. Its neighbours fade, and the button says what it will do
+function markWheel() {
+  const at = wheelIndex(), y = wheelYears[at];
+  [...$('yearWheel').children].forEach((li, i) => { li.dataset.far = Math.min(3, Math.abs(i - at)); li.setAttribute('aria-selected', i === at); });
+  $('yearWheel').setAttribute('aria-activedescendant', `y${y}`);
+  $('okYear').textContent = !editing ? `Add ${y}` : editing.startsWith(y) ? `Keep ${y}` : `Change to ${y}`;
+}
+
+function turnWheel(i) {
+  $('yearWheel').scrollTo({ top: i * $('yearWheel').firstChild.offsetHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 function drawVisits() {
@@ -349,7 +361,7 @@ function validDate(v) {
   return !m[3] || (+m[3] >= 1 && +m[3] <= new Date(+m[1], +m[2], 0).getDate());
 }
 
-// A tap adds the year, or puts it in place of the one being changed. A year already there just closes the years
+// Adds the year, or puts it in place of the one being changed. The same year leaves its date as it was
 function pickVisit(y) {
   const changed = !current.visits.some(v => v.slice(0, 4) === y);
   if (changed) current.visits = [...current.visits.filter(v => v !== editing), y].sort();
@@ -360,10 +372,17 @@ function pickVisit(y) {
   [...$('visits').children].find(li => li.firstChild.textContent.includes(y))?.scrollIntoView({ block: 'nearest' });
   if (changed) { save(); render(); }
 }
-$('showYear').onclick = () => editDate(null, true);
+$('showYear').onclick = () => { editDate(null, true); $('yearWheel').focus({ preventScroll: true }); };
 $('cancelYear').onclick = () => editDate();
-$('newerYears').onclick = () => { yearPage--; drawYearGrid(); };
-$('olderYears').onclick = () => { yearPage++; drawYearGrid(); };
+$('okYear').onclick = () => pickVisit(wheelYears[wheelIndex()]);
+$('yearWheel').onscroll = markWheel;
+$('yearWheel').onkeydown = e => {
+  const step = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 }[e.key];
+  if (step) turnWheel(Math.max(0, Math.min(wheelYears.length - 1, wheelIndex() + step)));
+  else if (e.key === 'Enter') pickVisit(wheelYears[wheelIndex()]);
+  else return;
+  e.preventDefault();
+};
 // The window closes first, so a slow or failing save or redraw can't leave it standing
 const removeCurrent = () => {
   places = places.filter(p => p !== current);

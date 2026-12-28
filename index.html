@@ -68,8 +68,8 @@
     <ul id="visits"></ul>
     <button id="showYear">+ Add a visit</button>
     <div id="yearPick" role="group" aria-label="Choose a year" hidden>
-      <div id="yearGrid"></div>
-      <div id="yearPages"><button id="newerYears">‹ Newer</button><button id="cancelYear">Cancel</button><button id="olderYears">Earlier ›</button></div>
+      <div class="wheelBox"><ul id="yearWheel" role="listbox" aria-label="Year" tabindex="0"></ul></div>
+      <div class="row"><button id="cancelYear">Cancel</button><button id="okYear" class="primary"></button></div>
     </div>
   </div>
   <div class="row"><button id="back">‹ Back</button><button id="showOnMap">Show on map</button></div>
