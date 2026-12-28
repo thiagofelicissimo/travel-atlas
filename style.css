@@ -52,7 +52,10 @@ dialog::backdrop{background:#10323c26}
 h2{margin:2px 4px 10px;font-size:1.35rem;line-height:36px}
 /* Headings take the focus when a window opens, so no button looks pre-selected */
 h2:focus{outline:0}
-.close{position:fixed;bottom:calc(36px + env(safe-area-inset-bottom));left:50%;width:58px;height:58px;margin-left:-29px;padding:0;border-radius:999px;font-size:2rem;line-height:1;background:#fff;box-shadow:0 6px 20px #10323c40}
+.close{position:fixed;bottom:calc(36px + env(safe-area-inset-bottom));left:50%;width:58px;height:58px;margin-left:-29px;padding:0;border-radius:999px;font-size:0;background:#fff;box-shadow:0 6px 20px #10323c40}
+/* The cross is drawn, not typed: where a × character sits depends on the device's font */
+.close::before,.close::after{content:'';position:absolute;top:calc(50% - 1.25px);left:calc(50% - 11px);width:22px;height:2.5px;border-radius:2px;background:currentColor;rotate:45deg}
+.close::after{rotate:-45deg}
 /* Rows of a list sit together on one soft card */
 #results,.visitCard,#continents,#years,#palettes,#places ul{background:#ffffffa6;border-radius:20px;padding:2px 14px}
 .row{display:flex;gap:8px;margin:8px 0}
