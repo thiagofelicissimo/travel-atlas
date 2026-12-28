@@ -57,7 +57,7 @@ h2:focus{outline:0}
 .close::before,.close::after{content:'';position:absolute;top:calc(50% - 1.25px);left:calc(50% - 11px);width:22px;height:2.5px;border-radius:2px;background:currentColor;rotate:45deg}
 .close::after{rotate:-45deg}
 /* Rows of a list sit together on one soft card */
-#results,.visitCard,#continents,#years,#palettes,#places ul{background:#ffffffa6;border-radius:20px;padding:2px 14px}
+#results,.visitCard,#continents,#years,#palettes,#places>li:not(.empty){background:#ffffffa6;border-radius:20px;padding:2px 14px}
 .row{display:flex;gap:8px;margin:8px 0}
 .row>*{flex:1}
 /* Small pop-ups: questions and messages */
@@ -102,7 +102,12 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #years .track{flex:1}
 #years i{display:block;height:8px;background:#0f5c63;border-radius:4px}
 #list p{margin:0}
-#places h3{margin:12px 4px 6px}
+#places>li+li{margin-top:10px}
+#places>li:not(.empty){padding:4px 16px}
+#places h3{display:flex;align-items:center;gap:10px;margin:0;padding:10px 0 8px;border-bottom:1px solid #10323c1f;font-size:1.1rem;color:inherit}
+#places h3 img.flag{flex:none;width:28px;height:21px;margin:0;border-radius:4px}
+#places h3 span{flex:1;min-width:0;overflow-wrap:anywhere}
+#places h3 small{flex:none;font-size:.82rem;font-weight:400}
 /* One country's places: its name is the title, and there is little to filter */
 #list.one .row,#list.one h3{display:none}
 .been{float:right;margin-left:8px;color:#0f5c63;font-weight:700}
@@ -110,10 +115,11 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #order{display:flex;gap:2px;padding:4px;border-radius:999px;background:#10323c12}
 #order button{flex:1;border:0;background:none;box-shadow:none;padding:7px}
 #order button[aria-pressed=true]{background:#0f5c63;color:#fff}
-#places li button{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#places li button::after{content:'›';font-size:1.5rem;line-height:1;color:#0f5c63}
+#places li button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:13px 0}
+/* The years stand a little apart from the name above them */
+#places li button>span{display:flex;flex-direction:column;gap:6px;min-width:0;line-height:1.2;overflow-wrap:anywhere}
+#places li button::after{content:'›';font-size:1.3rem;font-weight:700;line-height:1;color:#0f5c63}
 #places li button:active{background:#10323c0f}
-#places small{display:block}
 .head{position:relative;margin:0 0 28px;padding-right:50px;overflow-wrap:anywhere}
 /* The line box is trimmed to the letters, so the space above and below the name is the same */
 #edit{padding-top:28px}

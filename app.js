@@ -582,12 +582,14 @@ function drawList() {
     inner.append(...g.items.map(p => {
       const li = el('li'), b = el('button'), text = el('span', p.name);
       b.append(text);
-      text.append(el('small', [p.type === 'country' && 'country', p.visits.map(fmt).join(', ')].filter(Boolean).join(' · ')));
+      const about = [p.type === 'country' && 'country', ...p.visits.map(fmt)].filter(Boolean).join(' · ');
+      if (about) text.append(el('small', about));
       b.onclick = () => { listScroll = $('places').scrollTop; $('list').close(); open(p, true); };
       li.append(b); return li;
     }));
-    const title = el('h3', g.name);
-    title.prepend(flag(g.cc));
+    // A card per country, headed by how many cities it has, whatever the filter leaves in sight
+    const title = el('h3'), towns = listed.filter(p => p.cc === g.cc && p.type !== 'country').length;
+    title.append(flag(g.cc), el('span', g.name), el('small', towns ? count(towns, 'city', 'cities') : ''));
     group.append(title, inner); return group;
   });
   if (!rows.length) rows.push(el('li', places.length ? 'Nothing matches.' : 'Nothing yet. Tap + to add a city or country.', { className: 'empty' }));
