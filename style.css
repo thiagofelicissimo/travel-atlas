@@ -78,7 +78,9 @@ button.destroy{background:#a32020;border-color:#a32020;color:#fff}
 .scroll,#places,#visits{scrollbar-width:thin;scrollbar-color:#10323c40 transparent}
 /* A scrolling list cuts off what sticks out of it, so it is given room around for the Undo button's shadow */
 #visits{max-height:min(36dvh,300px);overflow-y:auto;margin:-4px -10px -6px;padding:4px 10px 6px}
-@media not (pointer:coarse){.scroll,#places{margin-right:-10px;padding-right:10px}}
+/* A phone draws its scroll bar over the content, so the list of places has a lane for it there too */
+#places{margin-right:-10px;padding-right:10px}
+@media not (pointer:coarse){.scroll{margin-right:-10px;padding-right:10px}}
 #totals{display:flex;gap:8px}
 #totals div{flex:1;min-width:0;text-align:center;background:#ffffffa6;border-radius:20px;padding:10px 4px}
 #totals b{display:block;font-size:1.8rem;color:#0f5c63}
@@ -115,11 +117,14 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #order{display:flex;gap:2px;padding:4px;border-radius:999px;background:#10323c12}
 #order button{flex:1;border:0;background:none;box-shadow:none;padding:7px}
 #order button[aria-pressed=true]{background:#0f5c63;color:#fff}
-#places li button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:13px 0}
+#places li button{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:13px 0;user-select:none;-webkit-touch-callout:none}
 /* The years stand a little apart from the name above them */
 #places li button>span{display:flex;flex-direction:column;gap:6px;min-width:0;line-height:1.2;overflow-wrap:anywhere}
 #places li button::after{content:'›';font-size:1.3rem;font-weight:700;line-height:1;color:#0f5c63}
-#places li button:active{background:#10323c0f}
+/* A held row lights up as a rounded shape with room around its words, not as a box cut to them */
+#places li button::before{content:'';position:absolute;inset:3px -9px;border-radius:12px;pointer-events:none}
+#places li button:active{filter:none}
+#places li button:active::before{background:#10323c0f}
 .head{position:relative;margin:0 0 28px;padding-right:50px;overflow-wrap:anywhere}
 /* The line box is trimmed to the letters, so the space above and below the name is the same */
 #edit{padding-top:28px}
