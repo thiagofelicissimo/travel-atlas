@@ -132,9 +132,6 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
 #err{color:#a32020;margin:4px 0}
 #err:empty{display:none}
 #yearPick.leaving{position:absolute;left:14px;right:14px}
-/* A hairline parts the saved years from the wheel, when there are any */
-#visits:not(:empty)~#yearPick{border-top:1px solid #10323c1f;margin-top:8px;padding-top:2px}
-#visits:not(:empty)~#yearPick.leaving{margin-top:0}
 /* Blur and a wide shadow are redrawn on every frame of a resize, too much for a phone to keep its full
    frame rate. For that third of a second the window is nearly solid instead */
 #edit.moving{background:#f6fafbf5;box-shadow:inset 0 0 0 1px #fff}
@@ -147,9 +144,10 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
 #yearWheel li{height:var(--row);line-height:var(--row);scroll-snap-align:center;font-size:1.5rem;scale:.67;opacity:.22;transition:opacity .12s,scale .12s}
 #yearWheel li[data-far="0"]{opacity:1;scale:1}
 #yearWheel li[data-far="1"]{opacity:.55;scale:.8}
+#yearWheel li.taken{position:relative;color:#7b8a8c}
+#yearWheel li.taken::after{content:'✓';position:absolute;left:calc(50% + 2.4em);color:#0f5c63;font-weight:700}
+#okYear:disabled{background:#10323c1a;color:#5a6e70;border-color:transparent;box-shadow:none;cursor:default}
 @media(max-height:640px){.wheelBox{--rows:3}}
-/* On a short screen the list of years gives the wheel room */
-#edit:has(#yearPick:not([hidden],.leaving)) #visits{max-height:max(44px,min(100dvh - 590px,300px))}
 #visits li{display:flex;justify-content:space-between;align-items:center;min-height:44px}
 #visits .danger{flex:none;width:34px;height:34px;padding:0;text-align:center;font-size:1.3rem;line-height:1;border:0;border-radius:50%;background:#10323c0f;box-shadow:none}
 #visits .undo{color:#5a6e70}
