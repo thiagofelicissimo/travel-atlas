@@ -67,8 +67,10 @@
   <div class="visitCard">
     <ul id="visits"></ul>
     <button id="showYear">+ Add a visit</button>
-    <div id="yearRow"><input id="year" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Year"><button id="addVisit" class="primary">Add</button></div>
-    <p id="err" role="alert"></p>
+    <div id="yearPick" role="group" aria-label="Choose a year" hidden>
+      <div id="yearGrid"></div>
+      <div id="yearPages"><button id="newerYears">‹ Newer</button><button id="cancelYear">Cancel</button><button id="olderYears">Earlier ›</button></div>
+    </div>
   </div>
   <div class="row"><button id="back">‹ Back</button><button id="showOnMap">Show on map</button></div>
 </dialog>

@@ -288,7 +288,6 @@ function open(p, fromList = false, note = '') {
   if (sign) $('editName').append(' ', el('span', sign, { role: 'img', ariaLabel: countryName(p.cc), title: countryName(p.cc) }));
   $('showOnMap').hidden = p.type === 'country';
   $('back').parentElement.hidden = !fromList && p.type === 'country';
-  $('err').textContent = '';
   removed = null;
   editDate();
   drawVisits();
@@ -301,19 +300,34 @@ let editing = null;
 let justAdded = false;
 // The date just removed, which Undo brings back
 let removed = null;
-// The year field stays folded away until it is asked for
+// The years stay folded away until they are asked for. They come newest first, a dozen at a time
+let yearPage = 0;
+const PAGE = 12, lastPage = () => Math.floor((new Date().getFullYear() - 1900) / PAGE);
 function editDate(v = null, show = Boolean(v)) {
   editing = v;
-  $('year').value = v ? v.slice(0, 4) : '';
-  $('addVisit').textContent = v ? 'Change' : 'Add';
-  $('yearRow').hidden = !show;
+  // Open at the dozen that has the year being changed
+  yearPage = v ? Math.min(lastPage(), Math.max(0, Math.floor((new Date().getFullYear() - v.slice(0, 4)) / PAGE))) : 0;
+  $('yearPick').hidden = !show;
   $('showYear').hidden = show;
+  if (show) { drawYearGrid(); $('yearPick').scrollIntoView({ block: 'nearest' }); }
+}
+
+function drawYearGrid() {
+  const top = new Date().getFullYear() - yearPage * PAGE, visited = current.visits.map(v => v.slice(0, 4));
+  $('yearGrid').replaceChildren(...Array.from({ length: PAGE }, (_, i) => String(top - i)).filter(y => y >= 1900).map(y => {
+    const b = el('button', y, { onclick: () => pickVisit(y) });
+    b.setAttribute('aria-pressed', visited.includes(y));
+    return b;
+  }));
+  // Kept in place when there is nowhere to go, so Cancel doesn't move
+  $('newerYears').style.visibility = yearPage ? '' : 'hidden';
+  $('olderYears').style.visibility = yearPage < lastPage() ? '' : 'hidden';
 }
 
 function drawVisits() {
   const rows = current.visits.map(v => {
     const li = el('li'), date = el('button', fmt(v), { className: 'date' }), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
-    date.onclick = () => { editDate(v); $('year').focus(); };
+    date.onclick = () => editDate(v);
     b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); removed = v; drawVisits(); save(); render(); };
     li.append(date, b); return li;
   });
@@ -335,27 +349,21 @@ function validDate(v) {
   return !m[3] || (+m[3] >= 1 && +m[3] <= new Date(+m[1], +m[2], 0).getDate());
 }
 
-// Saves whatever is typed. An empty field means "no date", which is fine.
-async function addTypedDate() {
-  const y = $('year').value;
-  if (!y && !$('year').validity.badInput) { editDate(); return true; }
-  if (!validDate(y) || y.length !== 4) { $('err').textContent = 'Enter a year from 1900 to 2100.'; $('year').focus(); $('err').scrollIntoView({ block: 'nearest' }); return false; }
-  // Same year as before: keep the date as it is, with any month and day it has
-  const changed = !editing || editing.slice(0, 4) !== y;
-  if (changed) current.visits = [...new Set([...current.visits.filter(v => v !== editing), y])].sort();
+// A tap adds the year, or puts it in place of the one being changed. A year already there just closes the years
+function pickVisit(y) {
+  const changed = !current.visits.some(v => v.slice(0, 4) === y);
+  if (changed) current.visits = [...current.visits.filter(v => v !== editing), y].sort();
   // The window answers at once, before saving and redrawing the map
-  $('err').textContent = ''; editDate();
+  editDate();
   drawVisits();
-  // A long list scrolls: show the year just entered
-  [...$('visits').children].find(li => li.firstChild.textContent.startsWith(y))?.scrollIntoView({ block: 'nearest' });
+  // A long list scrolls: show the year just picked
+  [...$('visits').children].find(li => li.firstChild.textContent.includes(y))?.scrollIntoView({ block: 'nearest' });
   if (changed) { save(); render(); }
-  return true;
 }
-$('addVisit').onclick = addTypedDate;
-// Keep the keyboard open until the tap lands: closing it moves the window from under the finger
-$('addVisit').onpointerdown = e => e.preventDefault();
-$('showYear').onclick = () => { editDate(null, true); $('year').focus(); };
-$('year').onkeydown = e => { if (e.key === 'Enter') addTypedDate(); };
+$('showYear').onclick = () => editDate(null, true);
+$('cancelYear').onclick = () => editDate();
+$('newerYears').onclick = () => { yearPage--; drawYearGrid(); };
+$('olderYears').onclick = () => { yearPage++; drawYearGrid(); };
 // The window closes first, so a slow or failing save or redraw can't leave it standing
 const removeCurrent = () => {
   places = places.filter(p => p !== current);
@@ -368,15 +376,12 @@ $('remove').onclick = async () => {
   if (!await popUp(`Delete ${current.name}?`, { text: 'Its dates will be deleted too.', ok: 'Delete', cancel: 'Cancel', danger: true })) return;
   removeCurrent();
 };
-// Back saves a typed date, then returns to the list or the map
-$('back').onclick = async () => { if (await addTypedDate()) { $('edit').close(); if (cameFromList) showList(true); } };
-$('showOnMap').onclick = async () => {
-  if (!await addTypedDate()) return;
+$('back').onclick = () => { $('edit').close(); if (cameFromList) showList(true); };
+$('showOnMap').onclick = () => {
   $('edit').close();
   map.setView([current.lat, current.lon], Math.max(map.getZoom(), 6));
 };
-// Close saves it too
-$('closeEdit').onclick = async () => { if (await addTypedDate()) $('edit').close(); };
+$('closeEdit').onclick = () => $('edit').close();
 // Android's back button and Esc act as Back
 $('edit').oncancel = e => { e.preventDefault(); $('back').click(); };
 
