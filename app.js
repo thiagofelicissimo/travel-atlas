@@ -311,13 +311,18 @@ const wheelIndex = () => {
 };
 function editDate(v = null, show = Boolean(v)) {
   editing = v;
-  const opening = show && $('yearPick').hidden, typed = typing();
+  const pick = $('yearPick'), typed = typing(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const opening = show && pick.hidden, closing = !show && !pick.hidden && $('edit').open && !still;
+  pick.getAnimations().forEach(x => x.cancel());
+  pick.inert = closing;
   $('year').value = v && typed ? v.slice(0, 4) : '';
   $('addVisit').textContent = v ? 'Change' : 'Add';
   $('yearRow').hidden = !(show && typed);
-  $('yearPick').hidden = !(show && !typed);
-  $('showYear').hidden = show;
+  pick.hidden = !closing && !(show && !typed);
+  $('showYear').hidden = show || closing;
   $('err').textContent = '';
+  // The wheel folds away as it came, and only then makes room for "Add a visit"
+  if (closing) unfold(pick, true).onfinish = () => { pick.hidden = true; $('showYear').hidden = false; };
   if (!show || typed) return;
   const own = v?.slice(0, 4), taken = current.visits.map(x => x.slice(0, 4)), now = new Date().getFullYear();
   wheelYears = Array.from({ length: now - 1899 }, (_, i) => String(now - i)).filter(y => y === own || !taken.includes(y));
@@ -325,9 +330,14 @@ function editDate(v = null, show = Boolean(v)) {
   $('yearWheel').scrollTop = Math.max(0, wheelYears.indexOf(own)) * $('yearWheel').firstChild.offsetHeight;
   markWheel();
   // It unfolds, unless motion is unwanted
-  const pick = $('yearPick'), reveal = () => pick.scrollIntoView({ block: 'nearest' });
-  if (!opening || matchMedia('(prefers-reduced-motion: reduce)').matches) return reveal();
-  pick.animate([{ height: 0, opacity: 0 }, { height: `${pick.offsetHeight}px`, opacity: 1 }], { duration: 240, easing: 'ease-out' }).onfinish = reveal;
+  const reveal = () => pick.scrollIntoView({ block: 'nearest' });
+  if (!opening || still) return reveal();
+  unfold(pick).onfinish = reveal;
+}
+
+function unfold(box, back = false) {
+  const frames = [{ height: 0, opacity: 0 }, { height: `${box.offsetHeight}px`, opacity: 1 }];
+  return box.animate(back ? frames.reverse() : frames, { duration: 240, easing: 'ease-out', fill: back ? 'forwards' : 'none' });
 }
 
 // The year in the middle is the chosen one. Its neighbours fade, and the button says what it will do
