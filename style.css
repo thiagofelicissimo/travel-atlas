@@ -148,10 +148,10 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
 /* On a short screen the list of years gives the wheel room */
 #edit:has(#yearPick:not([hidden],.leaving)) #visits{max-height:max(44px,min(100dvh - 590px,300px))}
 #visits li{display:flex;justify-content:space-between;align-items:center;min-height:44px}
-#visits .date{background:none;border:0;box-shadow:none;border-radius:0;padding:10px 0}
-#visits .date::after{content:' ✎';color:#0f5c63}
-#visits .date{width:auto}
-#visits .danger{flex:none;width:34px;height:34px;padding:0;text-align:center;font-size:1.3rem;line-height:1;border:0;border-radius:50%;background:#10323c0f;box-shadow:none}
+#visits .acts{display:flex;flex:none;gap:10px}
+#visits .pen,#visits .danger{flex:none;width:34px;height:34px;padding:0;text-align:center;font-size:1.3rem;line-height:1;border:0;border-radius:50%;background:#10323c0f;box-shadow:none}
+#visits .pen{display:grid;place-items:center;color:#0f5c63}
+#visits .pen svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #visits .undo{color:#5a6e70}
 #visits .undo button{width:auto;padding:6px 14px;border:1px solid #fff;border-radius:999px;box-shadow:0 2px 8px #10323c1a}
 #syncWarning,#update{display:block;margin:8px auto 0;padding:8px 16px;font-size:.875rem;font-weight:600}

@@ -377,10 +377,14 @@ function turnWheel(i) {
 
 function drawVisits() {
   const rows = current.visits.map(v => {
-    const li = el('li'), date = el('button', fmt(v), { className: 'date' }), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
-    date.onclick = () => { folding(() => editDate(v)); if (typing()) $('year').focus(); };
+    const li = el('li'), pen = el('button', '', { className: 'pen', ariaLabel: `Change ${fmt(v)}` }), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
+    // Drawn, not typed, so it sits in the middle of its circle whatever the device's font
+    pen.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>';
+    pen.onclick = () => { folding(() => editDate(v)); if (typing()) $('year').focus(); };
     b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); removed = v; drawVisits(); save(); render(); };
-    li.append(date, b); return li;
+    const both = el('span', '', { className: 'acts' });
+    both.append(pen, b);
+    li.append(el('span', fmt(v)), both); return li;
   });
   if (removed && !current.visits.includes(removed)) {
     const li = el('li', `${fmt(removed)} removed`, { className: 'undo' }), b = el('button', 'Undo', { className: 'plain' });
