@@ -380,56 +380,12 @@ $('closeEdit').onclick = async () => { if (await addTypedDate()) $('edit').close
 // Android's back button and Esc act as Back
 $('edit').oncancel = e => { e.preventDefault(); $('back').click(); };
 
-// Every window also closes by a tap outside it, and on a phone by sliding it down. Both act as its
-// Close button, so whatever that saves is saved
+// Every window also closes by a tap outside it. It acts as the Close button, so whatever that saves is saved
 for (const box of document.querySelectorAll('dialog')) {
-  const dismiss = () => box.querySelector('.close').click();
-  // A sheet leaves the way it came, however it is closed
-  const slideAway = () => {
-    if (!matchMedia('(pointer: coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return dismiss();
-    box.style.transition = 'translate .18s ease';
-    box.style.translate = '0 100%';
-    setTimeout(() => { dismiss(); box.style.transition = box.style.translate = ''; }, 180);
-  };
-  // A tap on the floating × slides first; the click that dismiss() makes is not trusted and goes through
-  box.addEventListener('click', e => { if (e.isTrusted && e.target.closest('.close')) { e.stopPropagation(); slideAway(); } }, true);
   const outside = e => { const r = box.getBoundingClientRect(); return e.target === box && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right); };
-  let pressed = false, drag = null;
-  // Scrolled down, the title is far from the thumb: on a phone a × then floats at the bottom
-  box.addEventListener('scroll', e => { if (e.target.matches('.scroll, #places')) box.classList.toggle('scrolled', e.target.scrollTop > 30); }, true);
+  let pressed = false;
   box.addEventListener('pointerdown', e => pressed = outside(e));
-  box.addEventListener('click', e => { if (pressed && outside(e)) slideAway(); });
-
-  box.addEventListener('touchstart', e => {
-    drag = null;
-    if (e.touches.length > 1 || e.target.closest('input')) return;
-    const { clientX: x, clientY: y } = e.touches[0];
-    // Anywhere but the handle, a list that is scrolled down keeps scrolling
-    if (y - box.getBoundingClientRect().top > 36) for (let n = e.target; n; n = n === box ? null : n.parentElement) if (n.scrollTop > 0) return;
-    drag = { x, y, time: e.timeStamp, by: 0 };
-  }, { passive: true });
-  box.addEventListener('touchmove', e => {
-    if (!drag) return;
-    const dx = e.touches[0].clientX - drag.x, dy = e.touches[0].clientY - drag.y;
-    if (!drag.moving && (e.touches.length > 1 || dy < 0 || Math.abs(dx) > Math.abs(dy))) { drag = null; return; }
-    if (e.cancelable) e.preventDefault();
-    drag.moving ||= dy > 8;
-    drag.by = Math.max(0, dy);
-    if (drag.moving) box.style.translate = `0 ${drag.by}px`;
-  }, { passive: false });
-  const release = e => {
-    if (!drag?.moving) return;
-    const { by, time } = drag;
-    drag = null;
-    // Far enough, or a quick flick; anything less springs back
-    const away = e.type === 'touchend' && (by > Math.min(120, box.offsetHeight * .3) || (by > 30 && by / (e.timeStamp - time) > .5));
-    if (away) return slideAway();
-    box.style.transition = 'translate .18s ease';
-    box.style.translate = '';
-    setTimeout(() => box.style.transition = '', 180);
-  };
-  box.addEventListener('touchend', release);
-  box.addEventListener('touchcancel', release);
+  box.addEventListener('click', e => { if (pressed && outside(e)) box.querySelector('.close').click(); });
 }
 
 // Search
