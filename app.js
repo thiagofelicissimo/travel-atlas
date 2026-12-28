@@ -283,7 +283,9 @@ function open(p, fromList = false, note = '') {
   // A list or search row may be older than the last sync
   current = p = match(places, p) || p;
   $('editName').textContent = p.name;
-  $('editCountry').textContent = p.type === 'country' || !p.cc ? '' : [flag(p.cc), countryName(p.cc)].filter(Boolean).join(' ');
+  // A city shows its country's flag, which names the country to a screen reader and on hover
+  const sign = p.type !== 'country' && p.cc ? flag(p.cc) : '';
+  if (sign) $('editName').append(' ', el('span', sign, { role: 'img', ariaLabel: countryName(p.cc), title: countryName(p.cc) }));
   $('showOnMap').hidden = p.type === 'country';
   $('back').parentElement.hidden = !fromList && p.type === 'country';
   $('err').textContent = '';
