@@ -130,14 +130,18 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #err{color:#a32020;margin:4px 0}
 #err:empty{display:none}
 #yearPick.leaving{position:absolute;left:14px;right:14px}
+/* Blur and a wide shadow are redrawn on every frame of a resize, too much for a phone to keep its full
+   frame rate. For that third of a second the window is nearly solid instead */
+#edit.moving{background:#f6fafbf5;box-shadow:inset 0 0 0 1px #fff}
+#edit.moving::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 #yearPick .row{margin:6px 0 4px}
 /* Five years show, three on a short screen, with the chosen one on a band in the middle */
 .wheelBox{--row:38px;--rows:5;position:relative;height:calc(var(--row) * var(--rows))}
 .wheelBox::before{content:'';position:absolute;left:0;right:0;top:calc(50% - var(--row) / 2);height:var(--row);border-radius:10px;background:#10323c14}
 #yearWheel{position:relative;box-sizing:border-box;height:100%;margin:0;padding:calc(var(--row) * (var(--rows) - 1) / 2) 0;list-style:none;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;text-align:center;cursor:pointer;outline:0;border-radius:10px}
-#yearWheel li{height:var(--row);line-height:var(--row);scroll-snap-align:center;font-size:1rem;opacity:.22;transition:opacity .12s,font-size .12s}
-#yearWheel li[data-far="0"]{opacity:1;font-size:1.5rem}
-#yearWheel li[data-far="1"]{opacity:.55;font-size:1.2rem}
+#yearWheel li{height:var(--row);line-height:var(--row);scroll-snap-align:center;font-size:1.5rem;scale:.67;opacity:.22;transition:opacity .12s,scale .12s}
+#yearWheel li[data-far="0"]{opacity:1;scale:1}
+#yearWheel li[data-far="1"]{opacity:.55;scale:.8}
 @media(max-height:640px){.wheelBox{--rows:3}}
 /* On a short screen the list of years gives the wheel room */
 #edit:has(#yearPick:not([hidden],.leaving)) #visits{max-height:max(44px,min(100dvh - 590px,300px))}
