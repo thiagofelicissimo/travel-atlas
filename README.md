@@ -19,16 +19,20 @@ No account, no ads, no server of its own. Works offline and installs like an app
 - Search 112,000 cities offline, or OpenStreetMap for villages and landmarks.
 - Note the years you visited, and look at one year at a time with the calendar button.
 - Tap a coloured country to see where you went.
-- See everything in a list, and totals by continent and year.
+- See everything in a list, filtered or sorted by name or date, and totals by continent and year.
 - Pick the map colours.
 - Export and import backups, or sync devices through your own private GitHub repository.
 
 <p align="center">
   <img src="docs/year.png" width="250" alt="The map showing only the places visited in one year">
+  <img src="docs/list.png" width="250" alt="Visited places grouped by country, with a filter and sort buttons">
 </p>
 
 ## Use
 - Tap **+** to add a city or country, then **+ Add a visit** for each year.
+- Open a place from the list to change its years, show it on the map, or delete it with the bin button.
+- Close a window with the **×** where **+** was, or tap outside it. **‹ Back** goes one step back.
+- Pick a year with the calendar button. **All** shows every year again.
 - Village or landmark missing? Press **Search online** under the results.
 - Without sync, use Settings > **Export backup** after each trip and keep the file off your phone. Your places live in the browser, and clearing its data deletes them.
 
