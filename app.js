@@ -322,6 +322,7 @@ function editDate(show = false) {
   $('yearPick').hidden = !(show && !typed);
   $('showYear').hidden = show;
   $('visits').hidden = show && !typed;
+  $('yearActs').hidden = !show || typed;
   $('err').textContent = '';
   if (!show || typed) return;
   takenYears = current.visits.map(x => x.slice(0, 4));
@@ -351,11 +352,11 @@ function folding(change) {
     pick.hidden = false; pick.inert = true; pick.classList.add('leaving'); pick.style.top = `${top}px`;
     pick.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' });
   }
-  for (const coming of is ? [pick] : [$('showYear'), $('visits')]) coming.animate([{ opacity: 0 }, { opacity: 1 }], timing);
+  for (const coming of is ? [pick, $('yearActs')] : [$('showYear'), $('visits'), $('placeRow')]) coming.animate([{ opacity: 0 }, { opacity: 1 }], timing);
   const resize = card.animate([{ height: `${from}px` }, { height: `${to}px` }], timing);
   settle = () => {
     settle = () => {};
-    resize.cancel(); [pick, $('showYear'), $('visits')].forEach(e => e.getAnimations().forEach(x => x.cancel()));
+    resize.cancel(); [pick, $('yearActs'), $('showYear'), $('visits'), $('placeRow')].forEach(e => e.getAnimations().forEach(x => x.cancel()));
     card.style.overflow = ''; pick.inert = false; $('edit').classList.remove('moving');
     if (was) { pick.hidden = true; pick.classList.remove('leaving'); pick.style.top = ''; }
     else pick.scrollIntoView({ block: 'nearest' });

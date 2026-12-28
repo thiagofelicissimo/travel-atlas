@@ -71,10 +71,11 @@
     <p id="err" role="alert"></p>
     <div id="yearPick" role="group" aria-label="Choose a year" hidden>
       <div class="wheelBox"><ul id="yearWheel" role="listbox" aria-label="Year" tabindex="0"></ul></div>
-      <div class="row"><button id="cancelYear">Cancel</button><button id="okYear" class="primary"></button></div>
     </div>
   </div>
-  <div class="row"><button id="back">‹ Back</button><button id="showOnMap">Show on map</button></div>
+  <div class="row" id="placeRow"><button id="back">‹ Back</button><button id="showOnMap">Show on map</button></div>
+  <!-- Stands in for the row above while the year wheel is out -->
+  <div class="row" id="yearActs" hidden><button id="cancelYear">Cancel</button><button id="okYear" class="primary"></button></div>
 </dialog>
 
 <dialog id="list">

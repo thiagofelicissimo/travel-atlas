@@ -136,7 +136,6 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
    frame rate. For that third of a second the window is nearly solid instead */
 #edit.moving{background:#f6fafbf5;box-shadow:inset 0 0 0 1px #fff}
 #edit.moving::before{-webkit-backdrop-filter:none;backdrop-filter:none}
-#yearPick .row{margin:6px 0 4px}
 /* Five years show, three on a short screen, with the chosen one on a band in the middle */
 .wheelBox{--row:38px;--rows:5;position:relative;height:calc(var(--row) * var(--rows))}
 .wheelBox::before{content:'';position:absolute;left:0;right:0;top:calc(50% - var(--row) / 2);height:var(--row);border-radius:10px;background:#10323c14}
@@ -146,6 +145,9 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
 #yearWheel li[data-far="1"]{opacity:.55;scale:.8}
 #yearWheel li.taken{position:relative;color:#7b8a8c}
 #yearWheel li.taken::after{content:'✓';position:absolute;left:calc(50% + 2.4em);color:#0f5c63;font-weight:700}
+/* The row under the card makes way for Cancel and Add, which line up exactly where it was */
+#edit:has(#yearActs:not([hidden])) #placeRow{display:none}
+#okYear{white-space:nowrap;padding-left:6px;padding-right:6px}
 #okYear:disabled{background:#10323c1a;color:#5a6e70;border-color:transparent;box-shadow:none;cursor:default}
 @media(max-height:640px){.wheelBox{--rows:3}}
 #visits li{display:flex;justify-content:space-between;align-items:center;min-height:44px}
