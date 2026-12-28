@@ -384,12 +384,21 @@ $('edit').oncancel = e => { e.preventDefault(); $('back').click(); };
 // Close button, so whatever that saves is saved
 for (const box of document.querySelectorAll('dialog')) {
   const dismiss = () => box.querySelector('.close').click();
+  // A sheet leaves the way it came, however it is closed
+  const slideAway = () => {
+    if (!matchMedia('(pointer: coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return dismiss();
+    box.style.transition = 'translate .18s ease';
+    box.style.translate = '0 100%';
+    setTimeout(() => { dismiss(); box.style.transition = box.style.translate = ''; }, 180);
+  };
+  // A tap on the floating × slides first; the click that dismiss() makes is not trusted and goes through
+  box.addEventListener('click', e => { if (e.isTrusted && e.target.closest('.close')) { e.stopPropagation(); slideAway(); } }, true);
   const outside = e => { const r = box.getBoundingClientRect(); return e.target === box && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right); };
   let pressed = false, drag = null;
   // Scrolled down, the title is far from the thumb: on a phone a × then floats at the bottom
   box.addEventListener('scroll', e => { if (e.target.matches('.scroll, #places')) box.classList.toggle('scrolled', e.target.scrollTop > 30); }, true);
   box.addEventListener('pointerdown', e => pressed = outside(e));
-  box.addEventListener('click', e => { if (pressed && outside(e)) dismiss(); });
+  box.addEventListener('click', e => { if (pressed && outside(e)) slideAway(); });
 
   box.addEventListener('touchstart', e => {
     drag = null;
@@ -414,9 +423,10 @@ for (const box of document.querySelectorAll('dialog')) {
     drag = null;
     // Far enough, or a quick flick; anything less springs back
     const away = e.type === 'touchend' && (by > Math.min(120, box.offsetHeight * .3) || (by > 30 && by / (e.timeStamp - time) > .5));
+    if (away) return slideAway();
     box.style.transition = 'translate .18s ease';
-    box.style.translate = away ? '0 100%' : '';
-    setTimeout(() => { if (away) dismiss(); box.style.transition = box.style.translate = ''; }, 180);
+    box.style.translate = '';
+    setTimeout(() => box.style.transition = '', 180);
   };
   box.addEventListener('touchend', release);
   box.addEventListener('touchcancel', release);
