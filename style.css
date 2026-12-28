@@ -66,8 +66,8 @@ h2:focus{outline:0}
 .pop p{margin:0;color:#5a6e70}
 .pop .row{margin:16px 0 0}
 button.destroy{background:#a32020;border-color:#a32020;color:#fff}
-.label{padding:0 5px;font-size:.7rem;font-weight:600;line-height:1.5;color:#17282a;background:#fffd;border:0;border-radius:4px;box-shadow:0 1px 2px #0003;cursor:pointer}
-.label::before{display:none}
+.label{position:absolute;left:9px;top:0;translate:0 -50%;white-space:nowrap;user-select:none;opacity:.9;padding:0 5px;font-size:.7rem;font-weight:600;line-height:1.5;color:#17282a;background:#fffd;border:0;border-radius:4px;box-shadow:0 1px 2px #0003;cursor:pointer}
+.name{background:none;border:0}
 .far .label{visibility:hidden}
 /* Title and Close stay put; only what is between them scrolls */
 #list[open],#statsScreen[open],#settings[open],#syncHelp[open]{display:flex;flex-direction:column}

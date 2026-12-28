@@ -61,6 +61,9 @@ let shapes, outlines = [];
 // Dots are vectors: sharp at any size, and cheap to draw far beyond the screen
 const dots = L.svg({ pane: 'pins', padding: 1 });
 const pins = L.layerGroup().addTo(map);
+// Names are markers of their own, not Leaflet tooltips: each tooltip measures itself as it is added,
+// which makes the browser lay the page out once per place, slower and slower as places are added
+const names = L.layerGroup().addTo(map);
 
 // Accents, hyphens, apostrophes and dots don't count in a search
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s\-'’.]+/g, ' ').trim();
@@ -90,10 +93,12 @@ function pickColours(features) {
         const [a, b] = ring[i - 1], [c, d] = ring[i], n = Math.ceil(Math.hypot(c - a, d - b)) || 1;
         for (let k = 0; k <= n; k++) {
           const x = Math.floor(a + (c - a) * k / n), y = Math.floor(b + (d - b) * k / n);
+          const key = `${x},${y}`;
+          // Borders pass through the same square again and again: once per country is enough
+          if (cells.get(key)?.has(cc)) continue;
           for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++)
             for (const o of cells.get(`${x + dx},${y + dy}`) || [])
               if (o !== cc) { near.get(cc).add(o); near.get(o).add(cc); }
-          const key = `${x},${y}`;
           if (!cells.has(key)) cells.set(key, new Set());
           cells.get(key).add(cc);
         }
@@ -224,12 +229,15 @@ function render() {
   });
   shapes?.forEach(layer => layer.setStyle(style));
   pins.clearLayers();
+  names.clearLayers();
   // Most visited first: it keeps its label when two would collide
-  for (const p of shown.filter(p => p.type !== 'country').sort((a, b) => b.visits.length - a.visits.length))
+  for (const p of shown.filter(p => p.type !== 'country').sort((a, b) => b.visits.length - a.visits.length)) {
     L.circleMarker([p.lat, p.lon], { renderer: dots, bubblingMouseEvents: false, radius: 5, color: '#fff', weight: 1.5, fillColor: '#0f5c63', fillOpacity: 1 })
-      // An element, not a string: Leaflet would read a string as HTML
-      .bindTooltip(el('span', p.name), { permanent: true, interactive: true, direction: 'right', offset: [3, 0], className: 'label' })
       .on('click', () => open(p)).addTo(pins);
+    // An element, not a string: Leaflet would read a string as HTML
+    const icon = L.divIcon({ className: 'name', iconSize: [0, 0], html: el('span', p.name, { className: 'label' }) });
+    L.marker([p.lat, p.lon], { icon, keyboard: false }).on('click', () => open(p)).addTo(names);
+  }
   fitZoom();
   const n = shown.filter(p => p.type !== 'country').length;
   summary = `${count(n, 'city', 'cities')} · ${count(visited.size, 'country', 'countries')}`;
@@ -248,8 +256,8 @@ function fitZoom() {
 // Hide a label that would cover one already shown; zooming in brings it back
 function declutter() {
   const shown = [];
-  pins.eachLayer(pin => {
-    const label = pin.getTooltip().getElement();
+  names.eachLayer(name => {
+    const label = name.getElement()?.firstChild;
     if (!label) return;
     const r = label.getBoundingClientRect();
     const hit = shown.some(o => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top);
