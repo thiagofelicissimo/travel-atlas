@@ -77,7 +77,7 @@ The app syncs when opened and after each change, and shows a warning on the map 
 ## Run your own copy
 Fork this repository, then Settings > Pages > Deploy from a branch > `main`, `/ (root)`. It is plain HTML, CSS and JavaScript, with no build step. To try it on a computer, serve the folder (for example `python3 -m http.server`) and open the address shown.
 
-When you change an app file, also change `CACHE` in `sw.js`, or installed copies keep the old version.
+When you change an app file, also change `CACHE` in `sw.js`, or installed copies keep the old version. For a big file listed under `KEPT` there (cities, outlines, flags, Leaflet, icons), update its hash too.
 
 ## Credits and licence
 - Code: [MIT](LICENSE).
