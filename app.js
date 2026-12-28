@@ -768,20 +768,42 @@ $('closeSyncHelp').onclick = () => { $('syncHelp').close(); $('settings').close(
 $('openSettings').onclick = () => $('settings').showModal();
 $('closeSettings').onclick = () => $('settings').close();
 
-// Chrome on Android can bring back an empty strip at the top of a full screen app after switching
-// to another app and back. Setting viewport-fit again makes it lay the page out over that strip.
+// Chrome on Android can bring back an empty strip at the top of a full screen app, after switching
+// to another app and back among other things. Setting viewport-fit again makes it lay the page out over it.
 const viewport = document.querySelector('meta[name=viewport]'), fullViewport = viewport.content;
-let refitting;
-function refit() {
-  if (document.visibilityState !== 'visible' || !matchMedia('(display-mode: fullscreen)').matches) return;
-  // Coming back twice in quick succession must not leave the changed value behind
+const fullScreen = () => document.visibilityState === 'visible' && matchMedia('(display-mode: fullscreen)').matches;
+// Is the strip there now? It is about as tall as a status bar, while a keyboard is far taller
+const stripped = () => { const d = screen.height - innerHeight; return fullScreen() && d > 8 && d < 120; };
+let refitting, rechecking, triesLeft = 4;
+function nudge() {
+  // Twice in quick succession must not leave the changed value behind
   clearTimeout(refitting);
   viewport.content = fullViewport.replace('viewport-fit=cover', 'viewport-fit=auto');
   refitting = setTimeout(() => { viewport.content = fullViewport; }, 300);
 }
+// One try can come too early, while Android is still bringing full screen back, so look again afterwards.
+// The tries are counted, so a device this measures wrongly is not nudged for ever
+function recheck(delay = 800) {
+  clearTimeout(rechecking);
+  rechecking = setTimeout(() => {
+    if (!stripped()) { if (fullScreen()) triesLeft = 4; return; }
+    if (!triesLeft) return;
+    triesLeft--;
+    nudge();
+    recheck(1200);
+  }, delay);
+}
+function refit() {
+  triesLeft = 4;
+  if (fullScreen()) nudge();
+  recheck();
+}
 document.addEventListener('visibilitychange', refit);
 // The notification shade or split screen can take the focus without ever hiding the app
 window.addEventListener('focus', refit);
+window.addEventListener('pageshow', refit);
+// A closed keyboard or a turned screen can leave the strip too
+window.addEventListener('resize', () => recheck());
 $('export').onclick = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify({ places }, null, 1)], { type: 'application/json' }));
   el('a', '', { href: url, download: `travel-map-${new Date().toISOString().slice(0, 10)}.json` }).click();
