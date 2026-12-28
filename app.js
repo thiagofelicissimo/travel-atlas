@@ -274,6 +274,14 @@ async function add(p) {
 }
 
 // note: what to say about a place just picked in the search
+// A window's heading is the name, then the flag. Beside a city's name the flag says the country, to a
+// screen reader and on hover; beside the country's own name it would only repeat it
+function flagged(heading, name, cc, says = false) {
+  heading.textContent = name;
+  const sign = cc ? flag(cc) : '';
+  if (sign) heading.append(' ', el('span', sign, { className: 'flag', ...(says ? { role: 'img', ariaLabel: countryName(cc), title: countryName(cc) } : { ariaHidden: 'true' }) }));
+}
+
 function open(p, fromList = false, note = '') {
   cameFromList = fromList;
   $('back').hidden = !fromList;
@@ -282,10 +290,7 @@ function open(p, fromList = false, note = '') {
   justAdded = note === 'Added to your map';
   // A list or search row may be older than the last sync
   current = p = match(places, p) || p;
-  $('editName').textContent = p.name;
-  // A city shows its country's flag, which names the country to a screen reader and on hover
-  const sign = p.type !== 'country' && p.cc ? flag(p.cc) : '';
-  if (sign) $('editName').append(' ', el('span', sign, { role: 'img', ariaLabel: countryName(p.cc), title: countryName(p.cc) }));
+  flagged($('editName'), p.name, p.cc, p.type !== 'country');
   $('showOnMap').hidden = p.type === 'country';
   $('back').parentElement.hidden = !fromList && p.type === 'country';
   removed = null;
@@ -551,7 +556,8 @@ function drawList() {
   const groups = new Map();
   const listed = shownPlaces().filter(p => !listCountry || p.cc === listCountry);
   $('list').classList.toggle('one', !!listCountry);
-  $('listName').textContent = listCountry ? [flag(listCountry), countryName(listCountry)].filter(Boolean).join(' ') : 'Visited places';
+  if (listCountry) flagged($('listName'), countryName(listCountry), listCountry);
+  else $('listName').textContent = 'Visited places';
   for (const p of listed) {
     const country = p.cc ? countryName(p.cc) : 'Other';
     if (q && !norm(p.name).includes(q) && !norm(country).includes(q)) continue;
