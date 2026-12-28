@@ -225,7 +225,10 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
 .leaflet-bottom .leaflet-control-zoom{transition:margin-bottom .25s ease}
 #yearChips{animation:rise .25s ease}
 @keyframes rise{from{opacity:0;translate:0 14px}}
-@media(prefers-reduced-motion:reduce){.leaflet-bottom .leaflet-control-zoom{transition:none}#yearChips{animation:none}}
+/* They leave the way they came: display waits for the movement to end */
+#yearChips{transition:opacity .25s ease,translate .25s ease,display .25s allow-discrete}
+#yearChips[hidden]{opacity:0;translate:0 14px;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.leaflet-bottom .leaflet-control-zoom{transition:none}#yearChips{animation:none;transition:none}}
 body:has(#yearChips:not([hidden])) .leaflet-bottom .leaflet-control-zoom{margin-bottom:146px}
 /* Visited places: the count beside the title, and the filter and order at the bottom */
 .listHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:10px}

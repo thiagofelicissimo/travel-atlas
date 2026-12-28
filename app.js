@@ -217,6 +217,9 @@ function fadeEdges() {
   row.style.setProperty('--before', row.scrollLeft > 1 ? '18px' : '0px');
   row.style.setProperty('--after', row.scrollLeft < row.scrollWidth - row.clientWidth - 1 ? '18px' : '0px');
 }
+// Opening a menu or window puts the chips away. The picked year stays, shown above the calendar
+for (const id of ['addBox', 'edit', 'list', 'statsScreen', 'settings'])
+  new MutationObserver(() => { if ($(id).open) showChips(false); }).observe($(id), { attributeFilter: ['open'] });
 $('yearNow').onclick = () => showChips($('yearChips').hidden);
 $('yearPill').onclick = () => showChips(true);
 
