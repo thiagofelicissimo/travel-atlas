@@ -29,7 +29,7 @@ map.on('resize', limitZoom);
 limitZoom();
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 // On a phone Leaflet would ask for tiles only once the map stops, and a flick glides on for most of a second
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { updateWhenIdle: false, maxZoom: 18, noWrap: true, bounds: WORLD, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
+const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { updateWhenIdle: false, maxZoom: 18, noWrap: true, bounds: WORLD, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
 // The country shapes are drawn twice: sharp for what is on screen, and at low resolution
 // one screen beyond each edge, so dragging never shows blank areas and memory stays low
 const SoftCanvas = L.Canvas.extend({
@@ -217,6 +217,69 @@ function fadeEdges() {
   row.style.setProperty('--before', row.scrollLeft > 1 ? '18px' : '0px');
   row.style.setProperty('--after', row.scrollLeft < row.scrollWidth - row.clientWidth - 1 ? '18px' : '0px');
 }
+// Developer mode: tap the "Vibecoded by" line in Settings five times to turn it on or off. A readout in the
+// corner shows how smoothly this device runs the app. Nothing is measured while it is off, and nothing is sent
+let devPanel = null, devFrame = 0, devRedraw, devTiles, devVersion = '';
+function devStart() {
+  const head = el('div'), graph = el('canvas', '', { width: 360, height: 72 }), rest = el('div');
+  const panel = devPanel = el('div', '', { id: 'dev', popover: 'manual', ariaHidden: 'true' });
+  panel.append(head, graph, rest);
+  document.body.append(panel);
+  panel.showPopover?.();
+  // The worst frame of each tenth of a second, six seconds of them, so a stutter stays in sight long enough
+  const bars = [], frames = [];
+  let last = performance.now(), drawn = last, worst = 0;
+  const tick = now => {
+    const took = now - last;
+    last = now;
+    // Time spent in the background is not a slow frame
+    if (took < 1000) { worst = Math.max(worst, took); frames.push(now); }
+    while (frames[0] < now - 1000) frames.shift();
+    if (now - drawn >= 100) {
+      drawn = now;
+      bars.push(worst); worst = 0;
+      if (bars.length > 60) bars.shift();
+      const g = graph.getContext('2d');
+      g.clearRect(0, 0, graph.width, graph.height);
+      bars.forEach((ms, i) => {
+        g.fillStyle = ms > 25 ? '#ff8a65' : '#6fd6c8';
+        const h = Math.min(graph.height, ms * 2);
+        g.fillRect(i * 6, graph.height - h, 4, h);
+      });
+      const ms = v => v === undefined ? '–' : `${v} ms`;
+      head.textContent = `${frames.length} fps · slowest ${Math.round(Math.max(...bars))} ms`;
+      rest.textContent = `redraw ${ms(devRedraw)} · tiles ${ms(devTiles)}\n${count(places.length, 'place', 'places')} · ${devVersion || 'not installed'}`;
+    }
+    devFrame = requestAnimationFrame(tick);
+  };
+  devFrame = requestAnimationFrame(tick);
+  // The lowest number is the version running: a higher one is still waiting for Update
+  self.caches?.keys().then(keys => {
+    const v = keys.map(k => +/^travel-map-v(\d+)$/.exec(k)?.[1]).filter(Boolean);
+    devVersion = v.length ? `v${Math.min(...v)}` : '';
+  });
+  render();
+}
+function devStop() {
+  cancelAnimationFrame(devFrame);
+  devPanel.remove();
+  devPanel = null;
+}
+let tilesAsked = 0, madeByTaps = 0, madeByLast = 0;
+tiles.on('loading', () => { tilesAsked = performance.now(); });
+tiles.on('load', () => { devTiles = Math.round(performance.now() - tilesAsked); });
+$('madeBy').onclick = e => {
+  madeByTaps = e.timeStamp - madeByLast < 800 ? madeByTaps + 1 : 1;
+  madeByLast = e.timeStamp;
+  if (madeByTaps < 5) return;
+  madeByTaps = 0;
+  if (devPanel) { devStop(); localStorage.removeItem('dev'); }
+  else { devStart(); localStorage.setItem('dev', '1'); }
+};
+// A window opened later would cover the readout: showing it again puts it back on top
+for (const box of document.querySelectorAll('dialog'))
+  new MutationObserver(() => { if (box.open && devPanel?.hidePopover) { devPanel.hidePopover(); devPanel.showPopover(); } }).observe(box, { attributeFilter: ['open'] });
+
 // Opening a menu or window puts the chips away. The picked year stays, shown above the calendar
 for (const id of ['addBox', 'edit', 'list', 'statsScreen', 'settings'])
   new MutationObserver(() => { if ($(id).open) showChips(false); }).observe($(id), { attributeFilter: ['open'] });
@@ -224,6 +287,7 @@ $('yearNow').onclick = () => showChips($('yearChips').hidden);
 $('yearPill').onclick = () => showChips(true);
 
 function render() {
+  const started = performance.now();
   drawYears();
   const shown = shownPlaces();
   const visited = new Set(shown.map(p => p.cc).filter(Boolean));
@@ -247,6 +311,11 @@ function render() {
   summary = `${count(n, 'city', 'cities')} · ${count(visited.size, 'country', 'countries')}`;
   if ($('list').open) drawList();
   if ($('statsScreen').open) drawStats();
+  if (devPanel) {
+    // Make the browser lay the page out now, so that it counts
+    document.body.offsetHeight;
+    devRedraw = Math.round(performance.now() - started);
+  }
 }
 
 // Zoomed out, the map stays clean: small dots and no city names
@@ -845,6 +914,7 @@ $('file').onchange = async () => {
   $('file').value = '';
 };
 
+if (localStorage.getItem('dev')) queueMicrotask(devStart);
 (async () => {
   places = (await tx('readonly', s => s.get('places'))) || [];
   render();

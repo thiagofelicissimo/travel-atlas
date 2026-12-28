@@ -202,6 +202,10 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
 #yearNow.picked{background:#0f5c63;color:#fff}
 .leftStack{grid-column:1;grid-row:1;justify-self:start;position:relative}
 #yearPill{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:9px 22px;font-size:19px;font-weight:700}
+/* The developer readout: top left, under the clock, and taps go through it */
+#dev{position:fixed;inset:calc(max(env(safe-area-inset-top),40px) + 4px) auto auto 10px;z-index:2000;margin:0;border:0;padding:8px 12px;border-radius:14px;background:#10181ac9;color:#fff;font:600 12px/1.55 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;user-select:none}
+#dev canvas{display:block;width:180px;height:36px;margin:4px 0}
+#madeBy{user-select:none}
 #yearChips{position:absolute;left:0;right:0;bottom:calc(102px + env(safe-area-inset-bottom));width:max-content;max-width:min(calc(100% - 20px),540px);height:50px;margin:0 auto;padding:4px;z-index:1101;display:flex;align-items:center}
 #yearChips button{flex:none;height:42px;padding:0 16px;font-weight:600;background:none;box-shadow:none;color:inherit;border:0;border-radius:999px}
 #yearChips button[aria-pressed=true]{background:#0f5c63;color:#fff}

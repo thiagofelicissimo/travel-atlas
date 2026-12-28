@@ -74,6 +74,8 @@ The reason for the recommendation: your token is saved only in your browser, but
 The app syncs when opened and after each change, and shows a warning on the map if syncing fails. If a device is lost, delete the token on GitHub.
 </details>
 
+To see how smoothly the app runs on a device, tap the "Vibecoded by" line in Settings five times: a small readout shows frame rate, stutters and load times. Five more taps turn it off.
+
 ## Run your own copy
 Fork this repository, then Settings > Pages > Deploy from a branch > `main`, `/ (root)`. It is plain HTML, CSS and JavaScript, with no build step. To try it on a computer, serve the folder (for example `python3 -m http.server`) and open the address shown.
 
