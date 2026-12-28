@@ -144,10 +144,6 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
 #err{color:#a32020;margin:4px 0}
 #err:empty{display:none}
 #yearPick.leaving{position:absolute;left:14px;right:14px}
-/* Blur and a wide shadow are redrawn on every frame of a resize, too much for a phone to keep its full
-   frame rate. For that third of a second the window is nearly solid instead */
-#edit.moving{background:#f6fafbf5;box-shadow:inset 0 0 0 1px #fff}
-#edit.moving::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 /* Five years show, three on a short screen, with the chosen one on a band in the middle */
 .wheelBox{--row:38px;--rows:5;position:relative;height:calc(var(--row) * var(--rows))}
 .wheelBox::before{content:'';position:absolute;left:0;right:0;top:calc(50% - var(--row) / 2);height:var(--row);border-radius:10px;background:#10323c14}

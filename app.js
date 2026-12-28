@@ -428,7 +428,6 @@ function folding(change) {
   const to = card.offsetHeight, is = !pick.hidden, timing = { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)' };
   if (was === is) return;
   card.style.overflow = 'hidden';
-  $('edit').classList.add('moving');
   if (was) {
     pick.hidden = false; pick.inert = true; pick.classList.add('leaving'); pick.style.top = `${top}px`;
     pick.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' });
@@ -438,7 +437,7 @@ function folding(change) {
   settle = () => {
     settle = () => {};
     resize.cancel(); [pick, $('yearActs'), $('showYear'), $('visits'), $('placeRow')].forEach(e => e.getAnimations().forEach(x => x.cancel()));
-    card.style.overflow = ''; pick.inert = false; $('edit').classList.remove('moving');
+    card.style.overflow = ''; pick.inert = false;
     if (was) { pick.hidden = true; pick.classList.remove('leaving'); pick.style.top = ''; }
     else pick.scrollIntoView({ block: 'nearest' });
   };
