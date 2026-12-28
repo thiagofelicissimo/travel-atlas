@@ -155,21 +155,18 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 .right{grid-column:3;justify-self:end}
 .round{display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:inherit}
 .round:active{background-color:#0000000f}
-.round[hidden],#yearChips[hidden]{display:none}
+.round[hidden]{display:none}
 .round svg{width:25px;height:25px;fill:currentColor}
 #yearNow[aria-expanded=true]{background:#0f5c631f}
 #yearNow.picked{background:#0f5c63;color:#fff}
 .leftStack{grid-column:1;grid-row:1;justify-self:start;position:relative}
 #yearPill{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:8px 20px;font-weight:700}
-/* The years unfold upwards from the calendar, on the other side from the zoom buttons, which stay put */
-#yearChips{position:absolute;bottom:calc(100% + 8px);left:calc(50% - 46px);width:92px;max-height:min(340px,calc(100vh - 190px));max-height:min(340px,calc(100dvh - 190px));padding:4px;border-radius:25px;display:flex;flex-direction:column;gap:2px;transform-origin:75% 100%;animation:unfold .2s ease-out}
-@keyframes unfold{from{opacity:0;transform:scale(.7,.3)}}
-@media(prefers-reduced-motion:reduce){#yearChips{animation:none}}
-#yearChips button{flex:none;height:42px;padding:0;font-weight:600;background:none;box-shadow:none;color:inherit;border:0;border-radius:999px}
+#yearChips{position:absolute;left:0;right:0;bottom:calc(102px + env(safe-area-inset-bottom));width:max-content;max-width:min(calc(100% - 20px),540px);height:50px;margin:0 auto;padding:4px;z-index:1101;display:flex;align-items:center}
+#yearChips button{flex:none;height:42px;padding:0 16px;font-weight:600;background:none;box-shadow:none;color:inherit;border:0;border-radius:999px}
 #yearChips button[aria-pressed=true]{background:#0f5c63;color:#fff}
-#yearChips div{display:flex;flex-direction:column;gap:2px;min-height:0;overflow-y:auto;scrollbar-width:none;border-radius:21px;
+#yearChips div{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;border-radius:999px;
   /* Years fade out at an end only while there are more beyond it */
-  mask-image:linear-gradient(to bottom,transparent,#000 var(--before,0px),#000 calc(100% - var(--after,0px)),transparent)}
+  mask-image:linear-gradient(to right,transparent,#000 var(--before,0px),#000 calc(100% - var(--after,0px)),transparent)}
 /* The zoom buttons are the same glass */
 .leaflet-container .leaflet-control-zoom{padding:2px 0;border:0}
 .leaflet-container .leaflet-control-zoom a{width:50px;height:48px;line-height:48px;font-size:25px!important;background:none;border:0;color:#10181a}
@@ -182,3 +179,9 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 @media(max-width:379px){footer{padding:0 12px}.leaflet-bottom .leaflet-control-zoom{margin-right:12px}.round{width:47px}}
 @media(max-width:350px){footer{padding:0 10px}.leaflet-bottom .leaflet-control-zoom{margin-right:10px}.round{width:42px}}
 @media(prefers-reduced-transparency:reduce){.glass,dialog{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* The zoom buttons glide up out of the chips' way, and back */
+.leaflet-bottom .leaflet-control-zoom{transition:margin-bottom .25s ease}
+#yearChips{animation:rise .25s ease}
+@keyframes rise{from{opacity:0;translate:0 14px}}
+@media(prefers-reduced-motion:reduce){.leaflet-bottom .leaflet-control-zoom{transition:none}#yearChips{animation:none}}
+body:has(#yearChips:not([hidden])) .leaflet-bottom .leaflet-control-zoom{margin-bottom:146px}

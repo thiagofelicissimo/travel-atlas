@@ -176,11 +176,11 @@ function drawYears() {
     b.onclick = () => pickYear(y);
     return b;
   });
-  // A column above the calendar: All stays put, only the years scroll
-  const scroller = el('div'), at = $('yearChips').querySelector('div')?.scrollTop || 0;
+  // All stays put; only the years scroll
+  const scroller = el('div'), at = $('yearChips').querySelector('div')?.scrollLeft || 0;
   scroller.append(...chips);
   $('yearChips').replaceChildren(all, scroller);
-  scroller.scrollTop = at;
+  scroller.scrollLeft = at;
   scroller.onscroll = fadeEdges;
   fadeEdges();
   if (!years.length) showChips(false);
@@ -202,14 +202,14 @@ function showChips(open) {
   $('yearNow').ariaExpanded = String(open);
   drawPill();
   if (!open) return;
-  $('yearChips').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
+  $('yearChips').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   fadeEdges();
 }
 function fadeEdges() {
   const row = $('yearChips').querySelector('div');
   if (!row) return;
-  row.style.setProperty('--before', row.scrollTop > 1 ? '18px' : '0px');
-  row.style.setProperty('--after', row.scrollTop < row.scrollHeight - row.clientHeight - 1 ? '18px' : '0px');
+  row.style.setProperty('--before', row.scrollLeft > 1 ? '18px' : '0px');
+  row.style.setProperty('--after', row.scrollLeft < row.scrollWidth - row.clientWidth - 1 ? '18px' : '0px');
 }
 $('yearNow').onclick = () => showChips($('yearChips').hidden);
 $('yearPill').onclick = () => showChips(true);
