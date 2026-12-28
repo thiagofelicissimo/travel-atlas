@@ -195,16 +195,17 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
   /* Years fade out at an end only while there are more beyond it */
   mask-image:linear-gradient(to right,transparent,#000 var(--before,0px),#000 calc(100% - var(--after,0px)),transparent)}
 /* The zoom buttons are the same glass */
-.leaflet-container .leaflet-control-zoom{padding:2px 0;border:0}
-.leaflet-container .leaflet-control-zoom a{width:56px;height:55px;line-height:55px;font-size:29px!important;background:none;border:0;color:#10181a}
+/* The zoom pill is the corner pill stood on end: the same thickness, length and buttons */
+.leaflet-container .leaflet-control-zoom{padding:3px;border:0}
+.leaflet-container .leaflet-control-zoom a{width:52px;height:52px;line-height:52px;font-size:28px!important;background:none;border:0;color:#10181a}
 .leaflet-container .leaflet-control-zoom a.leaflet-disabled{color:#8a9698}
 .leaflet-container .leaflet-control-zoom a{border-radius:50%!important}
 .leaflet-container .leaflet-control-zoom a:not(.leaflet-disabled):active{background:#0000000f}
 #loadError{width:max-content;max-width:100%;margin:8px auto 0;padding:8px 16px;color:#a32020}
 /* Narrower phones: the three groups must still fit side by side */
-@media(max-width:410px){footer{padding:0 14px}.leaflet-bottom .leaflet-control-zoom{margin-right:14px}.round{width:50px}}
-@media(max-width:379px){footer{padding:0 12px}.leaflet-bottom .leaflet-control-zoom{margin-right:12px}.round{width:47px}}
-@media(max-width:350px){footer{padding:0 10px}.leaflet-bottom .leaflet-control-zoom{margin-right:10px}.round{width:42px}}
+@media(max-width:410px){footer{padding:0 14px}.leaflet-bottom .leaflet-control-zoom{margin-right:14px}.round{width:50px}.leaflet-container .leaflet-control-zoom a{height:50px;line-height:50px}}
+@media(max-width:379px){footer{padding:0 12px}.leaflet-bottom .leaflet-control-zoom{margin-right:12px}.round{width:47px}.leaflet-container .leaflet-control-zoom a{height:47px;line-height:47px}}
+@media(max-width:350px){footer{padding:0 10px}.leaflet-bottom .leaflet-control-zoom{margin-right:10px}.round{width:42px}.leaflet-container .leaflet-control-zoom a{height:42px;line-height:42px}}
 @media(prefers-reduced-transparency:reduce){.glass,dialog{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* The zoom buttons glide up out of the chips' way, and back */
 .leaflet-bottom .leaflet-control-zoom{transition:margin-bottom .25s ease}
