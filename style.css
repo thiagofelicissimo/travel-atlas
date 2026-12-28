@@ -76,8 +76,9 @@ button.destroy{background:#a32020;border-color:#a32020;color:#fff}
 /* Scrollbars are slim and have a lane of their own, so they cover nothing. In a place's window only
    the years scroll, and the name and buttons stay put */
 .scroll,#places,#visits{scrollbar-width:thin;scrollbar-color:#10323c40 transparent}
-#visits{max-height:min(36dvh,300px);overflow-y:auto}
-@media not (pointer:coarse){.scroll,#places{margin-right:-10px;padding-right:10px}#visits{margin-right:-8px;padding-right:8px}}
+/* A scrolling list cuts off what sticks out of it, so it is given room around for the Undo button's shadow */
+#visits{max-height:min(36dvh,300px);overflow-y:auto;margin:-4px -10px -6px;padding:4px 10px 6px}
+@media not (pointer:coarse){.scroll,#places{margin-right:-10px;padding-right:10px}}
 #totals{display:flex;gap:8px}
 #totals div{flex:1;min-width:0;text-align:center;background:#ffffffa6;border-radius:20px;padding:10px 4px}
 #totals b{display:block;font-size:1.8rem;color:#0f5c63}
