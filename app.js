@@ -276,7 +276,7 @@ async function add(p) {
 // note: what to say about a place just picked in the search
 function open(p, fromList = false, note = '') {
   cameFromList = fromList;
-  $('back').parentElement.hidden = !fromList;
+  $('back').hidden = !fromList;
   $('added').hidden = !note;
   $('added').firstChild.textContent = `✓ ${note}`;
   justAdded = note === 'Added to your map';
@@ -285,6 +285,7 @@ function open(p, fromList = false, note = '') {
   $('editName').textContent = p.name;
   $('editCountry').textContent = p.type === 'country' || !p.cc ? '' : [flag(p.cc), countryName(p.cc)].filter(Boolean).join(' ');
   $('showOnMap').hidden = p.type === 'country';
+  $('back').parentElement.hidden = !fromList && p.type === 'country';
   $('err').textContent = '';
   removed = null;
   editDate();
@@ -374,6 +375,46 @@ $('showOnMap').onclick = async () => {
 $('closeEdit').onclick = async () => { if (await addTypedDate()) $('edit').close(); };
 // Android's back button and Esc act as Back
 $('edit').oncancel = e => { e.preventDefault(); $('back').click(); };
+
+// Every window also closes by a tap outside it, and on a phone by sliding it down. Both act as its
+// Close button, so whatever that saves is saved
+for (const box of document.querySelectorAll('dialog')) {
+  const dismiss = () => box.querySelector('.close').click();
+  const outside = e => { const r = box.getBoundingClientRect(); return e.target === box && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right); };
+  let pressed = false, drag = null;
+  box.addEventListener('pointerdown', e => pressed = outside(e));
+  box.addEventListener('click', e => { if (pressed && outside(e)) dismiss(); });
+
+  box.addEventListener('touchstart', e => {
+    drag = null;
+    if (e.touches.length > 1 || e.target.closest('input')) return;
+    const { clientX: x, clientY: y } = e.touches[0];
+    // Anywhere but the handle, a list that is scrolled down keeps scrolling
+    if (y - box.getBoundingClientRect().top > 36) for (let n = e.target; n; n = n === box ? null : n.parentElement) if (n.scrollTop > 0) return;
+    drag = { x, y, time: e.timeStamp, by: 0 };
+  }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    if (!drag) return;
+    const dx = e.touches[0].clientX - drag.x, dy = e.touches[0].clientY - drag.y;
+    if (!drag.moving && (e.touches.length > 1 || dy < 0 || Math.abs(dx) > Math.abs(dy))) { drag = null; return; }
+    if (e.cancelable) e.preventDefault();
+    drag.moving ||= dy > 8;
+    drag.by = Math.max(0, dy);
+    if (drag.moving) box.style.translate = `0 ${drag.by}px`;
+  }, { passive: false });
+  const release = e => {
+    if (!drag?.moving) return;
+    const { by, time } = drag;
+    drag = null;
+    // Far enough, or a quick flick; anything less springs back
+    const away = e.type === 'touchend' && (by > Math.min(120, box.offsetHeight * .3) || (by > 30 && by / (e.timeStamp - time) > .5));
+    box.style.transition = 'translate .18s ease';
+    box.style.translate = away ? '0 100%' : '';
+    setTimeout(() => { if (away) dismiss(); box.style.transition = box.style.translate = ''; }, 180);
+  };
+  box.addEventListener('touchend', release);
+  box.addEventListener('touchcancel', release);
+}
 
 // Search
 let citiesFailed = false;
