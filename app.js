@@ -289,6 +289,7 @@ function open(p, fromList = false, note = '') {
   $('showOnMap').hidden = p.type === 'country';
   $('back').parentElement.hidden = !fromList && p.type === 'country';
   removed = null;
+  settle();
   editDate();
   drawVisits();
   if (!$('edit').open) $('edit').showModal();
@@ -311,33 +312,47 @@ const wheelIndex = () => {
 };
 function editDate(v = null, show = Boolean(v)) {
   editing = v;
-  const pick = $('yearPick'), typed = typing(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const opening = show && pick.hidden, closing = !show && !pick.hidden && $('edit').open && !still;
-  pick.getAnimations().forEach(x => x.cancel());
-  pick.inert = closing;
+  const typed = typing();
   $('year').value = v && typed ? v.slice(0, 4) : '';
   $('addVisit').textContent = v ? 'Change' : 'Add';
   $('yearRow').hidden = !(show && typed);
-  pick.hidden = !closing && !(show && !typed);
-  $('showYear').hidden = show || closing;
+  $('yearPick').hidden = !(show && !typed);
+  $('showYear').hidden = show;
   $('err').textContent = '';
-  // The wheel folds away as it came, and only then makes room for "Add a visit"
-  if (closing) unfold(pick, true).onfinish = () => { pick.hidden = true; $('showYear').hidden = false; };
   if (!show || typed) return;
   const own = v?.slice(0, 4), taken = current.visits.map(x => x.slice(0, 4)), now = new Date().getFullYear();
   wheelYears = Array.from({ length: now - 1899 }, (_, i) => String(now - i)).filter(y => y === own || !taken.includes(y));
   $('yearWheel').replaceChildren(...wheelYears.map((y, i) => el('li', y, { id: `y${y}`, role: 'option', onclick: () => turnWheel(i) })));
   $('yearWheel').scrollTop = Math.max(0, wheelYears.indexOf(own)) * $('yearWheel').firstChild.offsetHeight;
   markWheel();
-  // It unfolds, unless motion is unwanted
-  const reveal = () => pick.scrollIntoView({ block: 'nearest' });
-  if (!opening || still) return reveal();
-  unfold(pick).onfinish = reveal;
 }
 
-function unfold(box, back = false) {
-  const frames = [{ height: 0, opacity: 0 }, { height: `${box.offsetHeight}px`, opacity: 1 }];
-  return box.animate(back ? frames.reverse() : frames, { duration: 240, easing: 'ease-out', fill: back ? 'forwards' : 'none' });
+// Opening, using or closing the wheel resizes the card in one movement, from the old height to the new one,
+// so nothing below it is pushed twice. What goes fades out on top while what comes fades in
+let settle = () => {};
+function folding(change) {
+  settle();
+  const pick = $('yearPick'), card = pick.parentElement;
+  if (typing() || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+  const from = card.offsetHeight, was = !pick.hidden, top = pick.offsetTop;
+  change();
+  const to = card.offsetHeight, is = !pick.hidden, timing = { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)' };
+  if (was === is) return;
+  card.style.overflow = 'hidden';
+  if (was) {
+    pick.hidden = false; pick.inert = true; pick.classList.add('leaving'); pick.style.top = `${top}px`;
+    pick.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' });
+  }
+  (is ? pick : $('showYear')).animate([{ opacity: 0 }, { opacity: 1 }], timing);
+  const resize = card.animate([{ height: `${from}px` }, { height: `${to}px` }], timing);
+  settle = () => {
+    settle = () => {};
+    resize.cancel(); pick.getAnimations().forEach(x => x.cancel());
+    card.style.overflow = ''; pick.inert = false;
+    if (was) { pick.hidden = true; pick.classList.remove('leaving'); pick.style.top = ''; }
+    else pick.scrollIntoView({ block: 'nearest' });
+  };
+  resize.onfinish = settle;
 }
 
 // The year in the middle is the chosen one. Its neighbours fade, and the button says what it will do
@@ -355,7 +370,7 @@ function turnWheel(i) {
 function drawVisits() {
   const rows = current.visits.map(v => {
     const li = el('li'), date = el('button', fmt(v), { className: 'date' }), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
-    date.onclick = () => { editDate(v); if (typing()) $('year').focus(); };
+    date.onclick = () => { folding(() => editDate(v)); if (typing()) $('year').focus(); };
     b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); if (editing === v) editDate(); removed = v; drawVisits(); save(); render(); };
     li.append(date, b); return li;
   });
@@ -382,14 +397,13 @@ function pickVisit(y) {
   const changed = !current.visits.some(v => v.slice(0, 4) === y);
   if (changed) current.visits = [...current.visits.filter(v => v !== editing), y].sort();
   // The window answers at once, before saving and redrawing the map
-  editDate();
-  drawVisits();
+  folding(() => { editDate(); drawVisits(); });
   // A long list scrolls: show the year just picked
   [...$('visits').children].find(li => li.firstChild.textContent.includes(y))?.scrollIntoView({ block: 'nearest' });
   if (changed) { save(); render(); }
 }
-$('showYear').onclick = () => { editDate(null, true); $(typing() ? 'year' : 'yearWheel').focus({ preventScroll: true }); };
-$('cancelYear').onclick = () => editDate();
+$('showYear').onclick = () => { folding(() => editDate(null, true)); $(typing() ? 'year' : 'yearWheel').focus({ preventScroll: true }); };
+$('cancelYear').onclick = () => folding(() => editDate());
 $('okYear').onclick = () => pickVisit(wheelYears[wheelIndex()]);
 $('yearWheel').onscroll = markWheel;
 $('yearWheel').onkeydown = e => {
