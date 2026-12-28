@@ -202,8 +202,12 @@ body:has(#yearChips:not([hidden])) .leaflet-bottom .leaflet-control-zoom{margin-
   dialog:not(.pop) .close{display:none}
   dialog .scroll,#places{overscroll-behavior:contain}
   .head,#list.one h2{padding-right:0}
+  dialog:not(.pop).scrolled .close{display:block;top:auto;right:auto;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;width:56px;height:56px;margin-left:-28px;font-size:2rem;background:#fff;box-shadow:0 6px 20px #10323c40;z-index:1;animation:appear .18s ease-out}
+  /* Room under the last row, so the × never hides it */
+  dialog.scrolled :is(.scroll,#places)::after{content:'';display:block;height:74px}
   /* Tall from the start, so the search field stays where it is while results come and go */
   #addBox[open]{height:88dvh;margin-top:auto;animation:none}
 }
 @keyframes sheet{from{translate:0 100%}}
+@keyframes appear{from{opacity:0;translate:0 12px}}
 @media(prefers-reduced-motion:reduce){dialog:not(.pop){animation:none!important}}

@@ -384,6 +384,8 @@ for (const box of document.querySelectorAll('dialog')) {
   const dismiss = () => box.querySelector('.close').click();
   const outside = e => { const r = box.getBoundingClientRect(); return e.target === box && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right); };
   let pressed = false, drag = null;
+  // Scrolled down, the title is far from the thumb: on a phone a × then floats at the bottom
+  box.addEventListener('scroll', e => { if (e.target.matches('.scroll, #places')) box.classList.toggle('scrolled', e.target.scrollTop > 30); }, true);
   box.addEventListener('pointerdown', e => pressed = outside(e));
   box.addEventListener('click', e => { if (pressed && outside(e)) dismiss(); });
 
