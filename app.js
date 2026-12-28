@@ -274,12 +274,14 @@ async function add(p) {
 }
 
 // note: what to say about a place just picked in the search
-// A window's heading is the name, then the flag. Beside a city's name the flag says the country, to a
-// screen reader and on hover; beside the country's own name it would only repeat it
+// A window's heading is the flag, then the name. Before a city's name the flag says the country, to a
+// screen reader and on hover
 function flagged(heading, name, cc, says = false) {
   heading.textContent = name;
-  const sign = cc ? flag(cc) : '';
-  if (sign) heading.append(' ', el('span', sign, { className: 'flag', ...(says ? { role: 'img', ariaLabel: countryName(cc), title: countryName(cc) } : { ariaHidden: 'true' }) }));
+  const sign = cc ? flag(cc, says ? countryName(cc) : '') : '';
+  if (!sign) return;
+  if (says) sign.title = countryName(cc);
+  heading.prepend(sign);
 }
 
 function open(p, fromList = false, note = '') {
@@ -545,7 +547,10 @@ $('closeAdd').onclick = () => $('addBox').close();
 
 // Visited places, grouped by country
 // The flag emoji of a country code: its two letters as "regional indicator" symbols
-const flag = cc => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c => c.charCodeAt(0) + 0x1F1A5)) : '';
+// A country's flag as a picture, since devices draw the emoji differently and Windows not at all. It goes
+// before a name; it has no words of its own, as the name beside it usually says the country
+let flagArt = {};
+const flag = (cc, alt = '') => flagArt[cc] ? el('img', '', { className: 'flag', alt, src: `data:image/svg+xml,${encodeURIComponent(flagArt[cc])}` }) : '';
 let listScroll = 0;
 // The country tapped on the map, to list only its places; '' for all of them
 let listCountry = '';
@@ -579,7 +584,9 @@ function drawList() {
       b.onclick = () => { listScroll = $('places').scrollTop; $('list').close(); open(p, true); };
       li.append(b); return li;
     }));
-    group.append(el('h3', [flag(g.cc), g.name].filter(Boolean).join(' ')), inner); return group;
+    const title = el('h3', g.name);
+    title.prepend(flag(g.cc));
+    group.append(title, inner); return group;
   });
   if (!rows.length) rows.push(el('li', places.length ? 'Nothing matches.' : 'Nothing yet. Tap + to add a city or country.', { className: 'empty' }));
   $('places').replaceChildren(...rows);
@@ -689,7 +696,7 @@ function continent({ name, codes }, visited) {
   const there = codes.filter(cc => visited.has(cc)).sort((a, b) => countryName(a).localeCompare(countryName(b)));
   line.append(el('span', name, { className: 'name' }), el('small', `${there.length} of ${codes.length}`));
   b.append(line, el('progress', '', { max: codes.length, value: there.length, ariaLabel: name }));
-  flags.append(...there.map(cc => el('span', `${flag(cc)} ${countryName(cc)}`)));
+  flags.append(...there.map(cc => { const chip = el('span', countryName(cc)); chip.prepend(flag(cc)); return chip; }));
   const show = open => { flags.hidden = !open; b.ariaExpanded = String(open); };
   show(openContinents.has(name));
   b.onclick = () => { openContinents[flags.hidden ? 'add' : 'delete'](name); show(flags.hidden); };
@@ -805,6 +812,8 @@ $('file').onchange = async () => {
   render();
   placesLoaded();
   const load = url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); });
+  // Without them the names stand alone
+  load('flags.json').then(f => flagArt = f, () => {});
   // Colours only need the shapes, so they don't wait for the much bigger city list
   const geo = await load('countries.json');
   pickColours(geo.features);
