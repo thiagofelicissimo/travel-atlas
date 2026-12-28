@@ -28,7 +28,8 @@ const limitZoom = () => map.setMinZoom(Math.log2(map.getSize().x / 256));
 map.on('resize', limitZoom);
 limitZoom();
 L.control.zoom({ position: 'bottomright' }).addTo(map);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, noWrap: true, bounds: WORLD, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
+// On a phone Leaflet would ask for tiles only once the map stops, and a flick glides on for most of a second
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { updateWhenIdle: false, maxZoom: 18, noWrap: true, bounds: WORLD, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
 // The country shapes are drawn twice: sharp for what is on screen, and at low resolution
 // one screen beyond each edge, so dragging never shows blank areas and memory stays low
 const SoftCanvas = L.Canvas.extend({
