@@ -184,9 +184,12 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
 .textLink{display:inline;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#0f5c63;font-weight:600;text-decoration:underline}
 /* The title and the button bring their own space, so what is between them adds none at either end */
 #welcome h2{margin-bottom:12px}
-#welcome .scroll p,#welcome .scroll ol{margin-block:0}
-#welcome h3{margin:16px 0 8px}
-#welcome ol{padding-left:20px;line-height:1.7}
+#welcome .scroll p,#welcome .scroll ol{margin:0 4px}
+/* No word left alone on the last line */
+#welcome .scroll p{text-wrap:pretty}
+#welcome h3{margin:16px 4px 8px}
+/* Words start where the title does, and controls span the window, as everywhere else */
+#welcome ol{padding:0;list-style-position:inside;line-height:1.7}
 .seg{display:flex;gap:2px;margin:0 0 8px;padding:3px;border-radius:999px;background:#10323c12}
 .seg button{flex:1;border:0;background:none;box-shadow:none}
 .seg button[aria-pressed=true]{background:#0f5c63;color:#fff}
