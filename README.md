@@ -4,7 +4,7 @@
 
 <h1 align="center">My Travel Map</h1>
 
-<p align="center"><b>A private map of the places you have been.</b><br>
+<p align="center"><b>Every place you've been, on one map.</b><br>
 No account, no ads, no server of its own. Works offline and installs like an app.</p>
 
 <p align="center"><a href="https://thiagofelicissimo.github.io/travel-map/">▶ Open the app</a> · <a href="#install">Install on your phone</a></p>
