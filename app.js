@@ -177,16 +177,18 @@ function drawYears() {
   button.hidden = !years.length;
   button.classList.toggle('picked', !!year);
   button.ariaLabel = year ? `Showing ${year}. Choose a year` : 'Choose a year';
-  const [all, ...chips] = ['', ...years].map(y => {
+  // Oldest first, so the newest sit next to All, under the thumb
+  const [all, ...chips] = ['', ...[...years].reverse()].map(y => {
     const b = el('button', y || 'All', { ariaPressed: String(y === year) });
     b.onclick = () => pickYear(y);
     return b;
   });
   // All stays put at the right end; only the years scroll
-  const scroller = el('div'), at = $('yearChips').querySelector('div')?.scrollLeft || 0;
+  const scroller = el('div'), was = $('yearChips').querySelector('div')?.scrollLeft;
   scroller.append(...chips);
   $('yearChips').replaceChildren(scroller, all);
-  scroller.scrollLeft = at;
+  // A new row starts at its newest end
+  scroller.scrollLeft = was ?? scroller.scrollWidth;
   scroller.onscroll = fadeEdges;
   fadeEdges();
   if (!years.length) showChips(false);
@@ -208,7 +210,10 @@ function showChips(open) {
   $('yearNow').ariaExpanded = String(open);
   drawPill();
   if (!open) return;
-  $('yearChips').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  // At the newest end, unless an older year is picked. The row could not be scrolled while it was hidden
+  const row = $('yearChips').querySelector('div');
+  if (row) row.scrollLeft = row.scrollWidth;
+  row?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   fadeEdges();
 }
 function fadeEdges() {
