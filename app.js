@@ -281,7 +281,7 @@ for (const box of document.querySelectorAll('dialog'))
   new MutationObserver(() => { if (box.open && devPanel?.hidePopover) { devPanel.hidePopover(); devPanel.showPopover(); } }).observe(box, { attributeFilter: ['open'] });
 
 // Opening a menu or window puts the chips away. The picked year stays, shown above the calendar
-for (const id of ['addBox', 'edit', 'list', 'statsScreen', 'settings'])
+for (const id of ['addBox', 'edit', 'list', 'statsScreen', 'settings', 'welcome'])
   new MutationObserver(() => { if ($(id).open) showChips(false); }).observe($(id), { attributeFilter: ['open'] });
 $('yearNow').onclick = () => showChips($('yearChips').hidden);
 $('yearPill').onclick = () => showChips(true);
@@ -844,13 +844,34 @@ $('palettes').append(...PALETTES.map(p => {
   label.append(radio, el('span', p.name), swatches);
   return label;
 }));
-// The help opens in its own window, on top of Settings
-$('syncHelpButton').onclick = () => $('syncHelp').showModal();
-// Back returns to Settings; × closes the whole menu, like everywhere else
-$('backSyncHelp').onclick = () => $('syncHelp').close();
-$('closeSyncHelp').onclick = () => { $('syncHelp').close(); $('settings').close(); };
+// Windows open on top of one another. Back returns to the one below; × closes them all, like everywhere else
+const closeMenus = () => { for (const id of ['sync', 'welcome', 'settings']) $(id).close(); };
+for (const id of ['closeSettings', 'closeSync', 'closeWelcome']) $(id).onclick = closeMenus;
 $('openSettings').onclick = () => $('settings').showModal();
-$('closeSettings').onclick = () => $('settings').close();
+$('openSync').onclick = $('welcomeSync').onclick = () => $('sync').showModal();
+$('backSync').onclick = () => $('sync').close();
+
+// What the app is and how to install it: shown on the first visit, and from the "i" in Settings after that
+function showBrowser(name) {
+  for (const b of $('browsers').children) b.ariaPressed = String(b.dataset.browser === name);
+  for (const steps of $('welcome').querySelectorAll('[data-steps]')) steps.hidden = steps.dataset.steps !== name;
+}
+function showWelcome(first) {
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const phone = apple || matchMedia('(pointer: coarse)').matches;
+  // Already installed: nothing to explain
+  $('install').hidden = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
+  $('browsers').hidden = !phone;
+  showBrowser(!phone ? 'computer' : apple ? 'iphone' : /Firefox/.test(navigator.userAgent) ? 'firefox' : 'chrome');
+  $('welcomeDone').textContent = first ? 'Start exploring' : '‹ Back';
+  $('welcomeDone').className = first ? 'primary' : '';
+  // On the first visit the blue button is the way out, so there is no × under it
+  $('closeWelcome').hidden = first;
+  $('welcome').showModal();
+}
+for (const b of $('browsers').children) b.onclick = () => showBrowser(b.dataset.browser);
+$('welcomeDone').onclick = () => $('welcome').close();
+$('openAbout').onclick = () => showWelcome(false);
 
 // Chrome on Android can bring back an empty strip at the top of a full screen app, after switching
 // to another app and back among other things. Setting viewport-fit again makes it lay the page out over it.
@@ -918,6 +939,11 @@ if (localStorage.getItem('dev')) queueMicrotask(devStart);
   places = (await tx('readonly', s => s.get('places'))) || [];
   render();
   placesLoaded();
+  // Someone who already has places, or sync set up, has been here before
+  if (!localStorage.getItem('welcomed')) {
+    if (!places.length && !localStorage.getItem('sync') && !document.querySelector('dialog[open]')) showWelcome(true);
+    localStorage.setItem('welcomed', '1');
+  }
   const load = url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); });
   // Without them the names stand alone
   load('flags.json').then(f => flagArt = f, () => {});

@@ -37,7 +37,7 @@ No account, no ads, no server of its own. Works offline and installs like an app
 - Without sync, use Settings > **Export backup** after each trip and keep the file off your phone. Your places live in the browser, and clearing its data deletes them.
 
 ## Install
-Open the app in Chrome on Android, then menu > **Add to Home screen** > **Install**. It opens full screen: swipe from the edge to see the clock and battery. When a new version is published, the app offers an Update button.
+Open the app in Chrome on Android, then menu > **Add to Home screen** > **Install**. It opens full screen: swipe from the edge to see the clock and battery. When a new version is published, the app offers an Update button. A welcome window explains all this on the first visit, and the **i** button in Settings opens it again.
 
 ## Privacy
 | What | Where it goes |
@@ -65,11 +65,11 @@ Your own copy of the app is **recommended for sync, not required**. You can use 
 The reason for the recommendation: your token is saved only in your browser, but the app's code needs to read it, so whoever publishes the app could change what that code does with it. A token set up as below can only reach your data repository, so the most that is at risk is your travel data.
 
 <details>
-<summary>Setup steps (also in the app: Settings, then <b>?</b>)</summary>
+<summary>Setup steps (also in the app: Settings, then <b>Sync between devices</b>)</summary>
 
 1. On GitHub, create the data repository: a **private**, separate one called `travel-map-data`.
 2. GitHub Settings > Developer settings > Personal access tokens > Fine-grained tokens. Give access to the data repository only, with Contents: Read and write.
-3. In the app, open Settings, enter `owner/travel-map-data` and the token, then Connect. Do this on each device.
+3. In the app, open Settings > **Sync between devices**, enter `owner/travel-map-data` and the token, then Connect. Do this on each device.
 
 The app syncs when opened and after each change, and shows a warning on the map if syncing fails. If a device is lost, delete the token on GitHub.
 </details>

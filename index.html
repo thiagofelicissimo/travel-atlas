@@ -106,44 +106,59 @@
 </dialog>
 
 <dialog id="settings">
-  <h2 tabindex="-1" autofocus>Settings</h2>
+  <div class="titleRow">
+    <h2 tabindex="-1" autofocus>Settings</h2>
+    <button id="openAbout" class="small" aria-label="About and install" title="About and install" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v7"/><circle cx="12" cy="6.5" r="1.8"/></svg></button>
+  </div>
   <div id="settingsBody" class="scroll">
   <h3>Map colours</h3>
   <div id="palettes" role="radiogroup" aria-label="Map colours"></div>
   <h3>Backup</h3>
   <div class="row"><button id="export">Export backup</button><button id="import">Import backup</button></div>
   <input id="file" type="file" accept=".json,application/json" hidden>
-  <div class="heading"><h3>Sync between devices</h3><button id="syncHelpButton" aria-label="How sync works" aria-haspopup="dialog">?</button></div>
-  <input id="repo" placeholder="owner/travel-map-data" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Private repository">
-  <input id="token" type="password" autocomplete="off" aria-label="Access token">
-  <div class="row"><button id="connect">Connect</button><button id="disconnect" class="danger">Disconnect</button></div>
-  <p><small id="syncStatus" role="status"></small></p>
+  <button id="openSync" class="navRow" aria-haspopup="dialog"><span>Sync between devices</span><span class="state"><span id="syncState">Off</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
   <p class="credit">City data: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), trimmed. Countries: Natural Earth. Flags: flag-icons (MIT). Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
   <p class="credit" id="madeBy">Vibecoded by Thiago Felicissimo with Claude Sonnet 5.6.</p>
   </div>
   <button id="closeSettings" class="close" aria-label="Close">×</button>
 </dialog>
 
-<dialog id="syncHelp">
-  <h2 tabindex="-1" autofocus>How sync works</h2>
+<dialog id="sync">
+  <h2 tabindex="-1" autofocus>Sync between devices</h2>
   <div class="scroll">
-    <p>Your places are saved to a private GitHub repository that only you can see, so your devices stay in step.</p>
-    <b>Set up</b>
-    <ol>
-      <li>Create a <a href="https://github.com/new" target="_blank" rel="noopener">private repository ↗</a>, such as <code>travel-map-data</code>.</li>
-      <li>Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token ↗</a> for that repository only, with <b>Contents: Read and write</b>.</li>
-      <li>Enter <code>owner/travel-map-data</code> and the token in Settings, then tap <b>Connect</b>. Do this on each device.</li>
-    </ol>
-    <b>Good to know</b>
-    <ul>
-      <li>The token is stored only on this device.</li>
-      <li>Tokens can expire. If sync stops, make a new one and connect again.</li>
-      <li>Lost a device? Delete its token on GitHub.</li>
-      <li>Keep exporting a backup now and then.</li>
-    </ul>
+    <div class="card">
+      <p>Keeps your places in step through a private GitHub repository that only you can see.</p>
+      <ol>
+        <li>Create a <a href="https://github.com/new" target="_blank" rel="noopener">private repository ↗</a>, such as <code>travel-map-data</code>.</li>
+        <li>Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token ↗</a> for that repository only, with <b>Contents: Read and write</b>.</li>
+        <li>Enter both below and tap <b>Connect</b>, on each device.</li>
+      </ol>
+    </div>
+    <div class="field"><input id="repo" placeholder="owner/travel-map-data" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Private repository"></div>
+    <div class="field"><input id="token" type="password" autocomplete="off" aria-label="Access token"></div>
+    <div class="row"><button id="connect" class="primary">Connect</button><button id="disconnect" class="danger">Disconnect</button></div>
+    <p><small id="syncStatus" role="status"></small></p>
   </div>
-  <div class="row"><button id="backSyncHelp">‹ Back</button></div>
-  <button id="closeSyncHelp" class="close" aria-label="Close">×</button>
+  <div class="row"><button id="backSync">‹ Back</button></div>
+  <button id="closeSync" class="close" aria-label="Close">×</button>
+</dialog>
+
+<dialog id="welcome">
+  <h2 tabindex="-1" autofocus>Welcome to My Travel Map</h2>
+  <div class="scroll">
+    <p>Every place you've been, on one map. Add the cities you've visited and their countries light up. No account: your places stay on your device.</p>
+    <div id="install">
+      <h3>Install it like an app</h3>
+      <div id="browsers" class="seg" role="group" aria-label="Your browser"><button data-browser="chrome">Chrome</button><button data-browser="firefox">Firefox</button><button data-browser="iphone">iPhone</button></div>
+      <ol data-steps="chrome"><li>Open the browser menu <b>⋮</b></li><li>Tap <b>Add to Home screen</b></li><li>Tap <b>Install</b></li></ol>
+      <ol data-steps="firefox"><li>Open the browser menu <b>⋮</b></li><li>Tap <b>Add to Home screen</b> or <b>Install</b></li></ol>
+      <ol data-steps="iphone"><li>In Safari, tap <b>Share</b></li><li>Tap <b>Add to Home Screen</b></li></ol>
+      <p data-steps="computer">In Chrome or Edge, click the install icon in the address bar.</p>
+    </div>
+    <p class="aside">Using more than one device? They can stay in step. See <button id="welcomeSync" class="textLink" aria-haspopup="dialog">how sync works</button>.</p>
+  </div>
+  <div class="row"><button id="welcomeDone"></button></div>
+  <button id="closeWelcome" class="close" aria-label="Close">×</button>
 </dialog>
 
 <script src="leaflet.js"></script>

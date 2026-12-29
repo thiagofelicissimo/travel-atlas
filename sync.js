@@ -25,10 +25,32 @@ const sameData = (a, b) => a.length === b.length &&
   a.every(p => { const q = match(b, p); return q && q.id === p.id && q.visits.join() === p.visits.join(); });
 
 const config = () => { try { return JSON.parse(localStorage.getItem('sync')); } catch { return null; } };
-const status = text => { $('syncStatus').textContent = text; };
+// A quiet message is only for screen readers: something else on screen already says it
+const status = (text, quiet = false) => {
+  const line = $('syncStatus');
+  line.textContent = text;
+  line.parentElement.className = quiet ? 'quiet' : '';
+  if (!quiet) line.scrollIntoView({ block: 'nearest' });
+};
+// The field to put right gets a mark; an empty one also says what to paste
+let syncCount = 0;
+function mark(id, placeholder) {
+  $(id).parentElement.classList.add('bad');
+  if (placeholder) $(id).placeholder = placeholder;
+}
+const unmark = id => $(id).parentElement.classList.remove('bad');
+for (const id of ['repo', 'token']) $(id).addEventListener('input', () => unmark(id));
 // Shown on the map, so a broken sync doesn't go unnoticed in Settings
-const warn = on => { $('syncWarning').hidden = !on; };
-$('syncWarning').onclick = () => $('settings').showModal();
+const warn = on => { $('syncWarning').hidden = !on; drawSyncRow(); };
+$('syncWarning').onclick = () => { $('settings').showModal(); $('sync').showModal(); };
+// The row in Settings says Off or On, and shows a mark when something is wrong
+function drawSyncRow() {
+  const state = $('syncState'), problem = !$('syncWarning').hidden;
+  state.textContent = problem ? '!' : config() ? 'On' : 'Off';
+  state.className = problem ? 'alert' : '';
+  if (problem) { state.role = 'img'; state.ariaLabel = 'Needs attention'; }
+  else { state.removeAttribute('role'); state.removeAttribute('aria-label'); }
+}
 
 async function github(cfg, path, options = {}) {
   return fetch(`https://api.github.com/repos/${cfg.repo}${path}`, {
@@ -39,7 +61,9 @@ async function github(cfg, path, options = {}) {
 function fail(response) {
   const why = { 401: 'The token was refused. It may have expired.', 403: 'GitHub refused access. Check the token’s permissions.',
     404: 'Repository not found, or the token cannot access it.' };
-  throw new Error(why[response.status] || `GitHub error ${response.status}.`);
+  const field = { 401: 'token', 403: 'token', 404: 'repo' }[response.status];
+  const hint = { 401: 'Token expired? Paste a new one', 403: 'No access. Paste a new token' }[response.status];
+  throw Object.assign(new Error(why[response.status] || `GitHub error ${response.status}.`), { field, hint });
 }
 const toBase64 = text => btoa(Array.from(new TextEncoder().encode(text), c => String.fromCharCode(c)).join(''));
 const fromBase64 = data => new TextDecoder().decode(Uint8Array.from(atob(data.replace(/\s/g, '')), c => c.charCodeAt(0)));
@@ -58,10 +82,10 @@ async function syncOnce() {
   await loaded;
   const cfg = config();
   if (!cfg) return;
-  status('Syncing…');
+  status('Syncing…', true);
   const repo = await github(cfg, '');
   if (!repo.ok) fail(repo);
-  if (!(await repo.json()).private) throw new Error('That repository is public. Use a private one.');
+  if (!(await repo.json()).private) throw Object.assign(new Error('That repository is public. Use a private one.'), { field: 'repo' });
 
   for (let attempt = 0; ; attempt++) {
     const start = structuredClone(places);
@@ -88,7 +112,9 @@ async function syncOnce() {
     if (changed) { channel?.postMessage(0); refresh(); }
     if (!sameData(places, merged)) syncSoon();
     warn(false);
-    status(`Synced at ${new Date().toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' })}.`);
+    unmark('repo'); unmark('token');
+    syncCount++;
+    status(`Synced at ${new Date().toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' })}.`, true);
     return;
   }
 }
@@ -100,7 +126,8 @@ function sync() {
   const run = () => syncOnce().catch(e => {
     // Being offline sorts itself out: no warning for that
     if (e instanceof TypeError) return status('Offline. Changes will sync later.');
-    status(`Not synced. ${e.message}`);
+    if (e.field) mark(e.field, e.hint);
+    status(`Not synced. ${e.message}`, !!e.hint);
     warn(true);
   });
   return navigator.locks ? navigator.locks.request('travel-map-sync', run) : run();
@@ -131,6 +158,8 @@ function drawSyncForm() {
   $('token').placeholder = cfg ? 'Token saved on this device' : 'Access token';
   $('connect').textContent = cfg ? 'Sync now' : 'Connect';
   $('disconnect').hidden = !cfg;
+  unmark('repo'); unmark('token');
+  drawSyncRow();
 }
 
 $('connect').onclick = async () => {
@@ -140,7 +169,11 @@ $('connect').onclick = async () => {
   if (old?.repo !== repo) await tx('readwrite', s => s.delete('base'));
   localStorage.setItem('sync', JSON.stringify({ repo, token }));
   drawSyncForm();
+  const button = $('connect'), before = syncCount;
+  button.textContent = 'Syncing…';
   await sync();
+  button.textContent = syncCount > before ? 'Synced ✓' : 'Sync now';
+  if (syncCount > before) setTimeout(() => { if (button.textContent === 'Synced ✓') button.textContent = config() ? 'Sync now' : 'Connect'; }, 2000);
 };
 $('disconnect').onclick = async () => {
   localStorage.removeItem('sync');
