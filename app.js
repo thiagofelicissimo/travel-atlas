@@ -417,7 +417,7 @@ function editDate(show = false) {
   takenYears = current.visits.map(x => x.slice(0, 4));
   const now = new Date().getFullYear();
   wheelYears = Array.from({ length: now - 1899 }, (_, i) => String(now - i));
-  $('yearWheel').replaceChildren(...wheelYears.map((y, i) => el('li', y, { id: `y${y}`, role: 'option', onclick: () => turnWheel(i),
+  $('yearWheel').replaceChildren(...wheelYears.map((y, i) => el('li', y, { id: `y${y}`, role: 'option', onclick: () => { if (!$('yearWheel').classList.contains('dragged')) turnWheel(i); },
     ...takenYears.includes(y) && { className: 'taken', ariaDisabled: 'true', ariaLabel: `${y}, already added` } })));
   // It starts on the newest year that can still be added
   $('yearWheel').scrollTop = Math.max(0, wheelYears.findIndex(y => !takenYears.includes(y))) * $('yearWheel').firstChild.offsetHeight;
@@ -537,6 +537,36 @@ $('showYear').onclick = () => { folding(() => editDate(true)); $('yearWheel').fo
 $('cancelYear').onclick = () => folding(() => editDate());
 $('okYear').onclick = () => pickVisit(wheelYears[wheelIndex()]);
 $('yearWheel').onscroll = markWheel;
+// A finger drags the wheel by itself; a mouse needs this. Snapping waits until the wheel is let go and has
+// glided onto a year, or it would jump there
+let drag = null;
+$('yearWheel').onpointerdown = e => {
+  if (e.pointerType !== 'mouse' || e.button) return;
+  drag = { y: e.clientY, from: $('yearWheel').scrollTop, last: e.clientY, at: e.timeStamp, speed: 0, moved: false };
+};
+$('yearWheel').onpointermove = e => {
+  if (!drag) return;
+  const w = $('yearWheel');
+  // A shaky click is still a click
+  if (!drag.moved && Math.abs(e.clientY - drag.y) < 4) return;
+  if (!drag.moved) { drag.moved = true; w.setPointerCapture(e.pointerId); w.classList.add('dragged'); }
+  drag.speed = (drag.last - e.clientY) / Math.max(1, e.timeStamp - drag.at);
+  drag.last = e.clientY; drag.at = e.timeStamp;
+  w.scrollTop = drag.from + drag.y - e.clientY;
+};
+$('yearWheel').onpointerup = $('yearWheel').onpointercancel = e => {
+  if (!drag) return;
+  const w = $('yearWheel'), { moved, speed, at } = drag;
+  drag = null;
+  if (!moved) return;
+  // Let go while still moving, it carries on a little
+  const glide = e.timeStamp - at < 80 ? speed * 150 : 0, row = w.firstChild.offsetHeight;
+  const i = Math.max(0, Math.min(wheelYears.length - 1, Math.round((w.scrollTop + glide) / row)));
+  const rest = () => { if (!drag) w.classList.remove('dragged'); };
+  if (Math.abs(w.scrollTop - i * row) < 1) return rest();
+  w.addEventListener('scrollend', rest, { once: true });
+  turnWheel(i);
+};
 $('yearWheel').onkeydown = e => {
   const step = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 }[e.key];
   if (step) turnWheel(Math.max(0, Math.min(wheelYears.length - 1, wheelIndex() + step)));
