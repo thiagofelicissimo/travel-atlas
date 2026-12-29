@@ -68,6 +68,8 @@
     <ul id="visits"></ul>
     <div id="visitsBar" aria-hidden="true" hidden><i></i></div>
     <button id="showYear">+ Add a visit</button>
+    <div id="yearRow"><input id="year" type="number" inputmode="numeric" min="1900" placeholder="Year" aria-label="Year"><button id="addVisit" class="primary">Add</button></div>
+    <p id="err" role="alert"></p>
     <div id="yearPick" role="group" aria-label="Choose a year" hidden>
       <div class="wheelBox"><ul id="yearWheel" role="listbox" aria-label="Year" tabindex="0"></ul></div>
     </div>
@@ -106,7 +108,7 @@
 <dialog id="settings">
   <div class="titleRow">
     <h2 tabindex="-1" autofocus>Settings</h2>
-    <button id="openAbout" class="small" aria-label="About and install" title="About and install" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v7"/><circle cx="12" cy="6.5" r="1.8"/></svg></button>
+    <button id="openAbout" class="small" aria-label="About" title="About" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v7"/><circle cx="12" cy="6.5" r="1.8"/></svg></button>
   </div>
   <div id="settingsBody" class="scroll">
   <h3>Map colours</h3>
@@ -148,13 +150,12 @@
   </div>
   <div class="scroll">
     <p>Every place you've been, on one map. Add the cities you've visited and their countries light up. No account: your places stay on your device.</p>
-    <div>
+    <div id="install">
       <h3>Install it like an app</h3>
       <div id="browsers" class="seg" role="group" aria-label="Your browser"><button data-browser="chrome">Chrome</button><button data-browser="firefox">Firefox</button><button data-browser="iphone">iPhone</button></div>
       <ol data-steps="chrome"><li>Open the browser menu <b>⋮</b></li><li>Tap <b>Add to Home screen</b>, then <b>Install</b></li></ol>
       <ol data-steps="firefox"><li>Open the browser menu <b>⋮</b></li><li>Tap <b>Add to Home screen</b> or <b>Install</b></li></ol>
       <ol data-steps="iphone"><li>In Safari, tap <b>Share</b></li><li>Tap <b>Add to Home Screen</b></li></ol>
-      <p data-steps="computer">In Chrome or Edge, click the install icon in the address bar.</p>
     </div>
     <p class="aside">Using more than one device? See <button id="welcomeSync" class="textLink" aria-haspopup="dialog">how sync works</button>.</p>
   </div>

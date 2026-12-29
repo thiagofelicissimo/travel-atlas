@@ -181,21 +181,31 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;vertical-align:-.06em;border-radius:.17em;box-shadow:0 0 0 1px #10323c2e}
 #remove{position:absolute;right:0;top:50%;margin-top:-20px;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%}
 #remove svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.visitCard{position:relative;box-sizing:border-box;padding:6px 14px 0}
+/* flow-root keeps the room under its last item inside the card */
+.visitCard{display:flow-root;position:relative;box-sizing:border-box;padding:6px 14px 0}
 /* Its box runs from where the list cuts off to the foot of the card, and the words are in the middle of it.
    Alone in the card, its box is the whole card, the 6px above it included */
 #showYear{display:block;width:100%;text-align:left;background:none;border:0;box-shadow:none;height:48px;padding:0;color:#0f5c63;font-weight:600}
 #visits:empty~#showYear{height:50px;padding-bottom:6px}
+/* A computer's field to type a year in: 8px from the card's sides and foot */
+#yearRow{display:flex;gap:8px;margin:4px -6px 8px}
+#yearRow[hidden]{display:none}
+#visits:empty~#yearRow{margin-top:2px}
 #added{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 12px;padding:4px 5px 4px 16px;border-radius:999px;background:#0f5c631f;color:#0f5c63;font-weight:600}
 #added span{flex:1}
 #added button{font-weight:400;padding:6px 16px}
+#year{flex:1;height:44px;padding:0 16px;background:#10323c12;appearance:textfield}
+#year::-webkit-inner-spin-button,#year::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#year:focus-visible{outline-offset:0}
+#addVisit{flex:none;width:96px;height:44px;padding-block:0}
+#err{color:#a32020;margin:-2px 11px 10px}
+#err:empty{display:none}
+#yearPick{margin-bottom:6px}
 #yearPick.leaving{position:absolute;left:14px;right:14px}
 /* Five years show, three on a short screen, with the chosen one on a band in the middle */
 .wheelBox{--row:38px;--rows:5;position:relative;height:calc(var(--row) * var(--rows))}
 .wheelBox::before{content:'';position:absolute;left:0;right:0;top:calc(50% - var(--row) / 2);height:var(--row);border-radius:10px;background:#10323c14}
-#yearWheel{position:relative;box-sizing:border-box;height:100%;margin:0;padding:calc(var(--row) * (var(--rows) - 1) / 2) 0;list-style:none;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;text-align:center;cursor:grab;user-select:none;outline:0;border-radius:10px}
-#yearWheel.byHand{scroll-snap-type:none}
-#yearWheel.grabbed{cursor:grabbing}
+#yearWheel{position:relative;box-sizing:border-box;height:100%;margin:0;padding:calc(var(--row) * (var(--rows) - 1) / 2) 0;list-style:none;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;text-align:center;cursor:pointer;outline:0;border-radius:10px}
 #yearWheel li{height:var(--row);line-height:var(--row);scroll-snap-align:center;font-size:1.5rem;scale:.67;opacity:.22;transition:opacity .12s,scale .12s}
 #yearWheel li[data-far="0"]{opacity:1;scale:1}
 #yearWheel li[data-far="1"]{opacity:.55;scale:.8}

@@ -401,7 +401,9 @@ function open(p, fromList = false, note = '') {
 let justAdded = false;
 // The date just removed, which Undo brings back
 let removed = null;
-// Years are picked on a wheel, as typing on a phone shoves the window about. It is newest first and takes the list's place, so no ×
+// A phone's keyboard shoves the window about, so a touch screen gets a year wheel. A computer gets a field to type in
+const typing = () => !matchMedia('(pointer: coarse)').matches;
+// Either stays folded away until it is asked for. The wheel is newest first and takes the list's place, so no ×
 // is beside it. Years already added stay on it, ticked, and can't be added again
 let wheelYears = [], takenYears = [];
 const wheelIndex = () => {
@@ -409,16 +411,20 @@ const wheelIndex = () => {
   return Math.max(0, Math.min(wheelYears.length - 1, Math.round(w.scrollTop / row)));
 };
 function editDate(show = false) {
-  halt();
-  $('yearPick').hidden = !show;
+  const typed = typing();
+  $('year').value = '';
+  $('year').max = new Date().getFullYear();
+  $('yearRow').hidden = !(show && typed);
+  $('yearPick').hidden = !(show && !typed);
   $('showYear').hidden = show;
-  $('visits').hidden = show;
-  $('yearActs').hidden = !show;
-  if (!show) return;
+  $('visits').hidden = show && !typed;
+  $('yearActs').hidden = !show || typed;
+  $('err').textContent = '';
+  if (!show || typed) return;
   takenYears = current.visits.map(x => x.slice(0, 4));
   const now = new Date().getFullYear();
   wheelYears = Array.from({ length: now - 1899 }, (_, i) => String(now - i));
-  $('yearWheel').replaceChildren(...wheelYears.map((y, i) => el('li', y, { id: `y${y}`, role: 'option', onclick: () => { if (!dragged) turnWheel(i); },
+  $('yearWheel').replaceChildren(...wheelYears.map((y, i) => el('li', y, { id: `y${y}`, role: 'option', onclick: () => turnWheel(i),
     ...takenYears.includes(y) && { className: 'taken', ariaDisabled: 'true', ariaLabel: `${y}, already added` } })));
   // It starts on the newest year that can still be added
   $('yearWheel').scrollTop = Math.max(0, wheelYears.findIndex(y => !takenYears.includes(y))) * $('yearWheel').firstChild.offsetHeight;
@@ -431,7 +437,7 @@ let settle = () => {};
 function folding(change) {
   settle();
   const pick = $('yearPick'), card = pick.parentElement;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+  if (typing() || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
   const from = card.offsetHeight, was = !pick.hidden, top = pick.offsetTop;
   change();
   const to = card.offsetHeight, is = !pick.hidden, timing = { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)' };
@@ -463,49 +469,9 @@ function markWheel() {
   $('okYear').disabled = taken;
 }
 
-// A finger scrolls the wheel as it scrolls anything, and the browser rests it on a year. A mouse gets none of
-// that for free, and the browser's snapping fights whatever moves the wheel for it. So with a mouse the
-// snapping is off (byHand) and every movement is made here
-let aim = null, frame = 0;
-const halt = () => { cancelAnimationFrame(frame); aim = null; };
-// The year the wheel is on, or is on its way to
-const chosen = () => aim ?? wheelIndex();
 function turnWheel(i) {
-  const w = $('yearWheel'), row = w.firstChild.offsetHeight;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  i = Math.max(0, Math.min(wheelYears.length - 1, i));
-  if (still || !w.classList.contains('byHand')) {
-    halt();
-    w.scrollTo({ top: i * row, behavior: still ? 'auto' : 'smooth' });
-    return;
-  }
-  const going = aim !== null;
-  aim = i;
-  if (going) return;
-  let at = w.scrollTop, then = performance.now();
-  const step = now => {
-    at += (aim * row - at) * (1 - Math.exp(-Math.max(0, now - then) / 70));
-    then = now;
-    const there = Math.abs(aim * row - at) < .6;
-    w.scrollTop = there ? aim * row : at;
-    if (there) aim = null;
-    else frame = requestAnimationFrame(step);
-  };
-  frame = requestAnimationFrame(step);
+  $('yearWheel').scrollTo({ top: i * $('yearWheel').firstChild.offsetHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
-
-// One notch of a mouse wheel is one year. A trackpad sends many small moves, which add up to years
-let rolled = 0;
-$('yearWheel').addEventListener('wheel', e => {
-  if (e.ctrlKey) return;
-  e.preventDefault();
-  $('yearWheel').classList.add('byHand');
-  const by = e.deltaY * (e.deltaMode ? 40 : 1);
-  let years = Math.sign(by);
-  if (Math.abs(by) < 40) { rolled += by; years = Math.trunc(rolled / 40); rolled -= years * 40; }
-  else rolled = 0;
-  if (years) turnWheel(chosen() + years);
-}, { passive: false });
 
 // A phone shows its scroll bar only while scrolling, so a long list of years has one that stays. It runs
 // from the first × to the last, outside the card like the other windows' bars
@@ -574,46 +540,38 @@ function pickVisit(y) {
   [...$('visits').children].find(li => li.firstChild.textContent.includes(y))?.scrollIntoView({ block: 'nearest' });
   save(); render();
 }
-$('showYear').onclick = () => { folding(() => editDate(true)); $('yearWheel').focus({ preventScroll: true }); };
+$('showYear').onclick = () => { folding(() => editDate(true)); $(typing() ? 'year' : 'yearWheel').focus({ preventScroll: true }); };
 $('cancelYear').onclick = () => folding(() => editDate());
-$('okYear').onclick = () => pickVisit(wheelYears[chosen()]);
+$('okYear').onclick = () => pickVisit(wheelYears[wheelIndex()]);
 $('yearWheel').onscroll = markWheel;
-// Dragging with the mouse. Let go while moving, the wheel carries on a little
-let drag = null, dragged = false;
-$('yearWheel').onpointerdown = e => {
-  const w = $('yearWheel'), mouse = e.pointerType === 'mouse';
-  w.classList.toggle('byHand', mouse);
-  dragged = false;
-  if (!mouse || e.button) return;
-  halt();
-  drag = { from: e.clientY, top: w.scrollTop, trail: [[e.timeStamp, e.clientY]] };
-};
-$('yearWheel').onpointermove = e => {
-  if (!drag) return;
-  const w = $('yearWheel');
-  // A shaky click is still a click
-  if (!dragged && Math.abs(e.clientY - drag.from) < 4) return;
-  if (!dragged) { dragged = true; w.setPointerCapture(e.pointerId); w.classList.add('grabbed'); }
-  drag.trail.push([e.timeStamp, e.clientY]);
-  w.scrollTop = drag.top + drag.from - e.clientY;
-};
-$('yearWheel').onpointerup = $('yearWheel').onpointercancel = e => {
-  if (!drag) return;
-  const w = $('yearWheel'), row = w.firstChild.offsetHeight;
-  // Speed over the last tenth of a second: none if the mouse had stopped
-  const [at, y] = drag.trail.find(p => e.timeStamp - p[0] < 100) || [e.timeStamp, e.clientY];
-  const glide = e.timeStamp > at ? (y - e.clientY) / (e.timeStamp - at) * 160 : 0;
-  drag = null;
-  w.classList.remove('grabbed');
-  turnWheel(Math.round((w.scrollTop + glide) / row));
-};
 $('yearWheel').onkeydown = e => {
   const step = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 }[e.key];
-  if (step) turnWheel(chosen() + step);
-  else if (e.key === 'Enter') pickVisit(wheelYears[chosen()]);
+  if (step) turnWheel(Math.max(0, Math.min(wheelYears.length - 1, wheelIndex() + step)));
+  else if (e.key === 'Enter') pickVisit(wheelYears[wheelIndex()]);
   else return;
   e.preventDefault();
 };
+// Saves whatever is typed. An empty field means "no date", which is fine.
+async function addTypedDate() {
+  const y = $('year').value;
+  if (!y && !$('year').validity.badInput) { editDate(); return true; }
+  const now = new Date().getFullYear();
+  if (!validDate(y) || y.length !== 4 || +y > now) { $('err').textContent = `Enter a year from 1900 to ${now}.`; $('year').focus(); $('err').scrollIntoView({ block: 'nearest' }); return false; }
+  const changed = !current.visits.includes(y);
+  if (changed) current.visits = [...current.visits, y].sort();
+  // The window answers at once, before saving and redrawing the map
+  $('err').textContent = ''; editDate();
+  drawVisits();
+  if (changed) dropNote();
+  // A long list scrolls: show the year just entered
+  [...$('visits').children].find(li => li.firstChild.textContent.startsWith(y))?.scrollIntoView({ block: 'nearest' });
+  if (changed) { save(); render(); }
+  return true;
+}
+$('addVisit').onclick = addTypedDate;
+// Keep the keyboard open until the tap lands: closing it moves the window from under the finger
+$('addVisit').onpointerdown = e => e.preventDefault();
+$('year').onkeydown = e => { if (e.key === 'Enter') addTypedDate(); };
 // The window closes first, so a slow or failing save or redraw can't leave it standing
 const removeCurrent = () => {
   places = places.filter(p => p !== current);
@@ -626,13 +584,15 @@ $('remove').onclick = async () => {
   if (!await popUp(`Delete ${current.name}?`, { text: 'Its dates will be deleted too.', ok: 'Delete', cancel: 'Cancel', danger: true })) return;
   removeCurrent();
 };
-// Back returns to the list or the map
-$('back').onclick = () => { $('edit').close(); if (cameFromList) showList(true); };
-$('showOnMap').onclick = () => {
+// Back saves a typed date, then returns to the list or the map
+$('back').onclick = async () => { if (await addTypedDate()) { $('edit').close(); if (cameFromList) showList(true); } };
+$('showOnMap').onclick = async () => {
+  if (!await addTypedDate()) return;
   $('edit').close();
   map.setView([current.lat, current.lon], Math.max(map.getZoom(), 6));
 };
-$('closeEdit').onclick = () => $('edit').close();
+// Close saves it too
+$('closeEdit').onclick = async () => { if (await addTypedDate()) $('edit').close(); };
 // Android's back button and Esc act as Back
 // With the year wheel out, it only puts the wheel away
 $('edit').oncancel = e => { e.preventDefault(); $($('yearActs').hidden ? 'back' : 'cancelYear').click(); };
@@ -984,7 +944,7 @@ $('openSettings').onclick = () => $('settings').showModal();
 $('openSync').onclick = $('welcomeSync').onclick = () => $('sync').showModal();
 $('backSync').onclick = () => $('sync').close();
 
-// What the app is and how to install it: shown on the first visit, and from the "i" in Settings after that
+// What the app is, and on a phone how to install it: shown on the first visit, and from the "i" in Settings after that
 function showBrowser(name) {
   for (const b of $('browsers').children) b.ariaPressed = String(b.dataset.browser === name);
   for (const steps of $('welcome').querySelectorAll('[data-steps]')) steps.hidden = steps.dataset.steps !== name;
@@ -992,8 +952,8 @@ function showBrowser(name) {
 function showWelcome(first) {
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const phone = apple || matchMedia('(pointer: coarse)').matches;
-  $('browsers').hidden = !phone;
-  showBrowser(!phone ? 'computer' : apple ? 'iphone' : /Firefox/.test(navigator.userAgent) ? 'firefox' : 'chrome');
+  $('install').hidden = !phone;
+  showBrowser(apple ? 'iphone' : /Firefox/.test(navigator.userAgent) ? 'firefox' : 'chrome');
   $('welcomeDone').textContent = first ? 'Start exploring' : '‹ Back';
   $('welcomeDone').className = first ? 'primary' : '';
   // On the first visit the blue button is the way out, so there is no × under it
