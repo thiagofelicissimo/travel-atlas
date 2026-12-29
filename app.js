@@ -782,6 +782,28 @@ function bendGlass() {
 document.querySelector('.leaflet-control-zoom').classList.add('glass');
 if (/Chrome\//.test(navigator.userAgent) && !matchMedia('(prefers-reduced-transparency: reduce)').matches) bendGlass();
 
+// A card cut off where a list scrolls ends in round corners, like a whole one. Only a card is ever rounded,
+// and no further than it shows, so the headings and notes between cards never lose a letter to a corner
+const CARDS = '#totals,#continents,#years,#palettes,#places>li:not(.empty),#results,.card';
+for (const box of document.querySelectorAll('.scroll,#places')) {
+  const round = () => {
+    const { top, bottom } = box.getBoundingClientRect();
+    let above = 0, below = 0;
+    for (const card of box.querySelectorAll(CARDS)) {
+      const r = card.getBoundingClientRect();
+      if (r.top < top - .5 && r.bottom > top) above = Math.min(20, r.bottom - top);
+      if (r.bottom > bottom + .5 && r.top < bottom) below = Math.min(20, bottom - r.top);
+    }
+    const style = getComputedStyle(box);
+    box.classList.toggle('rounded', above > 0 || below > 0);
+    for (const [name, value] of [['--above', `${above}px`], ['--below', `${below}px`], ['--left', style.paddingLeft], ['--right', style.paddingRight]])
+      box.style.setProperty(name, value);
+  };
+  box.addEventListener('scroll', round, { passive: true });
+  new ResizeObserver(round).observe(box);
+  new MutationObserver(round).observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+}
+
 // Stats, always over every place, whatever year the map shows
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 // The continents whose countries are on show
@@ -833,14 +855,16 @@ function drawStats() {
     b.onclick = () => { $('statsScreen').close(); pickYear(r.y); showChips(true); };
     li.append(b); return li;
   }));
+  // Places with no year are in none of the rows above, so they have one of their own
+  const undated = places.filter(p => !p.visits.length);
   if (!rows.length) $('years').append(el('li', 'No years added yet.'));
-
-  const undated = places.filter(p => !p.visits.length).length;
+  else if (undated.length) {
+    const li = el('li', '', { className: 'undated' }), towns = undated.every(p => p.type !== 'country');
+    li.append(el('b', 'No year'), el('small', towns ? count(undated.length, 'city', 'cities') : count(undated.length, 'place', 'places')));
+    $('years').append(li);
+  }
   const others = [...visited].filter(cc => !world.includes(cc)).map(countryName).sort();
-  $('statsNotes').textContent = [
-    undated && `${count(undated, 'place has', 'places have')} no year, so the yearly figures leave ${undated === 1 ? 'it' : 'them'} out.`,
-    others.length && `Not counted among the ${world.length} countries: ${others.join(', ')}.`
-  ].filter(Boolean).join(' ');
+  $('statsNotes').textContent = others.length ? `Not counted among the ${world.length} countries: ${others.join(', ')}.` : '';
 }
 $('openStats').onclick = () => { drawStats(); $('statsScreen').showModal(); $('statsBody').scrollTop = 0; };
 $('closeStats').onclick = () => $('statsScreen').close();
