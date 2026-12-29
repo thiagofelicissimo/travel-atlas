@@ -409,6 +409,7 @@ const wheelIndex = () => {
   return Math.max(0, Math.min(wheelYears.length - 1, Math.round(w.scrollTop / row)));
 };
 function editDate(show = false) {
+  halt();
   $('yearPick').hidden = !show;
   $('showYear').hidden = show;
   $('visits').hidden = show;
@@ -417,7 +418,7 @@ function editDate(show = false) {
   takenYears = current.visits.map(x => x.slice(0, 4));
   const now = new Date().getFullYear();
   wheelYears = Array.from({ length: now - 1899 }, (_, i) => String(now - i));
-  $('yearWheel').replaceChildren(...wheelYears.map((y, i) => el('li', y, { id: `y${y}`, role: 'option', onclick: () => { if (!$('yearWheel').classList.contains('dragged')) turnWheel(i); },
+  $('yearWheel').replaceChildren(...wheelYears.map((y, i) => el('li', y, { id: `y${y}`, role: 'option', onclick: () => { if (!dragged) turnWheel(i); },
     ...takenYears.includes(y) && { className: 'taken', ariaDisabled: 'true', ariaLabel: `${y}, already added` } })));
   // It starts on the newest year that can still be added
   $('yearWheel').scrollTop = Math.max(0, wheelYears.findIndex(y => !takenYears.includes(y))) * $('yearWheel').firstChild.offsetHeight;
@@ -462,9 +463,49 @@ function markWheel() {
   $('okYear').disabled = taken;
 }
 
+// A finger scrolls the wheel as it scrolls anything, and the browser rests it on a year. A mouse gets none of
+// that for free, and the browser's snapping fights whatever moves the wheel for it. So with a mouse the
+// snapping is off (byHand) and every movement is made here
+let aim = null, frame = 0;
+const halt = () => { cancelAnimationFrame(frame); aim = null; };
+// The year the wheel is on, or is on its way to
+const chosen = () => aim ?? wheelIndex();
 function turnWheel(i) {
-  $('yearWheel').scrollTo({ top: i * $('yearWheel').firstChild.offsetHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const w = $('yearWheel'), row = w.firstChild.offsetHeight;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  i = Math.max(0, Math.min(wheelYears.length - 1, i));
+  if (still || !w.classList.contains('byHand')) {
+    halt();
+    w.scrollTo({ top: i * row, behavior: still ? 'auto' : 'smooth' });
+    return;
+  }
+  const going = aim !== null;
+  aim = i;
+  if (going) return;
+  let at = w.scrollTop, then = performance.now();
+  const step = now => {
+    at += (aim * row - at) * (1 - Math.exp(-Math.max(0, now - then) / 70));
+    then = now;
+    const there = Math.abs(aim * row - at) < .6;
+    w.scrollTop = there ? aim * row : at;
+    if (there) aim = null;
+    else frame = requestAnimationFrame(step);
+  };
+  frame = requestAnimationFrame(step);
 }
+
+// One notch of a mouse wheel is one year. A trackpad sends many small moves, which add up to years
+let rolled = 0;
+$('yearWheel').addEventListener('wheel', e => {
+  if (e.ctrlKey) return;
+  e.preventDefault();
+  $('yearWheel').classList.add('byHand');
+  const by = e.deltaY * (e.deltaMode ? 40 : 1);
+  let years = Math.sign(by);
+  if (Math.abs(by) < 40) { rolled += by; years = Math.trunc(rolled / 40); rolled -= years * 40; }
+  else rolled = 0;
+  if (years) turnWheel(chosen() + years);
+}, { passive: false });
 
 // A phone shows its scroll bar only while scrolling, so a long list of years has one that stays. It runs
 // from the first × to the last, outside the card like the other windows' bars
@@ -535,42 +576,41 @@ function pickVisit(y) {
 }
 $('showYear').onclick = () => { folding(() => editDate(true)); $('yearWheel').focus({ preventScroll: true }); };
 $('cancelYear').onclick = () => folding(() => editDate());
-$('okYear').onclick = () => pickVisit(wheelYears[wheelIndex()]);
+$('okYear').onclick = () => pickVisit(wheelYears[chosen()]);
 $('yearWheel').onscroll = markWheel;
-// A finger drags the wheel by itself; a mouse needs this. Snapping waits until the wheel is let go and has
-// glided onto a year, or it would jump there
-let drag = null;
+// Dragging with the mouse. Let go while moving, the wheel carries on a little
+let drag = null, dragged = false;
 $('yearWheel').onpointerdown = e => {
-  if (e.pointerType !== 'mouse' || e.button) return;
-  drag = { y: e.clientY, from: $('yearWheel').scrollTop, last: e.clientY, at: e.timeStamp, speed: 0, moved: false };
+  const w = $('yearWheel'), mouse = e.pointerType === 'mouse';
+  w.classList.toggle('byHand', mouse);
+  dragged = false;
+  if (!mouse || e.button) return;
+  halt();
+  drag = { from: e.clientY, top: w.scrollTop, trail: [[e.timeStamp, e.clientY]] };
 };
 $('yearWheel').onpointermove = e => {
   if (!drag) return;
   const w = $('yearWheel');
   // A shaky click is still a click
-  if (!drag.moved && Math.abs(e.clientY - drag.y) < 4) return;
-  if (!drag.moved) { drag.moved = true; w.setPointerCapture(e.pointerId); w.classList.add('dragged'); }
-  drag.speed = (drag.last - e.clientY) / Math.max(1, e.timeStamp - drag.at);
-  drag.last = e.clientY; drag.at = e.timeStamp;
-  w.scrollTop = drag.from + drag.y - e.clientY;
+  if (!dragged && Math.abs(e.clientY - drag.from) < 4) return;
+  if (!dragged) { dragged = true; w.setPointerCapture(e.pointerId); w.classList.add('grabbed'); }
+  drag.trail.push([e.timeStamp, e.clientY]);
+  w.scrollTop = drag.top + drag.from - e.clientY;
 };
 $('yearWheel').onpointerup = $('yearWheel').onpointercancel = e => {
   if (!drag) return;
-  const w = $('yearWheel'), { moved, speed, at } = drag;
+  const w = $('yearWheel'), row = w.firstChild.offsetHeight;
+  // Speed over the last tenth of a second: none if the mouse had stopped
+  const [at, y] = drag.trail.find(p => e.timeStamp - p[0] < 100) || [e.timeStamp, e.clientY];
+  const glide = e.timeStamp > at ? (y - e.clientY) / (e.timeStamp - at) * 160 : 0;
   drag = null;
-  if (!moved) return;
-  // Let go while still moving, it carries on a little
-  const glide = e.timeStamp - at < 80 ? speed * 150 : 0, row = w.firstChild.offsetHeight;
-  const i = Math.max(0, Math.min(wheelYears.length - 1, Math.round((w.scrollTop + glide) / row)));
-  const rest = () => { if (!drag) w.classList.remove('dragged'); };
-  if (Math.abs(w.scrollTop - i * row) < 1) return rest();
-  w.addEventListener('scrollend', rest, { once: true });
-  turnWheel(i);
+  w.classList.remove('grabbed');
+  turnWheel(Math.round((w.scrollTop + glide) / row));
 };
 $('yearWheel').onkeydown = e => {
   const step = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 }[e.key];
-  if (step) turnWheel(Math.max(0, Math.min(wheelYears.length - 1, wheelIndex() + step)));
-  else if (e.key === 'Enter') pickVisit(wheelYears[wheelIndex()]);
+  if (step) turnWheel(chosen() + step);
+  else if (e.key === 'Enter') pickVisit(wheelYears[chosen()]);
   else return;
   e.preventDefault();
 };
