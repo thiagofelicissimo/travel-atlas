@@ -401,9 +401,7 @@ function open(p, fromList = false, note = '') {
 let justAdded = false;
 // The date just removed, which Undo brings back
 let removed = null;
-// A phone's keyboard shoves the window about, so a touch screen gets a year wheel. A computer gets a field to type in
-const typing = () => !matchMedia('(pointer: coarse)').matches;
-// Either stays folded away until it is asked for. The wheel is newest first and takes the list's place, so no ×
+// Years are picked on a wheel, as typing on a phone shoves the window about. It is newest first and takes the list's place, so no ×
 // is beside it. Years already added stay on it, ticked, and can't be added again
 let wheelYears = [], takenYears = [];
 const wheelIndex = () => {
@@ -411,16 +409,11 @@ const wheelIndex = () => {
   return Math.max(0, Math.min(wheelYears.length - 1, Math.round(w.scrollTop / row)));
 };
 function editDate(show = false) {
-  const typed = typing();
-  $('year').value = '';
-  $('year').max = new Date().getFullYear();
-  $('yearRow').hidden = !(show && typed);
-  $('yearPick').hidden = !(show && !typed);
+  $('yearPick').hidden = !show;
   $('showYear').hidden = show;
-  $('visits').hidden = show && !typed;
-  $('yearActs').hidden = !show || typed;
-  $('err').textContent = '';
-  if (!show || typed) return;
+  $('visits').hidden = show;
+  $('yearActs').hidden = !show;
+  if (!show) return;
   takenYears = current.visits.map(x => x.slice(0, 4));
   const now = new Date().getFullYear();
   wheelYears = Array.from({ length: now - 1899 }, (_, i) => String(now - i));
@@ -437,7 +430,7 @@ let settle = () => {};
 function folding(change) {
   settle();
   const pick = $('yearPick'), card = pick.parentElement;
-  if (typing() || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
   const from = card.offsetHeight, was = !pick.hidden, top = pick.offsetTop;
   change();
   const to = card.offsetHeight, is = !pick.hidden, timing = { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)' };
@@ -540,7 +533,7 @@ function pickVisit(y) {
   [...$('visits').children].find(li => li.firstChild.textContent.includes(y))?.scrollIntoView({ block: 'nearest' });
   save(); render();
 }
-$('showYear').onclick = () => { folding(() => editDate(true)); $(typing() ? 'year' : 'yearWheel').focus({ preventScroll: true }); };
+$('showYear').onclick = () => { folding(() => editDate(true)); $('yearWheel').focus({ preventScroll: true }); };
 $('cancelYear').onclick = () => folding(() => editDate());
 $('okYear').onclick = () => pickVisit(wheelYears[wheelIndex()]);
 $('yearWheel').onscroll = markWheel;
@@ -551,27 +544,6 @@ $('yearWheel').onkeydown = e => {
   else return;
   e.preventDefault();
 };
-// Saves whatever is typed. An empty field means "no date", which is fine.
-async function addTypedDate() {
-  const y = $('year').value;
-  if (!y && !$('year').validity.badInput) { editDate(); return true; }
-  const now = new Date().getFullYear();
-  if (!validDate(y) || y.length !== 4 || +y > now) { $('err').textContent = `Enter a year from 1900 to ${now}.`; $('year').focus(); $('err').scrollIntoView({ block: 'nearest' }); return false; }
-  const changed = !current.visits.includes(y);
-  if (changed) current.visits = [...current.visits, y].sort();
-  // The window answers at once, before saving and redrawing the map
-  $('err').textContent = ''; editDate();
-  drawVisits();
-  if (changed) dropNote();
-  // A long list scrolls: show the year just entered
-  [...$('visits').children].find(li => li.firstChild.textContent.startsWith(y))?.scrollIntoView({ block: 'nearest' });
-  if (changed) { save(); render(); }
-  return true;
-}
-$('addVisit').onclick = addTypedDate;
-// Keep the keyboard open until the tap lands: closing it moves the window from under the finger
-$('addVisit').onpointerdown = e => e.preventDefault();
-$('year').onkeydown = e => { if (e.key === 'Enter') addTypedDate(); };
 // The window closes first, so a slow or failing save or redraw can't leave it standing
 const removeCurrent = () => {
   places = places.filter(p => p !== current);
@@ -584,15 +556,13 @@ $('remove').onclick = async () => {
   if (!await popUp(`Delete ${current.name}?`, { text: 'Its dates will be deleted too.', ok: 'Delete', cancel: 'Cancel', danger: true })) return;
   removeCurrent();
 };
-// Back saves a typed date, then returns to the list or the map
-$('back').onclick = async () => { if (await addTypedDate()) { $('edit').close(); if (cameFromList) showList(true); } };
-$('showOnMap').onclick = async () => {
-  if (!await addTypedDate()) return;
+// Back returns to the list or the map
+$('back').onclick = () => { $('edit').close(); if (cameFromList) showList(true); };
+$('showOnMap').onclick = () => {
   $('edit').close();
   map.setView([current.lat, current.lon], Math.max(map.getZoom(), 6));
 };
-// Close saves it too
-$('closeEdit').onclick = async () => { if (await addTypedDate()) $('edit').close(); };
+$('closeEdit').onclick = () => $('edit').close();
 // Android's back button and Esc act as Back
 // With the year wheel out, it only puts the wheel away
 $('edit').oncancel = e => { e.preventDefault(); $($('yearActs').hidden ? 'back' : 'cancelYear').click(); };

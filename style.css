@@ -186,14 +186,9 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
    Alone in the card, its box is the whole card, the 6px above it included */
 #showYear{display:block;width:100%;text-align:left;background:none;border:0;box-shadow:none;height:48px;padding:0;color:#0f5c63;font-weight:600}
 #visits:empty~#showYear{height:50px;padding-bottom:6px}
-#yearRow{display:flex;gap:6px;background:#10323c12;border-radius:999px;padding:4px;margin:4px 0}
 #added{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 12px;padding:4px 5px 4px 16px;border-radius:999px;background:#0f5c631f;color:#0f5c63;font-weight:600}
 #added span{flex:1}
 #added button{font-weight:400;padding:6px 16px}
-#year{flex:1;background:none}
-#addVisit{flex:none;width:96px}
-#err{color:#a32020;margin:4px 0}
-#err:empty{display:none}
 #yearPick.leaving{position:absolute;left:14px;right:14px}
 /* Five years show, three on a short screen, with the chosen one on a band in the middle */
 .wheelBox{--row:38px;--rows:5;position:relative;height:calc(var(--row) * var(--rows))}
