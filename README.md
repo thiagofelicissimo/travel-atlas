@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/logo.png" width="128" alt="My Travel Map logo">
+  <img src="docs/logo.png" width="128" alt="Travel Atlas logo">
 </p>
 
-<h1 align="center">My Travel Map</h1>
+<h1 align="center">Travel Atlas</h1>
 
 <p align="center"><b>Every place you've been, on one map.</b><br>
 No account, no ads, no server of its own. Works offline and installs like an app.</p>
