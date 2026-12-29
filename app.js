@@ -824,8 +824,28 @@ if (/Chrome\//.test(navigator.userAgent) && !matchMedia('(prefers-reduced-transp
 // A card cut off where a list scrolls ends in round corners, like a whole one. Only a card is ever rounded,
 // and no further than it shows, so the headings and notes between cards never lose a letter to a corner
 const CARDS = '#totals,#continents,#years,#palettes,#places>li:not(.empty),#results,.card';
+// Each also has its own scroll bar, outside the cards, stopping short of the window's round corners. The
+// browser's runs right into them
 for (const box of document.querySelectorAll('.scroll,#places')) {
+  const dialog = box.closest('dialog'), bar = el('div', '', { className: 'edgeBar', hidden: true });
+  bar.ariaHidden = 'true';
+  bar.append(el('i'));
+  dialog.append(bar);
+  const drawBar = () => {
+    const height = box.clientHeight - 48, long = height > 0 && box.scrollHeight > box.clientHeight + 1;
+    bar.hidden = !long;
+    if (!long) return;
+    // Offsets, not rectangles, which are off while a window is still growing into place
+    let top = 24;
+    for (let e = box; e && e !== dialog; e = e.offsetParent) top += e.offsetTop;
+    const thumb = Math.max(24, height * box.clientHeight / box.scrollHeight);
+    bar.style.top = `${top}px`;
+    bar.style.height = `${height}px`;
+    bar.firstChild.style.height = `${thumb}px`;
+    bar.firstChild.style.translate = `0 ${(height - thumb) * Math.min(1, box.scrollTop / (box.scrollHeight - box.clientHeight))}px`;
+  };
   const round = () => {
+    drawBar();
     const { top, bottom } = box.getBoundingClientRect();
     let above = 0, below = 0;
     for (const card of box.querySelectorAll(CARDS)) {

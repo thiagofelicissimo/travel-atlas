@@ -93,7 +93,7 @@ button.destroy{background:#a32020;border-color:#a32020;color:#fff}
 .scroll,#places{flex:1;min-height:80px;overflow:auto;overscroll-behavior:contain}
 #visits{margin:0;padding:0}
 /* Rounds the ends of a cut card (app.js says how far). The mask is the shape left showing: everything between
-   the corners, the four quarter circles, and the scroll bar's lane at the right */
+   the corners, the four quarter circles, and the padding at the right, which has no cards in it */
 .rounded{--fill:linear-gradient(#000 0 0);--dot:radial-gradient(closest-side,#000 calc(100% - 1px),#0000);
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
   -webkit-mask-image:var(--fill),var(--fill),var(--fill),var(--fill),var(--dot),var(--dot),var(--dot),var(--dot);
@@ -102,19 +102,19 @@ button.destroy{background:#a32020;border-color:#a32020;color:#fff}
   mask-position:left 0 top var(--above),right 0 top 0,left calc(var(--left) + var(--above)) top 0,left calc(var(--left) + var(--below)) bottom 0,left var(--left) top 0,right var(--right) top 0,left var(--left) bottom 0,right var(--right) bottom 0;
   -webkit-mask-size:100% calc(100% - var(--above) - var(--below)),var(--right) 100%,calc(100% - var(--left) - var(--right) - 2 * var(--above)) var(--above),calc(100% - var(--left) - var(--right) - 2 * var(--below)) var(--below),calc(2 * var(--above)) calc(2 * var(--above)),calc(2 * var(--above)) calc(2 * var(--above)),calc(2 * var(--below)) calc(2 * var(--below)),calc(2 * var(--below)) calc(2 * var(--below));
   mask-size:100% calc(100% - var(--above) - var(--below)),var(--right) 100%,calc(100% - var(--left) - var(--right) - 2 * var(--above)) var(--above),calc(100% - var(--left) - var(--right) - 2 * var(--below)) var(--below),calc(2 * var(--above)) calc(2 * var(--above)),calc(2 * var(--above)) calc(2 * var(--above)),calc(2 * var(--below)) calc(2 * var(--below)),calc(2 * var(--below)) calc(2 * var(--below))}
-/* Scrollbars are slim and have a lane of their own, so they cover nothing. In a place's window only
-   the years scroll, and the name and buttons stay put */
-.scroll,#places,#visits{scrollbar-width:thin;scrollbar-color:#10323c40 transparent}
 /* A scrolling list cuts off what sticks out of it, so it is given room around for the Undo button's shadow */
 /* Whole rows only, and it comes to rest between two, so no year or × is left sliced */
 #visits{max-height:272px;max-height:calc(round(down,min(36dvh,300px),44px) + 8px);overflow-y:auto;margin:-4px -10px;padding:4px 10px;scroll-snap-type:y mandatory;scroll-padding-top:4px}
 #visits li{scroll-snap-align:start}
-/* The bar app.js draws takes the place of the browser's */
-#visits{scrollbar-width:none}
+/* Scroll bars are slim, cover nothing and are drawn by app.js, in place of the browser's. In a place's window
+   only the years scroll, and the name and buttons stay put */
+#visits,.scroll,#places{scrollbar-width:none}
 #visits.long{padding-right:24px}
-#visitsBar{position:absolute;right:9px;width:4px}
-#visitsBar i{display:block;border-radius:2px;background:#10323c40}
-/* A phone draws its scroll bar over the content, so the list of places has a lane for it there too */
+#visitsBar,.edgeBar{position:absolute;width:4px}
+#visitsBar{right:9px}
+.edgeBar{right:5px}
+#visitsBar i,.edgeBar i{display:block;border-radius:2px;background:#10323c40}
+/* Room at the right of what scrolls, so it cuts nothing off there */
 #places{margin-right:-10px;padding-right:10px}
 @media not (pointer:coarse){.scroll{margin-right:-10px;padding-right:10px}}
 #totals{display:flex;gap:8px}
@@ -155,7 +155,9 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #places h3 img.flag{flex:none;margin:0}
 #places h3 span{flex:1;min-width:0;overflow-wrap:anywhere}
 #places h3 small{flex:none;font-size:.82rem;font-weight:400}
-/* One country's places: its name is the title, and there is little to filter */
+/* One country's places: its name is the title, its count a label at the far end, and there is little to filter */
+#list.one .listHead{align-items:center}
+#list.one .listHead p{margin-right:0;padding:3px 10px;border-radius:20px;background:#10323c12;line-height:1.2}
 #list.one .row,#list.one h3{display:none}
 .been{float:right;margin-left:8px;color:#0f5c63;font-weight:700}
 /* A message with no card starts where the title does, and takes only the room it needs */
