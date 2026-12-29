@@ -379,6 +379,7 @@ function flagged(heading, name, cc, says = false) {
 function open(p, fromList = false, note = '') {
   cameFromList = fromList;
   $('back').hidden = !fromList;
+  settleNote();
   $('added').hidden = !note;
   $('added').firstChild.textContent = `✓ ${note}`;
   justAdded = note === 'Added to your map';
@@ -470,6 +471,15 @@ function turnWheel(i) {
   $('yearWheel').scrollTo({ top: i * $('yearWheel').firstChild.offsetHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
+// A long list of years says where there are more: a line on that side
+function markVisits() {
+  const list = $('visits');
+  list.classList.toggle('above', list.scrollTop > 1);
+  list.classList.toggle('below', list.scrollTop < list.scrollHeight - list.clientHeight - 1);
+}
+$('visits').onscroll = markVisits;
+new ResizeObserver(markVisits).observe($('visits'));
+
 function drawVisits() {
   const rows = current.visits.map(v => {
     const li = el('li'), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
@@ -482,6 +492,7 @@ function drawVisits() {
     li.append(b); rows.push(li);
   }
   $('visits').replaceChildren(...rows);
+  markVisits();
   // Not once it has dates: undoing would lose them without asking
   $('undoAdd').hidden = !justAdded || current.visits.length > 0;
 }
@@ -494,6 +505,17 @@ function validDate(v) {
   return !m[3] || (+m[3] >= 1 && +m[3] <= new Date(+m[1], +m[2], 0).getDate());
 }
 
+// The banner has said its piece once a year is noted. It shrinks away, so the window moves only once
+function dropNote() {
+  const note = $('added');
+  if (note.hidden) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { note.hidden = true; return; }
+  note.style.overflow = 'hidden';
+  note.animate([{ height: `${note.offsetHeight}px`, minHeight: 0, opacity: 1 }, { height: 0, minHeight: 0, paddingBlock: 0, marginBottom: 0, opacity: 0 }],
+    { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).onfinish = () => { note.hidden = true; settleNote(); };
+}
+const settleNote = () => { $('added').getAnimations().forEach(x => x.cancel()); $('added').style.overflow = ''; };
+
 // Adds the year
 function pickVisit(y) {
   // Enter on a ticked year does nothing, like the greyed button
@@ -501,6 +523,7 @@ function pickVisit(y) {
   current.visits = [...current.visits, y].sort();
   // The window answers at once, before saving and redrawing the map
   folding(() => { editDate(); drawVisits(); });
+  dropNote();
   // A long list scrolls: show the year just picked
   [...$('visits').children].find(li => li.firstChild.textContent.includes(y))?.scrollIntoView({ block: 'nearest' });
   save(); render();
@@ -527,6 +550,7 @@ async function addTypedDate() {
   // The window answers at once, before saving and redrawing the map
   $('err').textContent = ''; editDate();
   drawVisits();
+  if (changed) dropNote();
   // A long list scrolls: show the year just entered
   [...$('visits').children].find(li => li.firstChild.textContent.startsWith(y))?.scrollIntoView({ block: 'nearest' });
   if (changed) { save(); render(); }
@@ -681,8 +705,10 @@ function drawList() {
     group.append(title, inner); return group;
   });
   if (!rows.length) rows.push(el('li', places.length ? 'Nothing matches.' : 'Nothing yet. Tap + to add a city.', { className: 'empty' }));
+  // With no places at all there is nothing to filter
+  $('list').classList.toggle('bare', !places.length);
   $('places').replaceChildren(...rows);
-  $('listCount').textContent = (year ? `${year}: ` : '') + (listCountry ? count(listed.length, 'place', 'places') : summary);
+  $('listCount').textContent = (year ? `${year}: ` : '') + (listCountry ? count(listed.filter(p => p.type !== 'country').length, 'city', 'cities') : summary);
 }
 // Coming back from an entry keeps the filter and the place in the list
 function showList(back = false) {
@@ -857,7 +883,7 @@ function drawStats() {
   }));
   // Places with no year are in none of the rows above, so they have one of their own
   const undated = places.filter(p => !p.visits.length);
-  if (!rows.length) $('years').append(el('li', 'No years added yet.'));
+  if (!rows.length) $('years').append(el('li', 'No years added yet.', { className: 'none' }));
   else if (undated.length) {
     const li = el('li', '', { className: 'undated' }), towns = undated.every(p => p.type !== 'country');
     li.append(el('b', 'No year'), el('small', towns ? count(undated.length, 'city', 'cities') : count(undated.length, 'place', 'places')));

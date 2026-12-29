@@ -48,6 +48,14 @@ li button{display:block;width:100%;text-align:left;background:none;border:0;bord
 li:last-child>button{border-bottom:0}
 small{color:#5a6e70}
 #results .note{padding:10px 0}
+/* Where and how big goes under the name, as the years do in Visited places */
+#results small{display:block;margin-top:3px}
+/* The keyboard's marker, in the app's colour rather than the browser's black box */
+:focus-visible{outline:2px solid #0f5c63;outline-offset:2px}
+/* In a list it sits inside the card, around the row, where nothing clips it */
+li button:not(.danger,.plain){position:relative}
+li button:not(.danger,.plain):focus-visible{outline:0}
+li button:not(.danger,.plain):focus-visible::before{content:'';position:absolute;inset:3px -9px;border:2px solid #0f5c63;border-radius:12px;pointer-events:none}
 #results .online{color:#0f5c63;font-weight:600}
 /* Windows are sheets of the same glass, more solid so text stays easy to read. They sit low, within
    reach of a thumb, with a round × under them in the place of the + button. --top keeps clear of the
@@ -98,7 +106,11 @@ button.destroy{background:#a32020;border-color:#a32020;color:#fff}
    the years scroll, and the name and buttons stay put */
 .scroll,#places,#visits{scrollbar-width:thin;scrollbar-color:#10323c40 transparent}
 /* A scrolling list cuts off what sticks out of it, so it is given room around for the Undo button's shadow */
-#visits{max-height:min(36dvh,300px);overflow-y:auto;margin:-4px -10px -6px;padding:4px 10px 6px}
+/* Whole rows only, and it comes to rest between two, so no year or × is left sliced */
+#visits{max-height:274px;max-height:calc(round(down,min(36dvh,300px),44px) + 10px);overflow-y:auto;margin:-5px -10px;padding:4px 10px;scroll-snap-type:y mandatory;scroll-padding-top:4px;border-block:1px solid transparent}
+#visits li{scroll-snap-align:start}
+#visits.above{border-top-color:#10323c26}
+#visits.below{border-bottom-color:#10323c26}
 /* A phone draws its scroll bar over the content, so the list of places has a lane for it there too */
 #places{margin-right:-10px;padding-right:10px}
 @media not (pointer:coarse){.scroll{margin-right:-10px;padding-right:10px}}
@@ -127,6 +139,8 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #years button{padding:12px 0}
 #years button::after{content:'›';color:#0f5c63;font-weight:700}
 #years small{text-align:right}
+#years .none{padding:12px 0;color:#5a6e70}
+#continents:empty{display:none}
 #years li.undated{display:grid;grid-template-columns:subgrid;padding:12px 0;color:#5a6e70;align-items:center}
 #years .undated b{grid-column:1/3}
 #years .undated small{grid-column:3}
@@ -141,7 +155,10 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 /* One country's places: its name is the title, and there is little to filter */
 #list.one .row,#list.one h3{display:none}
 .been{float:right;margin-left:8px;color:#0f5c63;font-weight:700}
-#places .empty{color:#5a6e70}
+/* A message with no card starts where the title does, and takes only the room it needs */
+#places .empty{color:#5a6e70;padding:0 4px}
+#places:has(>.empty){min-height:0}
+#list.bare .row{display:none}
 #places li button{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:13px 0;user-select:none;-webkit-touch-callout:none}
 /* The years stand a little apart from the name above them */
 #places li button>span{display:flex;flex-direction:column;gap:6px;min-width:0;line-height:1.2;overflow-wrap:anywhere}
