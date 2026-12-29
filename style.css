@@ -170,8 +170,9 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #places li button::before{content:'';position:absolute;inset:3px -9px;border-radius:12px;pointer-events:none}
 #places li button:active{filter:none}
 #places li button:active::before{background:#10323c0f}
-.head{position:relative;margin:0 0 22px;padding-right:50px;overflow-wrap:anywhere}
-/* The line box is trimmed to the letters, so the space around the name doesn't depend on the font */
+.head{position:relative;margin:0 0 28px;padding-right:50px;overflow-wrap:anywhere}
+/* The line box is trimmed to the letters, so the space above and below the name is the same. That also
+   leaves the bin as far from the card under it as from the window's top and side */
 #edit{padding-top:28px}
 #editName{margin:0 4px;line-height:normal;text-box:trim-both cap alphabetic}
 /* A flag sits before its name, sized with the text */
