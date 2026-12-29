@@ -50,7 +50,7 @@
 
 <dialog id="addBox">
   <h2>Add a place</h2>
-  <input id="q" type="search" placeholder="City or country" autocomplete="off" aria-label="City or country">
+  <div class="search"><input id="q" type="search" placeholder="City or country" autocomplete="off" aria-label="City or country"><button class="clear" aria-label="Clear"></button></div>
   <div class="scroll"><ul id="results" hidden></ul></div>
   <button id="closeAdd" class="close" aria-label="Close">×</button>
 </dialog>
@@ -84,7 +84,7 @@
     <p><small id="listCount"></small></p>
   </div>
   <div class="row">
-    <input id="filter" type="search" placeholder="Filter" autocomplete="off" aria-label="Filter visited places">
+    <div class="search"><input id="filter" type="search" placeholder="Filter" autocomplete="off" aria-label="Filter visited places"><button class="clear" aria-label="Clear"></button></div>
   </div>
   <ul id="places"></ul>
   <button id="closeList" class="close" aria-label="Close">×</button>

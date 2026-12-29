@@ -26,6 +26,14 @@ input,select{border:0;background:#10323c12;padding:11px 16px}
 input:not([type=radio]):focus{outline:2px solid #0f5c63}
 #q,#repo,#token{width:100%}
 #q{padding:12px 18px}
+/* Search fields have their own × : a phone shows the built-in one only while the field has the cursor */
+.search{position:relative}
+.search input{display:block;width:100%;padding-right:48px}
+input[type=search]::-webkit-search-cancel-button{display:none}
+.search .clear{position:absolute;right:5px;top:50%;translate:0 -50%;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#0f5c63}
+.clear::before,.clear::after{content:'';position:absolute;top:16px;left:10px;width:14px;height:2px;border-radius:2px;background:currentColor;rotate:45deg}
+.clear::after{rotate:-45deg}
+.search input:placeholder-shown+.clear{display:none}
 #token{margin-top:8px}
 h3{margin:14px 4px 6px;font-size:.95rem;color:#4a5c5f}
 [hidden]{display:none!important}

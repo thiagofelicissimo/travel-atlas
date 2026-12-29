@@ -684,6 +684,11 @@ function showList(back = false) {
 }
 const relist = () => { drawList(); $('places').scrollTop = 0; };
 $('filter').oninput = relist;
+for (const clear of document.querySelectorAll('.search .clear')) {
+  // Clearing leaves the cursor where it was, so the keyboard neither closes nor pops up
+  clear.onpointerdown = e => e.preventDefault();
+  clear.onclick = () => { const field = clear.previousElementSibling; field.value = ''; field.dispatchEvent(new Event('input')); };
+}
 $('openList').onclick = () => showList();
 $('closeList').onclick = () => $('list').close();
 function openCountry({ lat, lng }) {
