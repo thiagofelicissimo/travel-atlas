@@ -393,6 +393,7 @@ function open(p, fromList = false, note = '') {
   editDate();
   drawVisits();
   if (!$('edit').open) $('edit').showModal();
+  $('visits').scrollTop = 0;
   drawBar();
 }
 
@@ -490,7 +491,8 @@ $('visits').onscroll = drawBar;
 new ResizeObserver(drawBar).observe($('visits'));
 
 function drawVisits() {
-  const rows = current.visits.map(v => {
+  // Newest first. Only on screen: they are stored oldest first
+  const rows = [...current.visits].reverse().map(v => {
     const li = el('li'), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
     b.onclick = async () => { current.visits = current.visits.filter(x => x !== v); removed = v; drawVisits(); save(); render(); };
     li.append(el('span', fmt(v)), b); return li;
@@ -498,7 +500,9 @@ function drawVisits() {
   if (removed && !current.visits.includes(removed)) {
     const li = el('li', `${fmt(removed)} removed`, { className: 'undo' }), b = el('button', 'Undo', { className: 'plain' });
     b.onclick = async () => { current.visits = [...current.visits, removed].sort(); removed = null; drawVisits(); save(); render(); };
-    li.append(b); rows.push(li);
+    li.append(b);
+    // Where the year was, so that Undo is under the eye
+    rows.splice(current.visits.filter(x => x > removed).length, 0, li);
   }
   $('visits').replaceChildren(...rows);
   drawBar();
