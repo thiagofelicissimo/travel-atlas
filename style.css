@@ -71,7 +71,8 @@ button.destroy{background:#a32020;border-color:#a32020;color:#fff}
 .far .label{visibility:hidden}
 /* Title and Close stay put; only what is between them scrolls */
 #list[open],#statsScreen[open],#settings[open],#sync[open],#welcome[open]{display:flex;flex-direction:column}
-.scroll,#places{flex:1;min-height:80px;overflow:auto;overscroll-behavior:contain;border-radius:20px}
+/* Square edges wherever something scrolls: a rounded corner slices the letters that pass under it */
+.scroll,#places{flex:1;min-height:80px;overflow:auto;overscroll-behavior:contain}
 #visits{margin:0;padding:0}
 /* Scrollbars are slim and have a lane of their own, so they cover nothing. In a place's window only
    the years scroll, and the name and buttons stay put */
@@ -107,7 +108,7 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #places>li+li{margin-top:10px}
 #places>li:not(.empty){padding:4px 16px}
 #places h3{display:flex;align-items:center;gap:10px;margin:0;padding:10px 0 8px;border-bottom:1px solid #10323c1f;font-size:1.1rem;color:inherit}
-#places h3 img.flag{flex:none;width:28px;height:21px;margin:0;border-radius:4px}
+#places h3 img.flag{flex:none;margin:0}
 #places h3 span{flex:1;min-width:0;overflow-wrap:anywhere}
 #places h3 small{flex:none;font-size:.82rem;font-weight:400}
 /* One country's places: its name is the title, and there is little to filter */
@@ -169,8 +170,8 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
 .state{display:flex;align-items:center;gap:8px;color:#5a6e70}
 .chev{width:16px;height:16px;fill:none;stroke:#0f5c63;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #syncState.alert{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#a320201c;color:#a32020;font-weight:800;font-size:1.05rem}
-/* These windows hold buttons with shadows: room around them, and square edges so no letter or shadow is sliced */
-#settingsBody,#sync .scroll,#welcome .scroll{margin:0 -8px;padding:0 8px 8px;border-radius:0}
+/* These windows hold buttons with shadows: room around them so no shadow is sliced */
+#settingsBody,#sync .scroll,#welcome .scroll{margin:0 -8px;padding:0 8px 8px}
 #sync .card{background:#ffffffa6;border-radius:20px;padding:2px 16px;margin-bottom:10px;font-size:.875rem;line-height:1.45}
 #sync ol{padding-left:20px}
 #sync ol{margin:0 0 14px}
