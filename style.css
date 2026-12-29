@@ -159,6 +159,8 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #list.one .listHead{align-items:center}
 #list.one .listHead p{margin-right:0;padding:3px 10px;border-radius:20px;background:#10323c12;line-height:1.2}
 #list.one .row,#list.one h3{display:none}
+#addHere{display:none}
+#list.one #addHere{display:block;flex:none;height:48px;margin-top:8px;padding-block:0;font-weight:600;color:#0f5c63}
 .been{float:right;margin-left:8px;color:#0f5c63;font-weight:700}
 /* A message with no card starts where the title does, and takes only the room it needs */
 #places .empty{color:#5a6e70;padding:0 4px}
@@ -278,7 +280,7 @@ body:has(:is(#sync,#welcome)[open]) #settings,body:has(#sync[open]) #welcome{vis
 .scroll>p:last-child{margin-bottom:0}
 .scroll>p:has(>small:empty),#sync .scroll>p:has(>small:empty){margin:0}
 #settingsBody{margin-bottom:-8px}
-#edit>.row,#sync>.row,#welcome>.row{margin-bottom:0}
+#addBox>.row,#edit>.row,#sync>.row,#welcome>.row{margin-bottom:0}
 #sync>.row{margin-top:0}
 #sync .scroll>.row{margin-bottom:0}
 #sync .scroll>p{margin-block:8px 0}
@@ -338,3 +340,9 @@ body:has(#yearChips:not([hidden])) .leaflet-bottom .leaflet-control-zoom{margin-
 .listHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:10px}
 .listHead p{margin:0 4px 0 auto}
 #list .row{order:1;margin:10px 0 0}
+/* A phone on its side is too low for a window with the × under it: the window takes the whole height and the ×
+   stands beside it, at the right */
+@media(max-height:500px) and (min-width:560px){
+  :root{--top:10px;--under:calc(10px + env(safe-area-inset-bottom))}
+  .close{left:calc(50% + 228px);bottom:var(--under);margin-left:0}
+}

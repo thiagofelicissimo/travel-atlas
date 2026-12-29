@@ -49,9 +49,11 @@
 </footer>
 
 <dialog id="addBox">
-  <h2>Add a city</h2>
+  <h2 id="addName">Add a city</h2>
   <div class="search"><input id="q" type="search" placeholder="City name" autocomplete="off" aria-label="City name"><button class="clear" aria-label="Clear"></button></div>
   <div class="scroll"><ul id="results" hidden></ul></div>
+  <!-- Only when opened from a country's window, to go back to it -->
+  <div class="row" id="addBackRow" hidden><button id="backAdd">‹ Back</button></div>
   <button id="closeAdd" class="close" aria-label="Close">×</button>
 </dialog>
 
@@ -88,6 +90,7 @@
     <div class="search"><input id="filter" type="search" placeholder="Filter" autocomplete="off" aria-label="Filter visited places"><button class="clear" aria-label="Clear"></button></div>
   </div>
   <ul id="places"></ul>
+  <button id="addHere">+ Add a city</button>
   <button id="closeList" class="close" aria-label="Close">×</button>
 </dialog>
 

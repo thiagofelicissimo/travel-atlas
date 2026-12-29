@@ -29,7 +29,7 @@ No account, no ads, no server of its own. Works offline and installs like an app
 </p>
 
 ## Use
-- Tap **+** to add a city (its country is coloured too), then **+ Add a visit** for each year. On a phone, years already added are ticked on the year wheel.
+- Tap **+**, or **+ Add a city** in a country's window, to add a city (its country is coloured too), then **+ Add a visit** for each year. On a phone, years already added are ticked on the year wheel.
 - Open a place from the list to change its years, show it on the map, or delete it with the bin button.
 - Close a window with the **×** where **+** was, or tap outside it. **‹ Back** goes one step back.
 - Pick a year with the calendar button. **All** shows every year again.

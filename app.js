@@ -355,14 +355,15 @@ map.on('zoomend', fitZoom);
 const saved = p => places.find(x => x.type === p.type && x.name === p.name && x.cc === p.cc &&
   (p.type === 'country' || (Math.abs(x.lat - p.lat) < .01 && Math.abs(x.lon - p.lon) < .01)));
 
-async function add(p) {
+// back: it was asked for from a country's window, which the city's window then leads back to
+async function add(p, back = false) {
   // Show everything again, or a new place without a date would seem to vanish
   if (year) { year = ''; render(); }
   let found = saved(p);
   const isNew = !found;
   if (isNew) { places.push(found = { id: crypto.randomUUID(), visits: [], ...p }); save(); render(); }
   map.setView([found.lat, found.lon], 6);
-  open(found, false, isNew ? 'Added to your map' : 'Already on your map');
+  open(found, back, isNew ? 'Added to your map' : 'Already on your map');
 }
 
 // note: what to say about a place just picked in the search
@@ -594,8 +595,12 @@ $('showOnMap').onclick = async () => {
 // Close saves it too
 $('closeEdit').onclick = async () => { if (await addTypedDate()) $('edit').close(); };
 // Android's back button and Esc act as Back
-// With the year wheel out, it only puts the wheel away
-$('edit').oncancel = e => { e.preventDefault(); $($('yearActs').hidden ? 'back' : 'cancelYear').click(); };
+// With the year wheel or field out, it only puts that away
+$('edit').oncancel = e => {
+  e.preventDefault();
+  if (!$('yearRow').hidden) editDate();
+  else $($('yearActs').hidden ? 'back' : 'cancelYear').click();
+};
 
 // Every window also closes by a tap outside it. It acts as the Close button, so whatever that saves is saved
 for (const box of document.querySelectorAll('dialog')) {
@@ -616,6 +621,7 @@ $('q').oninput = () => {
   // Exact names first, then the biggest of the others: the list is sorted by population
   const exact = [], others = [];
   for (const c of cities) {
+    if (addCountry && c.cc !== addCountry) continue;
     if (c.key === q) exact.push(c);
     else if (others.length < 20 && (c.key.startsWith(q) || c.key.includes(` ${q}`))) others.push(c);
   }
@@ -625,7 +631,7 @@ $('q').oninput = () => {
     return resultRow(p, `${countryName(h.cc)} · ${pop.toLocaleString('en')} inhabitants`);
   });
   if (!cities.length) rows.push(el('li', citiesFailed ? 'Could not load cities. Check your connection and reload.' : 'Still loading cities…', { className: 'note' }));
-  else if (!rows.length) rows.push(el('li', 'No city by that name. Try Search online.', { className: 'note' }));
+  else if (!rows.length) rows.push(el('li', `No city by that name${addCountry ? ` in ${countryName(addCountry)}` : ''}. Try Search online.`, { className: 'note' }));
   rows.push(onlineRow());
   box.replaceChildren(...rows); box.hidden = false;
 };
@@ -638,7 +644,7 @@ function resultRow(place, detail) {
     mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', 'Already on your map');
     b.prepend(mark);
   }
-  b.onclick = () => { $('addBox').close(); add(place); };
+  b.onclick = () => { $('addBox').close(); add(place, !!addCountry); };
   li.append(b); return li;
 }
 
@@ -650,7 +656,7 @@ function onlineRow() {
     const typed = $('q').value, stale = () => $('q').value !== typed || !li.isConnected;
     button.disabled = true; button.textContent = 'Searching…';
     try {
-      const query = new URLSearchParams({ q: typed.trim(), format: 'jsonv2', addressdetails: 1, limit: 8, 'accept-language': 'en' });
+      const query = new URLSearchParams({ q: typed.trim(), format: 'jsonv2', addressdetails: 1, limit: 8, 'accept-language': 'en', ...addCountry && { countrycodes: addCountry.toLowerCase() } });
       const response = await fetch(`https://nominatim.openstreetmap.org/search?${query}`);
       if (!response.ok) throw new Error(response.status);
       const found = (await response.json()).filter(r => r.addresstype !== 'country').map(r => {
@@ -669,11 +675,22 @@ function onlineRow() {
   li.append(button); return li;
 }
 
-$('openAdd').onclick = () => {
+// The country whose window asked to add a city: only its cities are looked for. '' for anywhere
+let addCountry = '';
+function showAdd(cc) {
+  addCountry = cc;
+  if (cc) flagged($('addName'), `Add a city in ${countryName(cc)}`, cc);
+  else $('addName').textContent = 'Add a city';
+  $('addBackRow').hidden = !cc;
   $('q').value = ''; $('results').hidden = true;
   $('addBox').showModal(); $('q').focus();
-};
+}
+$('openAdd').onclick = () => showAdd('');
+$('addHere').onclick = () => { listScroll = $('places').scrollTop; $('list').close(); showAdd(listCountry); };
 $('closeAdd').onclick = () => $('addBox').close();
+$('backAdd').onclick = () => { $('addBox').close(); showList(true); };
+// Android's back button and Esc act as Back, where there is one
+$('addBox').oncancel = e => { if (addCountry) { e.preventDefault(); $('backAdd').click(); } };
 
 // Visited places, grouped by country
 // The flag emoji of a country code: its two letters as "regional indicator" symbols
