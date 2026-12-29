@@ -19,7 +19,7 @@ const tx = async (mode, fn) => {
 // Resolved once saved places are in memory: syncing earlier would look like deleting them
 let placesLoaded;
 const loaded = new Promise(ok => { placesLoaded = ok; });
-let places = [], cities = [], countries = [], current = null, cameFromList = false;
+let places = [], cities = [], current = null, cameFromList = false;
 // One copy of the world only: no panning past its edges
 const WORLD = L.latLngBounds([-85.0511, -180], [85.0511, 180]);
 const map = L.map('map', { preferCanvas: true, zoomControl: false, zoomSnap: L.Browser.mobile ? .25 : .5, wheelPxPerZoomLevel: 100, maxBounds: WORLD, maxBoundsViscosity: 1 }).setView([30, 5], 2);
@@ -355,7 +355,7 @@ async function add(p) {
   let found = saved(p);
   const isNew = !found;
   if (isNew) { places.push(found = { id: crypto.randomUUID(), visits: [], ...p }); save(); render(); }
-  if (found.type === 'city') map.setView([found.lat, found.lon], 6);
+  map.setView([found.lat, found.lon], 6);
   open(found, false, isNew ? 'Added to your map' : 'Already on your map');
 }
 
@@ -568,21 +568,19 @@ $('q').oninput = () => {
   const q = norm($('q').value.trim()), box = $('results');
   if (q.length < 2) { box.hidden = true; return; }
   // A later word of the name matches too: "york" finds New York
-  const later = c => c.key.includes(` ${q}`);
-  const hits = countries.filter(c => c.key.startsWith(q)).concat(countries.filter(c => !c.key.startsWith(q) && later(c))).slice(0, 3);
   // Exact names first, then the biggest of the others: the list is sorted by population
   const exact = [], others = [];
   for (const c of cities) {
     if (c.key === q) exact.push(c);
-    else if (others.length < 20 && (c.key.startsWith(q) || later(c))) others.push(c);
+    else if (others.length < 20 && (c.key.startsWith(q) || c.key.includes(` ${q}`))) others.push(c);
   }
-  hits.push(...exact.concat(others).slice(0, 20));
+  const hits = exact.concat(others).slice(0, 20);
   const rows = hits.map(h => {
     const { key, pop, ...p } = h;
-    return resultRow(p, h.type === 'country' ? 'country' : `${countryName(h.cc)} · ${pop.toLocaleString('en')} inhabitants`);
+    return resultRow(p, `${countryName(h.cc)} · ${pop.toLocaleString('en')} inhabitants`);
   });
   if (!cities.length) rows.push(el('li', citiesFailed ? 'Could not load cities. Check your connection and reload.' : 'Still loading cities…', { className: 'note' }));
-  else if (!rows.length) rows.push(el('li', 'Not in the list. Try Search online.', { className: 'note' }));
+  else if (!rows.length) rows.push(el('li', 'No city by that name. Try Search online.', { className: 'note' }));
   rows.push(onlineRow());
   box.replaceChildren(...rows); box.hidden = false;
 };
@@ -673,7 +671,7 @@ function drawList() {
     title.append(flag(g.cc), el('span', g.name), el('small', towns ? count(towns, 'city', 'cities') : ''));
     group.append(title, inner); return group;
   });
-  if (!rows.length) rows.push(el('li', places.length ? 'Nothing matches.' : 'Nothing yet. Tap + to add a city or country.', { className: 'empty' }));
+  if (!rows.length) rows.push(el('li', places.length ? 'Nothing matches.' : 'Nothing yet. Tap + to add a city.', { className: 'empty' }));
   $('places').replaceChildren(...rows);
   $('listCount').textContent = (year ? `${year}: ` : '') + (listCountry ? count(listed.length, 'place', 'places') : summary);
 }
@@ -952,13 +950,7 @@ if (localStorage.getItem('dev')) queueMicrotask(devStart);
   pickColours(geo.features);
   outlines = geo.features.filter(f => f.geometry);
   shapes = [soft, sharp].map(renderer => L.geoJSON(geo, { renderer, interactive: false, smoothFactor: .5 }).addTo(map));
-  countries = geo.features.filter(f => /^[A-Z]{2}$/.test(f.properties.cc)).map(f =>
-    ({ type: 'country', cc: f.properties.cc, name: f.properties.name, key: norm(f.properties.name), geometry: f.geometry }))
-    .filter((c, i, all) => all.findIndex(o => o.cc === c.cc) === i);
-  // add() must not store the outline, so keep it out of enumerable fields
-  countries.forEach(c => { const g = c.geometry; delete c.geometry; Object.defineProperty(c, 'geometry', { value: g }); });
   render();
-  searchAgain();
   try {
     cities = (await load('cities.json')).map(([name, cc, lat, lon, pop]) => ({ type: 'city', name, cc, lat, lon, pop, key: norm(name) }));
   } catch { citiesFailed = true; }
