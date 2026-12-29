@@ -25,7 +25,7 @@ No account, no ads, no server of its own. Works offline and installs like an app
 
 <p align="center">
   <img src="docs/year.png" width="250" alt="The map showing only the places visited in one year">
-  <img src="docs/list.png" width="250" alt="Visited places grouped by country, with a filter and sort buttons">
+  <img src="docs/list.png" width="250" alt="Visited places grouped by country, with a filter">
 </p>
 
 ## Use

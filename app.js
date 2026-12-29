@@ -190,6 +190,12 @@ function drawYears() {
   // A new row starts at its newest end
   scroller.scrollLeft = was ?? scroller.scrollWidth;
   scroller.onscroll = fadeEdges;
+  // A mouse wheel turns up and down, and the years lie side by side
+  scroller.onwheel = e => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    scroller.scrollLeft += e.deltaY * (e.deltaMode ? 20 : 1);
+    e.preventDefault();
+  };
   fadeEdges();
   if (!years.length) showChips(false);
   else drawPill();
@@ -404,6 +410,7 @@ const wheelIndex = () => {
 function editDate(show = false) {
   const typed = typing();
   $('year').value = '';
+  $('year').max = new Date().getFullYear();
   $('yearRow').hidden = !(show && typed);
   $('yearPick').hidden = !(show && !typed);
   $('showYear').hidden = show;
@@ -513,7 +520,8 @@ $('yearWheel').onkeydown = e => {
 async function addTypedDate() {
   const y = $('year').value;
   if (!y && !$('year').validity.badInput) { editDate(); return true; }
-  if (!validDate(y) || y.length !== 4) { $('err').textContent = 'Enter a year from 1900 to 2100.'; $('year').focus(); $('err').scrollIntoView({ block: 'nearest' }); return false; }
+  const now = new Date().getFullYear();
+  if (!validDate(y) || y.length !== 4 || +y > now) { $('err').textContent = `Enter a year from 1900 to ${now}.`; $('year').focus(); $('err').scrollIntoView({ block: 'nearest' }); return false; }
   const changed = !current.visits.includes(y);
   if (changed) current.visits = [...current.visits, y].sort();
   // The window answers at once, before saving and redrawing the map
@@ -550,7 +558,8 @@ $('showOnMap').onclick = async () => {
 // Close saves it too
 $('closeEdit').onclick = async () => { if (await addTypedDate()) $('edit').close(); };
 // Android's back button and Esc act as Back
-$('edit').oncancel = e => { e.preventDefault(); $('back').click(); };
+// With the year wheel out, it only puts the wheel away
+$('edit').oncancel = e => { e.preventDefault(); $($('yearActs').hidden ? 'back' : 'cancelYear').click(); };
 
 // Every window also closes by a tap outside it. It acts as the Close button, so whatever that saves is saved
 for (const box of document.querySelectorAll('dialog')) {
@@ -688,6 +697,8 @@ function showList(back = false) {
 const relist = () => { drawList(); $('places').scrollTop = 0; };
 $('filter').oninput = relist;
 for (const clear of document.querySelectorAll('.search .clear')) {
+  // Enter puts the phone's keyboard away, to show what was found
+  clear.previousElementSibling.onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
   // Clearing leaves the cursor where it was, so the keyboard neither closes nor pops up
   clear.onpointerdown = e => e.preventDefault();
   clear.onclick = () => { const field = clear.previousElementSibling; field.value = ''; field.dispatchEvent(new Event('input')); };

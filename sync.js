@@ -163,7 +163,9 @@ function drawSyncForm() {
 }
 
 $('connect').onclick = async () => {
-  const old = config(), repo = $('repo').value.trim(), token = $('token').value.trim() || old?.token;
+  const old = config(), token = $('token').value.trim() || old?.token;
+  // The address copied from the browser or from git will do
+  const repo = $('repo').value.trim().replace(/^(https?:\/\/(www\.)?github\.com\/|git@github\.com:)/i, '').replace(/(\.git)?\/*$/, '');
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { status('Enter the repository as owner/name, and the token.'); return; }
   // A different repository has no shared history with this device
   if (old?.repo !== repo) await tx('readwrite', s => s.delete('base'));
@@ -176,6 +178,7 @@ $('connect').onclick = async () => {
   if (syncCount > before) setTimeout(() => { if (button.textContent === 'Synced ✓') button.textContent = config() ? 'Sync now' : 'Connect'; }, 2000);
 };
 $('disconnect').onclick = async () => {
+  if (!await popUp('Disconnect sync?', { text: 'Your places stay on this device. The token is erased, and GitHub shows a token only once.', ok: 'Disconnect', cancel: 'Cancel', danger: true })) return;
   localStorage.removeItem('sync');
   await tx('readwrite', s => s.delete('base'));
   drawSyncForm(); warn(false); status('Disconnected. Your places stay on this device.');
