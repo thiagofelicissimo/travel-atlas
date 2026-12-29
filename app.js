@@ -474,10 +474,9 @@ function turnWheel(i) {
 }
 
 // A phone shows its scroll bar only while scrolling, so a long list of years has one that stays. It runs
-// from the first × to the last, in a lane of its own
+// from the first × to the last, outside the card like the other windows' bars
 function drawBar() {
   const list = $('visits'), bar = $('visitsBar'), long = list.clientHeight > 0 && list.scrollHeight > list.clientHeight + 1;
-  list.classList.toggle('long', long);
   bar.hidden = !long;
   if (!long) return;
   // 4px of padding, then 5px of each row above and below its ×

@@ -109,9 +109,9 @@ button.destroy{background:#a32020;border-color:#a32020;color:#fff}
 /* Scroll bars are slim, cover nothing and are drawn by app.js, in place of the browser's. In a place's window
    only the years scroll, and the name and buttons stay put */
 #visits,.scroll,#places{scrollbar-width:none}
-#visits.long{padding-right:24px}
 #visitsBar,.edgeBar{position:absolute;width:4px}
-#visitsBar{right:9px}
+/* The same distance from the window's edge, the years' from inside the card, which is 16px in from it */
+#visitsBar{right:-11px}
 .edgeBar{right:5px}
 #visitsBar i,.edgeBar i{display:block;border-radius:2px;background:#10323c40}
 /* Room at the right of what scrolls, so it cuts nothing off there */
