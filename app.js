@@ -393,6 +393,7 @@ function open(p, fromList = false, note = '') {
   editDate();
   drawVisits();
   if (!$('edit').open) $('edit').showModal();
+  drawBar();
 }
 
 // The open place was only just added, so Undo can take it away again
@@ -471,6 +472,23 @@ function turnWheel(i) {
   $('yearWheel').scrollTo({ top: i * $('yearWheel').firstChild.offsetHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
+// A phone shows its scroll bar only while scrolling, so a long list of years has one that stays. It runs
+// from the first × to the last, in a lane of its own
+function drawBar() {
+  const list = $('visits'), bar = $('visitsBar'), long = list.clientHeight > 0 && list.scrollHeight > list.clientHeight + 1;
+  list.classList.toggle('long', long);
+  bar.hidden = !long;
+  if (!long) return;
+  // 4px of padding, then 5px of each row above and below its ×
+  const height = list.clientHeight - 18, thumb = height * list.clientHeight / list.scrollHeight;
+  bar.style.top = `${list.offsetTop + 9}px`;
+  bar.style.height = `${height}px`;
+  bar.firstElementChild.style.height = `${thumb}px`;
+  bar.firstElementChild.style.translate = `0 ${(height - thumb) * list.scrollTop / (list.scrollHeight - list.clientHeight)}px`;
+}
+$('visits').onscroll = drawBar;
+new ResizeObserver(drawBar).observe($('visits'));
+
 function drawVisits() {
   const rows = current.visits.map(v => {
     const li = el('li'), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
@@ -483,6 +501,7 @@ function drawVisits() {
     li.append(b); rows.push(li);
   }
   $('visits').replaceChildren(...rows);
+  drawBar();
   // Not once it has dates: undoing would lose them without asking
   $('undoAdd').hidden = !justAdded || current.visits.length > 0;
 }

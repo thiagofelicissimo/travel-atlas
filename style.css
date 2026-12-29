@@ -109,6 +109,11 @@ button.destroy{background:#a32020;border-color:#a32020;color:#fff}
 /* Whole rows only, and it comes to rest between two, so no year or × is left sliced */
 #visits{max-height:272px;max-height:calc(round(down,min(36dvh,300px),44px) + 8px);overflow-y:auto;margin:-4px -10px;padding:4px 10px;scroll-snap-type:y mandatory;scroll-padding-top:4px}
 #visits li{scroll-snap-align:start}
+/* The bar app.js draws takes the place of the browser's */
+#visits{scrollbar-width:none}
+#visits.long{padding-right:24px}
+#visitsBar{position:absolute;right:9px;width:4px}
+#visitsBar i{display:block;border-radius:2px;background:#10323c40}
 /* A phone draws its scroll bar over the content, so the list of places has a lane for it there too */
 #places{margin-right:-10px;padding-right:10px}
 @media not (pointer:coarse){.scroll{margin-right:-10px;padding-right:10px}}
