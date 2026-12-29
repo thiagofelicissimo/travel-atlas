@@ -471,15 +471,6 @@ function turnWheel(i) {
   $('yearWheel').scrollTo({ top: i * $('yearWheel').firstChild.offsetHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
-// A long list of years says where there are more: a line on that side
-function markVisits() {
-  const list = $('visits');
-  list.classList.toggle('above', list.scrollTop > 1);
-  list.classList.toggle('below', list.scrollTop < list.scrollHeight - list.clientHeight - 1);
-}
-$('visits').onscroll = markVisits;
-new ResizeObserver(markVisits).observe($('visits'));
-
 function drawVisits() {
   const rows = current.visits.map(v => {
     const li = el('li'), b = el('button', '×', { className: 'danger', ariaLabel: `Remove ${fmt(v)}` });
@@ -492,7 +483,6 @@ function drawVisits() {
     li.append(b); rows.push(li);
   }
   $('visits').replaceChildren(...rows);
-  markVisits();
   // Not once it has dates: undoing would lose them without asking
   $('undoAdd').hidden = !justAdded || current.visits.length > 0;
 }

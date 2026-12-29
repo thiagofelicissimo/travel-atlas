@@ -107,10 +107,8 @@ button.destroy{background:#a32020;border-color:#a32020;color:#fff}
 .scroll,#places,#visits{scrollbar-width:thin;scrollbar-color:#10323c40 transparent}
 /* A scrolling list cuts off what sticks out of it, so it is given room around for the Undo button's shadow */
 /* Whole rows only, and it comes to rest between two, so no year or × is left sliced */
-#visits{max-height:274px;max-height:calc(round(down,min(36dvh,300px),44px) + 10px);overflow-y:auto;margin:-5px -10px;padding:4px 10px;scroll-snap-type:y mandatory;scroll-padding-top:4px;border-block:1px solid transparent}
+#visits{max-height:272px;max-height:calc(round(down,min(36dvh,300px),44px) + 8px);overflow-y:auto;margin:-4px -10px;padding:4px 10px;scroll-snap-type:y mandatory;scroll-padding-top:4px}
 #visits li{scroll-snap-align:start}
-#visits.above{border-top-color:#10323c26}
-#visits.below{border-bottom-color:#10323c26}
 /* A phone draws its scroll bar over the content, so the list of places has a lane for it there too */
 #places{margin-right:-10px;padding-right:10px}
 @media not (pointer:coarse){.scroll{margin-right:-10px;padding-right:10px}}
@@ -176,7 +174,7 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
 #remove{position:absolute;right:0;top:50%;margin-top:-20px;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%}
 #remove svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .visitCard{position:relative;box-sizing:border-box;padding:6px 14px}
-#showYear{display:block;width:100%;text-align:left;background:none;border:0;box-shadow:none;padding:10px 0;color:#0f5c63;font-weight:600}
+#showYear{display:block;width:100%;text-align:left;background:none;border:0;box-shadow:none;padding:7px 0 13px;color:#0f5c63;font-weight:600}
 #yearRow{display:flex;gap:6px;background:#10323c12;border-radius:999px;padding:4px;margin:4px 0}
 #added{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 12px;padding:4px 5px 4px 16px;border-radius:999px;background:#0f5c631f;color:#0f5c63;font-weight:600}
 #added span{flex:1}
