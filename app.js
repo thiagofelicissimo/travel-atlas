@@ -49,12 +49,12 @@ function trackpad() {
   const endPinch = () => {
     if (!pinch) return;
     clearTimeout(pinch.idle); cancelAnimationFrame(pinch.frame);
-    const { center, zoom } = pinch, snap = map.options.zoomSnap;
+    const { center, zoom } = pinch;
     pinch = null;
-    // It stays where the fingers left it, not on the nearest half step
-    map.options.zoomSnap = 0;
-    map._resetView(center, zoom);
-    map.options.zoomSnap = snap;
+    // It stays where the fingers left it. Ended as Leaflet ends its own animation: resetting the view
+    // instead would throw every map tile away and load them again
+    map._move(center, zoom);
+    map._moveEnd(true);
   };
   // Ahead of Leaflet's own listener, which gets only what a mouse wheel does
   document.addEventListener('wheel', e => {
