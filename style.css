@@ -185,6 +185,8 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
 #sync ol{margin:0 0 14px}
 #sync a{color:#0f5c63;font-weight:600}
 #sync input{display:block;width:100%}
+/* A fixed height: the ✓ in "Synced ✓" can come from a taller font, which would grow the button and move the window */
+#sync .row button{height:44px;padding-block:0;line-height:20px}
 .field{position:relative;margin-bottom:8px}
 .field.bad input{padding-right:48px}
 .field.bad::after{content:'!';position:absolute;right:9px;top:50%;translate:0 -50%;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#a320201c;color:#a32020;font-weight:800;font-size:1.05rem;pointer-events:none}
