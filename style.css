@@ -133,7 +133,7 @@ button.destroy{background:#a32020;border-color:#a32020;color:#fff}
 #continents progress::-webkit-progress-value{background:#0f5c63;border-radius:4px}
 #continents progress::-moz-progress-bar{background:#0f5c63;border-radius:4px}
 progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
-.flags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.flags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 .flags span{font-size:.85rem;background:#10323c0f;border-radius:999px;padding:4px 10px}
 /* The rows share their columns, so every bar is measured against the same length */
 #years{display:grid;grid-template-columns:auto 1fr auto auto;column-gap:10px}
@@ -170,8 +170,8 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #places li button::before{content:'';position:absolute;inset:3px -9px;border-radius:12px;pointer-events:none}
 #places li button:active{filter:none}
 #places li button:active::before{background:#10323c0f}
-.head{position:relative;margin:0 0 28px;padding-right:50px;overflow-wrap:anywhere}
-/* The line box is trimmed to the letters, so the space above and below the name is the same */
+.head{position:relative;margin:0 0 22px;padding-right:50px;overflow-wrap:anywhere}
+/* The line box is trimmed to the letters, so the space around the name doesn't depend on the font */
 #edit{padding-top:28px}
 #editName{margin:0 4px;line-height:normal;text-box:trim-both cap alphabetic}
 /* A flag sits before its name, sized with the text */
@@ -210,6 +210,8 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
 #syncWarning,#update{display:block;margin:8px auto 0;padding:8px 16px;font-size:.875rem;font-weight:600}
 #update{color:#0f5c63}
 .titleRow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+/* The title has brought its own space, as in the other windows */
+#settingsBody>h3:first-child{margin-top:0}
 .small{flex:none;display:grid;place-items:center;width:34px;height:34px;margin-right:2px;padding:0;border-radius:50%}
 .small svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
 .small circle{stroke:none}
@@ -253,6 +255,7 @@ body:has(:is(#sync,#welcome)[open]) #settings,body:has(#sync[open]) #welcome{vis
 .swatches{display:flex;margin-left:auto;background:#cfe3e8;border-radius:4px;overflow:hidden}
 .swatches i{width:20px;height:20px;opacity:.7}
 .credit{font-size:.75rem;color:#5a6e70}
+.credit a{color:#0f5c63}
 /* Small text starts where the titles do, and the last thing in a window is as far from its edge as the sides are */
 .credit,#statsBody>p,#sync .scroll>p{margin-inline:4px}
 .scroll>p:last-child{margin-bottom:0}
@@ -280,7 +283,8 @@ body:has(:is(#sync,#welcome)[open]) #settings,body:has(#sync[open]) #welcome{vis
 #yearNow[aria-expanded=true]{background:#0f5c631f}
 #yearNow.picked{background:#0f5c63;color:#fff}
 .leftStack{grid-column:1;grid-row:1;justify-self:start;position:relative}
-#yearPill{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:9px 22px;font-size:19px;font-weight:700}
+/* Centred on the calendar, the second of the two buttons under it */
+#yearPill{position:absolute;bottom:calc(100% + 8px);left:calc(1.5 * var(--size) - 6px);transform:translateX(-50%);padding:9px 22px;font-size:19px;font-weight:700}
 /* The developer readout: top left, under the clock, and taps go through it */
 #dev{position:fixed;inset:calc(max(env(safe-area-inset-top),40px) + 4px) auto auto 10px;z-index:2000;margin:0;border:0;padding:8px 12px;border-radius:14px;background:#10181ac9;color:#fff;font:600 12px/1.55 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none;user-select:none}
 #dev canvas{display:block;width:180px;height:36px;margin:4px 0}
