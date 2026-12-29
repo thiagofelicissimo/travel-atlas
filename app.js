@@ -1002,7 +1002,7 @@ window.addEventListener('pageshow', refit);
 window.addEventListener('resize', () => recheck());
 $('export').onclick = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify({ places }, null, 1)], { type: 'application/json' }));
-  el('a', '', { href: url, download: `travel-map-${new Date().toISOString().slice(0, 10)}.json` }).click();
+  el('a', '', { href: url, download: `travel-atlas-${new Date().toISOString().slice(0, 10)}.json` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
 $('import').onclick = () => $('file').click();

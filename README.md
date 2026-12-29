@@ -7,7 +7,7 @@
 <p align="center"><b>Every place you've been, on one map.</b><br>
 No account, no ads, no server of its own. Works offline and installs like an app.</p>
 
-<p align="center"><a href="https://thiagofelicissimo.github.io/travel-map/">▶ Open the app</a> · <a href="#install">Install on your phone</a></p>
+<p align="center"><a href="https://thiagofelicissimo.github.io/travel-atlas/">▶ Open the app</a> · <a href="#install">Install on your phone</a></p>
 
 <p align="center">
   <img src="docs/map.png" width="250" alt="World map with visited countries coloured and dots on visited cities">
@@ -55,21 +55,21 @@ Sync involves two separate repositories:
 | | App repository | Data repository |
 | --- | --- | --- |
 | Holds | The app's code | Your places and years |
-| Example | `travel-map` (this one, or your fork) | `travel-map-data` |
+| Example | `travel-atlas` (this one, or your fork) | `travel-atlas-data` |
 | Visibility | Public | Private |
 
 Forking this repository copies only the app. You create the data repository yourself, and your token gives the app access to it and nothing else.
 
-Your own copy of the app is **recommended for sync, not required**. You can use [the published app](https://thiagofelicissimo.github.io/travel-map/) with your own data repository.
+Your own copy of the app is **recommended for sync, not required**. You can use [the published app](https://thiagofelicissimo.github.io/travel-atlas/) with your own data repository.
 
 The reason for the recommendation: your token is saved only in your browser, but the app's code needs to read it, so whoever publishes the app could change what that code does with it. A token set up as below can only reach your data repository, so the most that is at risk is your travel data.
 
 <details>
 <summary>Setup steps (also in the app: Settings, then <b>Sync between devices</b>)</summary>
 
-1. On GitHub, create the data repository: a **private**, separate one called `travel-map-data`.
+1. On GitHub, create the data repository: a **private**, separate one called `travel-atlas-data`.
 2. GitHub Settings > Developer settings > Personal access tokens > Fine-grained tokens. Give access to the data repository only, with Contents: Read and write.
-3. In the app, open Settings > **Sync between devices**, enter `owner/travel-map-data` and the token, then Connect. Do this on each device.
+3. In the app, open Settings > **Sync between devices**, enter `owner/travel-atlas-data` and the token, then Connect. Do this on each device.
 
 The app syncs when opened and after each change, and shows a warning on the map if syncing fails. If a device is lost, delete the token on GitHub.
 </details>
