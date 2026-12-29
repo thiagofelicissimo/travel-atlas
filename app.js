@@ -182,10 +182,10 @@ function drawYears() {
     b.onclick = () => pickYear(y);
     return b;
   });
-  // All stays put; only the years scroll
+  // All stays put at the right end; only the years scroll
   const scroller = el('div'), at = $('yearChips').querySelector('div')?.scrollLeft || 0;
   scroller.append(...chips);
-  $('yearChips').replaceChildren(all, scroller);
+  $('yearChips').replaceChildren(scroller, all);
   scroller.scrollLeft = at;
   scroller.onscroll = fadeEdges;
   fadeEdges();
