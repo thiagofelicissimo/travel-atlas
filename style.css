@@ -104,7 +104,7 @@ button.destroy{background:#a32020;border-color:#a32020;color:#fff}
   mask-size:100% calc(100% - var(--above) - var(--below)),var(--right) 100%,calc(100% - var(--left) - var(--right) - 2 * var(--above)) var(--above),calc(100% - var(--left) - var(--right) - 2 * var(--below)) var(--below),calc(2 * var(--above)) calc(2 * var(--above)),calc(2 * var(--above)) calc(2 * var(--above)),calc(2 * var(--below)) calc(2 * var(--below)),calc(2 * var(--below)) calc(2 * var(--below))}
 /* A scrolling list cuts off what sticks out of it, so it is given room around for the Undo button's shadow */
 /* Whole rows only, and it comes to rest between two, so no year or × is left sliced */
-#visits{max-height:272px;max-height:calc(round(down,min(36dvh,300px),44px) + 8px);overflow-y:auto;margin:-4px -10px;padding:4px 10px;scroll-snap-type:y mandatory;scroll-padding-top:4px}
+#visits{max-height:268px;max-height:calc(round(down,min(36dvh,300px),44px) + 4px);overflow-y:auto;margin:-4px -10px 0;padding:4px 10px 0;scroll-snap-type:y mandatory;scroll-padding-top:4px}
 #visits li{scroll-snap-align:start}
 /* Scroll bars are slim, cover nothing and are drawn by app.js, in place of the browser's. In a place's window
    only the years scroll, and the name and buttons stay put */
@@ -181,11 +181,11 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;vertical-align:-.06em;border-radius:.17em;box-shadow:0 0 0 1px #10323c2e}
 #remove{position:absolute;right:0;top:50%;margin-top:-20px;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%}
 #remove svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.visitCard{position:relative;box-sizing:border-box;padding:6px 14px}
-/* The same space shows above the words and below them. Under a year, whose row already ends in room of its own,
-   they sit a little high in theirs. Alone in the card, they sit in the middle */
-#showYear{display:block;width:100%;text-align:left;background:none;border:0;box-shadow:none;min-height:44px;padding:0 0 9px;color:#0f5c63;font-weight:600}
-#visits:empty~#showYear{padding:0}
+.visitCard{position:relative;box-sizing:border-box;padding:6px 14px 0}
+/* Its box runs from where the list cuts off to the foot of the card, and the words are in the middle of it.
+   Alone in the card, its box is the whole card, the 6px above it included */
+#showYear{display:block;width:100%;text-align:left;background:none;border:0;box-shadow:none;height:48px;padding:0;color:#0f5c63;font-weight:600}
+#visits:empty~#showYear{height:50px;padding-bottom:6px}
 #yearRow{display:flex;gap:6px;background:#10323c12;border-radius:999px;padding:4px;margin:4px 0}
 #added{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 12px;padding:4px 5px 4px 16px;border-radius:999px;background:#0f5c631f;color:#0f5c63;font-weight:600}
 #added span{flex:1}

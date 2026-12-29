@@ -479,8 +479,8 @@ function drawBar() {
   const list = $('visits'), bar = $('visitsBar'), long = list.clientHeight > 0 && list.scrollHeight > list.clientHeight + 1;
   bar.hidden = !long;
   if (!long) return;
-  // 4px of padding, then 5px of each row above and below its ×
-  const height = list.clientHeight - 18, thumb = height * list.clientHeight / list.scrollHeight;
+  // 4px of padding at the top, then 5px of each row above and below its ×
+  const height = list.clientHeight - 14, thumb = height * list.clientHeight / list.scrollHeight;
   bar.style.top = `${list.offsetTop + 9}px`;
   bar.style.height = `${height}px`;
   bar.firstElementChild.style.height = `${thumb}px`;
