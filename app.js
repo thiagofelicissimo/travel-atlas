@@ -28,6 +28,82 @@ const limitZoom = () => map.setMinZoom(Math.log2(map.getSize().x / 256));
 map.on('resize', limitZoom);
 limitZoom();
 L.control.zoom({ position: 'bottomright' }).addTo(map);
+// A computer's trackpad, as in Apple Maps: two fingers move the map and a pinch zooms it, following the
+// fingers. A mouse wheel still zooms, which is left to Leaflet. These use the same steps of Leaflet's as its
+// own dragging and pinching on a phone
+function trackpad() {
+  const box = map.getContainer();
+  let pinch = null, pan = null, last = 0, mouse = false;
+  const startPinch = point => {
+    endPan();
+    map._stop();
+    pinch = { point, at: map.containerPointToLatLng(point), zoom: map.getZoom(), center: map.getCenter() };
+    map._moveStart(true, false);
+  };
+  // The place under the pointer stays under it
+  const zoomTo = zoom => {
+    pinch.zoom = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), zoom));
+    const off = pinch.point.subtract(map.getSize().divideBy(2));
+    pinch.center = map._limitCenter(map.unproject(map.project(pinch.at, pinch.zoom).subtract(off), pinch.zoom), pinch.zoom, WORLD);
+    pinch.frame ??= requestAnimationFrame(() => { pinch.frame = null; map._move(pinch.center, pinch.zoom, { pinch: true, round: false }); });
+  };
+  const endPinch = () => {
+    if (!pinch) return;
+    clearTimeout(pinch.idle); cancelAnimationFrame(pinch.frame);
+    const { center, zoom } = pinch, snap = map.options.zoomSnap;
+    pinch = null;
+    // It stays where the fingers left it, not on the nearest half step
+    map.options.zoomSnap = 0;
+    map._resetView(center, zoom);
+    map.options.zoomSnap = snap;
+  };
+  // The sharp drawing covers little more than the screen, so a long scroll redraws it on the way too
+  const endPan = () => {
+    if (!pan) return;
+    clearTimeout(pan.idle);
+    pan = null;
+    map.fire('moveend');
+  };
+  const scroll = by => {
+    if (!pan) { map._stop(); pan = { drawn: performance.now() }; map.fire('movestart'); }
+    const zoom = map.getZoom(), from = map.project(map.getCenter(), zoom);
+    const to = map.project(map._limitCenter(map.unproject(from.add(by), zoom), zoom, WORLD), zoom);
+    const move = to.subtract(from).round();
+    if (move.x || move.y) { map._rawPanBy(move); map.fire('move'); }
+    clearTimeout(pan.idle);
+    pan.idle = setTimeout(endPan, 160);
+    if (performance.now() - pan.drawn > 250) { pan.drawn = performance.now(); map.fire('moveend'); }
+  };
+
+  // Ahead of Leaflet's own listener, which gets only what a mouse wheel does
+  document.addEventListener('wheel', e => {
+    if (!box.contains(e.target) || e.target.closest('.leaflet-control')) return;
+    // A browser doesn't say what is scrolling. A mouse wheel goes straight up or down in notches, a trackpad
+    // in small steps either way. Judged as a scroll starts, so its glide can't change the answer
+    if (e.timeStamp - last > 200) mouse = e.deltaMode !== 0 || (!e.deltaX && !!e.wheelDeltaY && e.wheelDeltaY % 120 === 0);
+    last = e.timeStamp;
+    // A pinch arrives as scrolling with Ctrl held
+    if (!e.ctrlKey && mouse) { endPan(); endPinch(); return; }
+    e.preventDefault(); e.stopPropagation();
+    const unit = e.deltaMode ? 20 : 1;
+    if (e.ctrlKey) {
+      if (!pinch) startPinch(map.mouseEventToContainerPoint(e));
+      zoomTo(pinch.zoom - Math.max(-50, Math.min(50, e.deltaY * unit)) / 100);
+      clearTimeout(pinch.idle);
+      pinch.idle = setTimeout(endPinch, 180);
+    } else {
+      endPinch();
+      scroll(L.point(e.deltaX * unit, e.deltaY * unit));
+    }
+  }, { capture: true, passive: false });
+
+  // Safari tells a pinch its own way
+  let from = 0;
+  box.addEventListener('gesturestart', e => { e.preventDefault(); startPinch(map.mouseEventToContainerPoint(e)); from = pinch.zoom; });
+  box.addEventListener('gesturechange', e => { e.preventDefault(); if (pinch) zoomTo(from + Math.log2(e.scale)); });
+  box.addEventListener('gestureend', e => { e.preventDefault(); endPinch(); });
+}
+if (!matchMedia('(pointer: coarse)').matches) trackpad();
 // On a phone Leaflet would ask for tiles only once the map stops, and a flick glides on for most of a second
 const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { updateWhenIdle: false, maxZoom: 18, noWrap: true, bounds: WORLD, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
 // The country shapes are drawn twice: sharp for what is on screen, and at low resolution
