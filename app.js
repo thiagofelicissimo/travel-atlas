@@ -636,9 +636,8 @@ const flag = (cc, alt = '') => flagArt[cc] ? el('img', '', { className: 'flag', 
 let listScroll = 0;
 // The country tapped on the map, to list only its places; '' for all of them
 let listCountry = '';
-const latest = p => p.visits.reduce((a, v) => v > a ? v : a, '');
 function drawList() {
-  const q = norm($('filter').value.trim()), recent = $('byRecent').ariaPressed === 'true';
+  const q = norm($('filter').value.trim());
   const byName = (a, b) => a.name.localeCompare(b.name);
   const groups = new Map();
   const listed = shownPlaces().filter(p => !listCountry || p.cc === listCountry);
@@ -648,17 +647,14 @@ function drawList() {
   for (const p of listed) {
     const country = p.cc ? countryName(p.cc) : 'Other';
     if (q && !norm(p.name).includes(q) && !norm(country).includes(q)) continue;
-    if (!groups.has(p.cc)) groups.set(p.cc, { cc: p.cc, name: country, items: [], last: '' });
-    const g = groups.get(p.cc);
-    g.items.push(p);
-    if (latest(p) > g.last) g.last = latest(p);
+    if (!groups.has(p.cc)) groups.set(p.cc, { cc: p.cc, name: country, items: [] });
+    groups.get(p.cc).items.push(p);
   }
-  // Newest first; undated places go last, by name
-  const sorted = [...groups.values()].sort((a, b) => (recent && b.last.localeCompare(a.last)) || byName(a, b));
+  const sorted = [...groups.values()].sort(byName);
   const rows = sorted.map(g => {
     const group = el('li'), inner = el('ul');
     // The country's own entry stays on top of its cities
-    g.items.sort((a, b) => (recent && latest(b).localeCompare(latest(a))) || (b.type === 'country') - (a.type === 'country') || byName(a, b));
+    g.items.sort((a, b) => (b.type === 'country') - (a.type === 'country') || byName(a, b));
     inner.append(...g.items.map(p => {
       const li = el('li'), b = el('button'), text = el('span', p.name);
       b.append(text);
@@ -688,10 +684,6 @@ function showList(back = false) {
 }
 const relist = () => { drawList(); $('places').scrollTop = 0; };
 $('filter').oninput = relist;
-for (const id of ['byName', 'byRecent']) $(id).onclick = () => {
-  for (const other of ['byName', 'byRecent']) $(other).ariaPressed = String(other === id);
-  relist();
-};
 $('openList').onclick = () => showList();
 $('closeList').onclick = () => $('list').close();
 function openCountry({ lat, lng }) {
@@ -859,8 +851,6 @@ function showBrowser(name) {
 function showWelcome(first) {
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const phone = apple || matchMedia('(pointer: coarse)').matches;
-  // Already installed: nothing to explain
-  $('install').hidden = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
   $('browsers').hidden = !phone;
   showBrowser(!phone ? 'computer' : apple ? 'iphone' : /Firefox/.test(navigator.userAgent) ? 'firefox' : 'chrome');
   $('welcomeDone').textContent = first ? 'Start exploring' : '‹ Back';

@@ -19,7 +19,7 @@ No account, no ads, no server of its own. Works offline and installs like an app
 - Search 112,000 cities offline, or OpenStreetMap for villages and landmarks.
 - Note the years you visited, and look at one year at a time with the calendar button.
 - Tap a coloured country to see where you went.
-- See everything in a list, filtered or sorted by name or date, and totals by continent and year.
+- See everything in a list, sorted by name, with a filter, and totals by continent and year.
 - Pick the map colours.
 - Export and import backups, or sync devices through your own private GitHub repository.
 
