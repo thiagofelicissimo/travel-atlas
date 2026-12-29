@@ -182,12 +182,15 @@ img.flag{display:inline-block;width:1.13em;height:.85em;margin-right:.45em;verti
 .field.bad::after{content:'!';position:absolute;right:9px;top:50%;translate:0 -50%;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#a320201c;color:#a32020;font-weight:800;font-size:1.05rem;pointer-events:none}
 #sync p.quiet{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 .textLink{display:inline;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#0f5c63;font-weight:600;text-decoration:underline}
-#welcome h3{margin-inline:0}
-#welcome ol{margin:6px 0 0;padding-left:20px;line-height:1.7}
-.seg{display:flex;gap:2px;margin:4px 0 8px;padding:3px;border-radius:999px;background:#10323c12}
+/* The title and the button bring their own space, so what is between them adds none at either end */
+#welcome h2{margin-bottom:12px}
+#welcome .scroll p,#welcome .scroll ol{margin-block:0}
+#welcome h3{margin:16px 0 8px}
+#welcome ol{padding-left:20px;line-height:1.7}
+.seg{display:flex;gap:2px;margin:0 0 8px;padding:3px;border-radius:999px;background:#10323c12}
 .seg button{flex:1;border:0;background:none;box-shadow:none}
 .seg button[aria-pressed=true]{background:#0f5c63;color:#fff}
-.aside{font-size:.875rem;color:#5a6e70}
+#welcome .scroll .aside{margin-top:16px;font-size:.875rem;color:#5a6e70}
 /* Only the top window shows: a taller one underneath would stick out above it */
 body:has(:is(#sync,#welcome)[open]) #settings,body:has(#sync[open]) #welcome{visibility:hidden}
 #sync .scroll>p:has(small:empty){margin:0}
