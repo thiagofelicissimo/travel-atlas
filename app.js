@@ -28,14 +28,13 @@ const limitZoom = () => map.setMinZoom(Math.log2(map.getSize().x / 256));
 map.on('resize', limitZoom);
 limitZoom();
 L.control.zoom({ position: 'bottomright' }).addTo(map);
-// A computer's trackpad, as in Apple Maps: two fingers move the map and a pinch zooms it, following the
-// fingers. A mouse wheel still zooms, which is left to Leaflet. These use the same steps of Leaflet's as its
-// own dragging and pinching on a phone
+// A computer's trackpad, as in Google Maps: a two-finger scroll or a pinch zooms, following the fingers, and
+// the map is dragged to move it. A mouse wheel zooms in steps, which is left to Leaflet. This uses the same
+// steps of Leaflet's as its own pinching on a phone
 function trackpad() {
   const box = map.getContainer();
-  let pinch = null, pan = null, last = 0, mouse = false;
+  let pinch = null, last = 0, mouse = false;
   const startPinch = point => {
-    endPan();
     map._stop();
     pinch = { point, at: map.containerPointToLatLng(point), zoom: map.getZoom(), center: map.getCenter() };
     map._moveStart(true, false);
@@ -57,24 +56,6 @@ function trackpad() {
     map._resetView(center, zoom);
     map.options.zoomSnap = snap;
   };
-  // The sharp drawing covers little more than the screen, so a long scroll redraws it on the way too
-  const endPan = () => {
-    if (!pan) return;
-    clearTimeout(pan.idle);
-    pan = null;
-    map.fire('moveend');
-  };
-  const scroll = by => {
-    if (!pan) { map._stop(); pan = { drawn: performance.now() }; map.fire('movestart'); }
-    const zoom = map.getZoom(), from = map.project(map.getCenter(), zoom);
-    const to = map.project(map._limitCenter(map.unproject(from.add(by), zoom), zoom, WORLD), zoom);
-    const move = to.subtract(from).round();
-    if (move.x || move.y) { map._rawPanBy(move); map.fire('move'); }
-    clearTimeout(pan.idle);
-    pan.idle = setTimeout(endPan, 160);
-    if (performance.now() - pan.drawn > 250) { pan.drawn = performance.now(); map.fire('moveend'); }
-  };
-
   // Ahead of Leaflet's own listener, which gets only what a mouse wheel does
   document.addEventListener('wheel', e => {
     if (!box.contains(e.target) || e.target.closest('.leaflet-control')) return;
@@ -83,18 +64,13 @@ function trackpad() {
     if (e.timeStamp - last > 200) mouse = e.deltaMode !== 0 || (!e.deltaX && !!e.wheelDeltaY && e.wheelDeltaY % 120 === 0);
     last = e.timeStamp;
     // A pinch arrives as scrolling with Ctrl held
-    if (!e.ctrlKey && mouse) { endPan(); endPinch(); return; }
+    if (!e.ctrlKey && mouse) { endPinch(); return; }
     e.preventDefault(); e.stopPropagation();
-    const unit = e.deltaMode ? 20 : 1;
-    if (e.ctrlKey) {
-      if (!pinch) startPinch(map.mouseEventToContainerPoint(e));
-      zoomTo(pinch.zoom - Math.max(-50, Math.min(50, e.deltaY * unit)) / 100);
-      clearTimeout(pinch.idle);
-      pinch.idle = setTimeout(endPinch, 180);
-    } else {
-      endPinch();
-      scroll(L.point(e.deltaX * unit, e.deltaY * unit));
-    }
+    if (!pinch) startPinch(map.mouseEventToContainerPoint(e));
+    // A pinch sends smaller numbers than a scroll, so each of them counts for more
+    zoomTo(pinch.zoom - Math.max(-50, Math.min(50, e.deltaY * (e.deltaMode ? 20 : 1))) / (e.ctrlKey ? 100 : 150));
+    clearTimeout(pinch.idle);
+    pinch.idle = setTimeout(endPinch, 180);
   }, { capture: true, passive: false });
 
   // Safari tells a pinch its own way
