@@ -723,14 +723,16 @@ function onlineRow() {
     const typed = $('q').value, stale = () => $('q').value !== typed || !li.isConnected;
     button.disabled = true; button.textContent = 'Searching…';
     try {
-      const query = new URLSearchParams({ q: typed.trim(), format: 'jsonv2', addressdetails: 1, limit: 8, 'accept-language': 'en', ...addCountry && { countrycodes: addCountry.toLowerCase() } });
+      const query = new URLSearchParams({ q: typed.trim(), format: 'jsonv2', addressdetails: 1, limit: 8, 'accept-language': 'en', ...addCountry && { countrycodes: addCountry === 'EH' ? 'eh,ma' : addCountry.toLowerCase() } });
       const response = await fetch(`https://nominatim.openstreetmap.org/search?${query}`);
       if (!response.ok) throw new Error(response.status);
       const found = (await response.json()).filter(r => r.addresstype !== 'country').map(r => {
         const [first, ...rest] = r.display_name.split(', ');
         const place = { type: 'city', name: r.name || first, cc: (r.address?.country_code || '').toUpperCase(), lat: +r.lat, lon: +r.lon };
-        return resultRow(place, rest.join(', '));
-      });
+        // Western Sahara is drawn as its own country, whole: OpenStreetMap may call a place there Moroccan
+        if (place.cc === 'MA' && place.lat < 27.66) place.cc = 'EH';
+        return addCountry && place.cc !== addCountry ? null : resultRow(place, rest.join(', '));
+      }).filter(Boolean);
       if (stale()) return;
       if (li.previousElementSibling?.className === 'note') li.previousElementSibling.remove();
       li.replaceWith(...found, el('li', found.length ? 'Online results © OpenStreetMap contributors' : 'Nothing found online. Check the spelling.', { className: 'note' }));

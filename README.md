@@ -85,7 +85,7 @@ When you change an app file, also change `CACHE` in `sw.js`, or installed copies
 ## Credits and licence
 - Code: [MIT](LICENSE).
 - Cities: [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), trimmed to name, country, position and population.
-- Country borders: [Natural Earth](https://www.naturalearthdata.com), public domain.
+- Country borders: [Natural Earth](https://www.naturalearthdata.com), public domain, except that Western Sahara is drawn whole, up to the straight line at 27°40′N.
 - Flags: [flag-icons](https://github.com/lipis/flag-icons), [MIT](flags-LICENSE.txt).
 - Map and online search: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - Map library: [Leaflet](https://leafletjs.com), [BSD 2-Clause](leaflet-LICENSE.txt).
