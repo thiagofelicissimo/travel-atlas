@@ -1,14 +1,14 @@
 // Saved copy first. A version takes over on the Update button or once the app is closed, so files of two versions
 // never mix. A change only reaches devices if CACHE is bumped.
 // Map tiles are not cached.
-const CACHE = 'travel-map-v164';
+const CACHE = 'travel-map-v165';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'sync.js', 'manifest.webmanifest'];
 // Big files that seldom change, each with the start of its SHA-256. A copy already on the device is reused
 // when it matches, so an update only downloads what changed. After changing one of these, put its new value
 // here (sha256sum <file> | cut -c1-16), or devices keep the old copy.
 const KEPT = {
   'cities.json': '6bdf20a4dcea1e5b',
-  'countries.json': 'a126eadab8c50cb1',
+  'countries.json': '02c9348bf6207432',
   'flags.json': '79b891a0933ef384',
   'leaflet.js': 'db49d009c841f5ca',
   'leaflet.css': 'a783710282418482',

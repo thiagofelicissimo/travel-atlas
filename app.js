@@ -715,6 +715,18 @@ function resultRow(place, detail) {
   li.append(b); return li;
 }
 
+// Borders here follow the ISO 3166 list of countries, and OpenStreetMap may follow who holds the land: a place
+// it gives to one of these is moved if the outlines show it in the other
+const LISTED = { MA: 'EH', RU: 'UA', IL: 'SY' };
+function listedCountry({ cc, lat, lon }) {
+  const other = LISTED[cc];
+  // The straight line decides Western Sahara, where the outline of the coast is too rough to
+  if (cc === 'MA') return lat < 27.66 ? other : cc;
+  // Russia also has land west of parts of Ukraine, so only Crimea and the shore around it are asked about
+  if (!other || (cc === 'RU' && (lat > 46.3 || lon > 36.66))) return cc;
+  return outlines.some(f => f.properties.cc === other && contains(f.geometry, lon, lat)) ? other : cc;
+}
+
 // Villages and landmarks missing from the list. Sends what was typed to OpenStreetMap,
 // and only on a press: their server does not allow search-as-you-type
 function onlineRow() {
@@ -723,14 +735,13 @@ function onlineRow() {
     const typed = $('q').value, stale = () => $('q').value !== typed || !li.isConnected;
     button.disabled = true; button.textContent = 'Searching…';
     try {
-      const query = new URLSearchParams({ q: typed.trim(), format: 'jsonv2', addressdetails: 1, limit: 8, 'accept-language': 'en', ...addCountry && { countrycodes: addCountry === 'EH' ? 'eh,ma' : addCountry.toLowerCase() } });
+      const query = new URLSearchParams({ q: typed.trim(), format: 'jsonv2', addressdetails: 1, limit: 8, 'accept-language': 'en', ...addCountry && { countrycodes: [addCountry, ...Object.keys(LISTED).filter(cc => LISTED[cc] === addCountry)].join().toLowerCase() } });
       const response = await fetch(`https://nominatim.openstreetmap.org/search?${query}`);
       if (!response.ok) throw new Error(response.status);
       const found = (await response.json()).filter(r => r.addresstype !== 'country').map(r => {
         const [first, ...rest] = r.display_name.split(', ');
         const place = { type: 'city', name: r.name || first, cc: (r.address?.country_code || '').toUpperCase(), lat: +r.lat, lon: +r.lon };
-        // Western Sahara is drawn as its own country, whole: OpenStreetMap may call a place there Moroccan
-        if (place.cc === 'MA' && place.lat < 27.66) place.cc = 'EH';
+        place.cc = listedCountry(place);
         return addCountry && place.cc !== addCountry ? null : resultRow(place, rest.join(', '));
       }).filter(Boolean);
       if (stale()) return;
