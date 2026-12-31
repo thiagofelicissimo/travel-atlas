@@ -56,6 +56,9 @@ function trackpad() {
     map._move(center, zoom);
     map._moveEnd(true);
   };
+  // A drag, a button or a key right after a zoom starts from where the zoom is, not to be undone by its end
+  for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, endPinch, true);
+
   // Ahead of Leaflet's own listener, which gets only what a mouse wheel does
   document.addEventListener('wheel', e => {
     if (!box.contains(e.target) || e.target.closest('.leaflet-control')) return;
@@ -741,8 +744,15 @@ function onlineRow() {
       const found = (await response.json()).filter(r => r.addresstype !== 'country').map(r => {
         const [first, ...rest] = r.display_name.split(', ');
         const place = { type: 'city', name: r.name || first, cc: (r.address?.country_code || '').toUpperCase(), lat: +r.lat, lon: +r.lon };
+        const theirs = place.cc;
         place.cc = listedCountry(place);
-        return addCountry && place.cc !== addCountry ? null : resultRow(place, rest.join(', '));
+        // In a country's window the search was limited to it, so a territory filed under another code, as
+        // Hong Kong is under China's, belongs to it. Only a place these borders put elsewhere is left out
+        if (addCountry && place.cc !== addCountry) {
+          if (LISTED[theirs]) return null;
+          place.cc = addCountry;
+        }
+        return resultRow(place, rest.join(', '));
       }).filter(Boolean);
       if (stale()) return;
       if (li.previousElementSibling?.className === 'note') li.previousElementSibling.remove();
