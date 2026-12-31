@@ -156,9 +156,16 @@ progress{display:block;width:100%;height:8px;accent-color:#0f5c63}
 #places h3 span{flex:1;min-width:0;overflow-wrap:anywhere}
 #places h3 small{flex:none;font-size:.82rem;font-weight:400}
 /* One country's places: its name is the title, its count a label at the far end, and there is little to filter */
-#list.one .listHead{align-items:center}
-#list.one .listHead p{margin-right:0;padding:3px 10px;border-radius:20px;background:#10323c12;line-height:1.2}
+/* A long name takes a second line, lined up past the flag, and the count stays at the right of the first */
+#list.one .listHead{flex-wrap:nowrap;align-items:flex-start}
+#list.one #listName{min-width:0;margin-block:6px 14px;line-height:28px}
+#list.one #listName:has(img.flag){padding-left:1.58em;text-indent:-1.58em}
+#list.one #listName img.flag{text-indent:0}
+#list.one .listHead p{flex:none;white-space:nowrap}
+#list.one .listHead p{margin:7.4px 0 0 auto;padding:3px 10px;border-radius:20px;background:#10323c12;line-height:1.2}
 #list.one .row,#list.one h3{display:none}
+/* A short list takes only its own height, so the button follows it */
+#list.one #places{min-height:0}
 #addHere{display:none}
 #list.one #addHere{display:block;flex:none;height:48px;margin-top:8px;padding-block:0;font-weight:600;color:#0f5c63}
 .been{float:right;margin-left:8px;color:#0f5c63;font-weight:700}
