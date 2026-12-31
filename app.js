@@ -666,18 +666,33 @@ for (const box of document.querySelectorAll('dialog')) {
 let citiesFailed = false;
 // Refresh results typed while data was still loading
 const searchAgain = () => { if (!$('results').hidden) $('q').oninput(); };
+// A country typed after the city narrows the search: "stanley falklands", "london, uk". Some go by other names
+const ALSO_CALLED = { FK: 'malvinas', GB: 'uk great britain england scotland wales', US: 'usa america' };
+const isCalled = (cc, words) => [words, words.replace(/s$/, '')].some(w => ` ${norm(countryName(cc))} ${ALSO_CALLED[cc] || ''} `.includes(w.length > 2 ? ` ${w}` : ` ${w} `));
+// Every way of reading the end of what was typed as a country: the city's part, and the countries meant
+function readings(q) {
+  const words = q.split(' '), codes = [...new Set(cities.map(c => c.cc))];
+  return words.slice(1).map((_, i) => ({ city: words.slice(0, i + 1).join(' '), in: new Set(codes.filter(cc => isCalled(cc, words.slice(i + 1).join(' ')))) })).filter(r => r.in.size);
+}
 $('q').oninput = () => {
-  const q = norm($('q').value.trim()), box = $('results');
+  const q = norm($('q').value.replace(/,/g, ' ')), box = $('results');
   if (q.length < 2) { box.hidden = true; return; }
   // A later word of the name matches too: "york" finds New York
   // Exact names first, then the biggest of the others: the list is sorted by population
-  const exact = [], others = [];
-  for (const c of cities) {
-    if (addCountry && c.cc !== addCountry) continue;
-    if (c.key === q) exact.push(c);
-    else if (others.length < 20 && (c.key.startsWith(q) || c.key.includes(` ${q}`))) others.push(c);
-  }
-  const hits = exact.concat(others).slice(0, 20);
+  const match = (name, within) => {
+    const exact = [], others = [];
+    for (const c of cities) {
+      if (within && !within.has(c.cc)) continue;
+      if (c.key === name) exact.push(c);
+      else if (others.length < 20 && (c.key.startsWith(name) || c.key.includes(` ${name}`))) others.push(c);
+    }
+    return exact.concat(others);
+  };
+  const only = addCountry ? new Set([addCountry]) : null;
+  let found = match(q, only);
+  // Names that have the words as typed come first
+  for (const r of readings(q)) found = found.concat(match(r.city, only ? new Set([...r.in].filter(cc => only.has(cc))) : r.in));
+  const hits = [...new Set(found)].slice(0, 20);
   const rows = hits.map(h => {
     const { key, pop, ...p } = h;
     return resultRow(p, `${countryName(h.cc)} · ${pop.toLocaleString('en')} inhabitants`);
